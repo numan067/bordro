@@ -25,12 +25,10 @@ jobs:
         run: |
           mkdir -p twa-build ~/.bubblewrap
           echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > twa-build/bordroapp.keystore
-          SDK_PATH="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/.bubblewrap/android-sdk}}"
-          mkdir -p "$SDK_PATH"
           cat > ~/.bubblewrap/config.json <<EOF
           {
             "jdkPath": "$JAVA_HOME",
-            "androidSdkPath": "$SDK_PATH"
+            "androidSdkPath": "$HOME/.bubblewrap/android-sdk"
           }
           EOF
           node -e '
@@ -91,7 +89,7 @@ jobs:
         run: |
           cd twa-build
           npx --yes @bubblewrap/cli update --skipPwaValidation --appVersionName "1.0.0" --appVersionCode 1
-          npx --yes @bubblewrap/cli build
+          yes | npx --yes @bubblewrap/cli build
         env:
           BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
