@@ -6,6 +6,9 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      CI: "true"
+      TERM: "dumb"
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -21,26 +24,10 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
-      - name: Install Android SDK command-line tools and accept licenses
-        run: |
-          sudo mkdir -p /opt/android-sdk/cmdline-tools
-          curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/cmdline-tools.zip
-          unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-extract
-          sudo mv /tmp/cmdline-extract/cmdline-tools /opt/android-sdk/cmdline-tools/latest
-          yes | sudo /opt/android-sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root=/opt/android-sdk --licenses > /dev/null
-          sudo /opt/android-sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root=/opt/android-sdk "platform-tools" "platforms;android-34" "build-tools;34.0.0" > /dev/null
-          sudo chmod -R a+rwX /opt/android-sdk
-
-      - name: Prepare TWA manifest, keystore, and Bubblewrap config
+      - name: Prepare TWA manifest and keystore
         run: |
           mkdir -p twa-build ~/.bubblewrap
           echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > twa-build/bordroapp.keystore
-          cat > ~/.bubblewrap/config.json <<EOF
-          {
-            "jdkPath": "$JAVA_HOME",
-            "androidSdkPath": "/opt/android-sdk"
-          }
-          EOF
           node -e '
             const fs = require("fs");
             const manifest = {
@@ -98,8 +85,8 @@ jobs:
       - name: Generate Android project and build AAB
         run: |
           cd twa-build
-          npx --yes @bubblewrap/cli update --skipPwaValidation --appVersionName "1.0.0" --appVersionCode 1
-          npx --yes @bubblewrap/cli build
+          npx --yes @bubblewrap/cli update --skipPwaValidation --appVersionName "1.0.0" --appVersionCode 1 < /dev/null
+          npx --yes @bubblewrap/cli build < /dev/null
         env:
           BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
