@@ -1440,6 +1440,13 @@
             margin: 0 auto;
         }
 
+        .preview-meta {
+            margin-top: 5px;
+            font-size: 11px;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
         .user-item-card {
             background: #fff;
             border: 1px solid var(--border);
@@ -1996,7 +2003,7 @@
                     </div>
                     <div class="field-group">
                         <label class="field-label" for="vUyeSifre">Parola</label>
-                        <input type="password" id="vUyeSifre" class="input-control" required minlength="4" placeholder="En az 4 karakter">
+                        <input type="password" id="vUyeSifre" class="input-control" required minlength="6" placeholder="En az 6 karakter">
                     </div>
                     <div class="consent-line">
                         <input type="checkbox" id="vUyeAydinlatma" required>
@@ -2104,11 +2111,11 @@
                     <div class="card-title" style="margin-bottom:8px;">Şifre Değiştir</div>
                     <div class="field-group">
                         <label class="field-label" for="yeniSifreInput">Yeni Şifre</label>
-                        <input type="password" id="yeniSifreInput" class="input-control" required minlength="4" placeholder="Yeni şifrenizi girin">
+                        <input type="password" id="yeniSifreInput" class="input-control" required minlength="6" placeholder="En az 6 karakter yeni şifre">
                     </div>
                     <div class="field-group">
                         <label class="field-label" for="yeniSifreTekrarInput">Yeni Şifre (Tekrar)</label>
-                        <input type="password" id="yeniSifreTekrarInput" class="input-control" required minlength="4" placeholder="Yeni şifreyi tekrar girin">
+                        <input type="password" id="yeniSifreTekrarInput" class="input-control" required minlength="6" placeholder="Yeni şifreyi tekrar girin">
                     </div>
                     <button type="submit" id="sifreDegistirBtn" class="primary-action-btn">Şifreyi Güncelle</button>
                 </form>
@@ -2185,11 +2192,11 @@
                     </div>
                     <div class="two-col">
                         <div class="field-group">
-                            <label class="field-label" for="admDuyuruDosya">Cihazdan Görsel Yükle</label>
+                            <label class="field-label" for="admDuyuruDosya">Cihazdan Görsel Yükle (Oto Sıkıştırma)</label>
                             <input type="file" id="admDuyuruDosya" accept="image/*" class="input-control" style="padding:5px; font-size:11px;" onchange="adminGorselDosyaSecildi(this)">
                         </div>
                         <div class="field-group">
-                            <label class="field-label" for="admDuyuruFoto">Görsel URL</label>
+                            <label class="field-label" for="admDuyuruFoto">Görsel URL / Veri</label>
                             <input type="text" id="admDuyuruFoto" class="input-control" placeholder="https://..." oninput="adminGorselOnizlemeGuncelle()">
                         </div>
                     </div>
@@ -2227,7 +2234,7 @@
                     <div class="two-col">
                         <div class="field-group">
                             <label class="field-label" for="admAsgari">Asgari Ücret (Brüt)</label>
-                            <input type="number" step="0.01" id="admAsgari" class="input-control">
+                            <input type="number" step="0.01" id="admAsgari" class="input-control" placeholder="Örn: 33030">
                         </div>
                         <div class="field-group">
                             <label class="field-label" for="admGeceSaat">Gece Saat Ücreti (TL)</label>
@@ -2241,7 +2248,7 @@
                         </div>
                         <div class="field-group">
                             <label class="field-label" for="admSinir1">1. Dilim Sınırı</label>
-                            <input type="number" step="1" id="admSinir1" class="input-control" value="158000">
+                            <input type="number" step="1" id="admSinir1" class="input-control" value="190000">
                         </div>
                     </div>
                     <div class="two-col">
@@ -2251,7 +2258,7 @@
                         </div>
                         <div class="field-group">
                             <label class="field-label" for="admSinir2">2. Dilim Sınırı</label>
-                            <input type="number" step="1" id="admSinir2" class="input-control" value="330000">
+                            <input type="number" step="1" id="admSinir2" class="input-control" value="400000">
                         </div>
                     </div>
                     <div class="two-col">
@@ -2261,7 +2268,7 @@
                         </div>
                         <div class="field-group">
                             <label class="field-label" for="admSinir3">3. Dilim Sınırı</label>
-                            <input type="number" step="1" id="admSinir3" class="input-control" value="1200000">
+                            <input type="number" step="1" id="admSinir3" class="input-control" value="1500000">
                         </div>
                     </div>
                     <div class="field-group">
@@ -2269,7 +2276,10 @@
                         <input type="number" step="0.1" id="admOran4" class="input-control" value="35">
                     </div>
 
-                    <div class="field-label" style="margin-top:6px;">Aylık GVİ ve DVİ İstisnaları (Tek Tek Düzenleme)</div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin:8px 0 6px;">
+                        <div class="field-label" style="margin:0;">Aylık GVİ ve DVİ İstisnaları</div>
+                        <button type="button" class="secondary-action-btn" onclick="adminIstisnalariAsgariUcrettenHesapla()">Asgari Ücretten Hesapla</button>
+                    </div>
                     <div class="admin-list-box" id="admIstisnaListe"></div>
 
                     <button type="button" class="primary-action-btn" onclick="adminAyarKaydet('formul')">Formülleri Kaydet</button>
@@ -2517,7 +2527,7 @@
                 <p>BordroApp kişisel vardiya çizelgesine hoş geldiniz. Kayıtlarınız hesabınızla senkronize edilir.</p>
                 <ul>
                     <li><strong>1. Yıl, Ay, Hafta Tatili ve Saat Ücreti:</strong> Üst kısımdan <em>Yıl</em>, <em>Ay Seçin (12 Ay)</em>, <em>Hafta Tatili</em> ve <em>Saat Ücreti</em> alanlarını ayarlayın.</li>
-                    <li><strong>2. Gece Çalışması ve Tatil/İzin Kuralları:</strong> Hafta tatilleri kırmızı işaretlenir ve 7.5 saat çalışılmış sayılır; hafta tatilinde fazla mesai 15 saat, eksik saat 2 katı sayılır. İzinli günler sarı görünür ve 7.5 saat sayılır. <em>2.Vardiya</em> 4 saat, <em>3.Vardiya</em> 6 saat gece çalışması sayılır; <em>3.Vardiya</em> gününe girilen fazla mesaide 1 saate +1, 2 saate +2, 3 saate +3, 4 saat ve üzerine +4 saat gece vardiyası eklenir.</li>
+                    <li><strong>2. Gece Çalışması ve Tatil/İzin Kuralları:</strong> Hafta tatilleri kırmızı işaretlenir ve 7.5 saat çalışılmış sayılır; hafta tatilinde fazla mesai 2 katı (7.5 saat = 15 saat), eksik saat 2 katı sayılır. İzinli günler sarı görünür ve 7.5 saat sayılır. <em>2.Vardiya</em> 4 saat, <em>3.Vardiya</em> 6 saat gece çalışması sayılır; <em>3.Vardiya</em> gününe girilen fazla mesaide 1 saate +1, 2 saate +2, 3 saate +3, 4 saat ve üzerine +4 saat gece vardiyası eklenir.</li>
                     <li><strong>3. Kayıt, Excel ve Hesabım:</strong> <strong>Çizelgeyi Kaydet</strong>, <strong>Çizelgeyi Excel'e Aktar</strong> ve <strong>Maaş Hesaplamaya Aktar</strong> butonlarını kullanabilir; <strong>Hesabım</strong> alanından şifre değiştirip hesap silebilirsiniz.</li>
                 </ul>
             </div>
@@ -2576,15 +2586,13 @@
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
         const auth = getAuth(app);
+
         const CACHE_KEY = "bordroapp_mobil_v16";
         const VARDIYA_OTURUM_KEY = "bordroapp_vardiya_oturum_v1";
         const VARDIYA_YEREL_KAYIT_KEY = "bordroapp_vardiya_kayitlari_v1";
-        const ADMIN_OTURUM_KEY = "bordroapp_admin_oturum_v1";
-
-        const VARSAYILAN_ADMIN = {
-            kullaniciAdi: "admin",
-            sifre: "1234"
-        };
+        const ADMIN_OTURUM_KEY = "bordroapp_admin_oturum_v2";
+        const DAMGA_VERGISI_ORANI = 0.00759;
+        const MAX_FIRESTORE_GORSEL_KARAKTER = 700000;
 
         const ayVerileri = {
             1: { ad: "Ocak", gun: 31, gv: 4211.33, dv: 250.70 },
@@ -2625,9 +2633,9 @@
         ];
 
         const varsayilanDilimler = [
-            { limit: 158000, oran: 0.15, etiket: "%15" },
-            { limit: 330000, oran: 0.20, etiket: "%20" },
-            { limit: 1200000, oran: 0.27, etiket: "%27" },
+            { limit: 190000, oran: 0.15, etiket: "%15" },
+            { limit: 400000, oran: 0.20, etiket: "%20" },
+            { limit: 1500000, oran: 0.27, etiket: "%27" },
             { limit: Infinity, oran: 0.35, etiket: "%35" }
         ];
 
@@ -2637,7 +2645,7 @@
         let cocukSayaci = 0;
         let globalIkinci6AyOran = 0;
         let aktifVardiyaKullanici = null;
-        let adminGirisYapildiMi = localStorage.getItem(ADMIN_OTURUM_KEY) === "1" || sessionStorage.getItem(ADMIN_OTURUM_KEY) === "1";
+        let adminGirisYapildiMi = sessionStorage.getItem(ADMIN_OTURUM_KEY) === "1";
 
         function butonKilidiniAc(btn) {
             if (!btn) return;
@@ -2663,8 +2671,13 @@
 
         function sayiParse(val) {
             if (val === undefined || val === null || val === "") return NaN;
-            const temiz = val.toString().trim().replace(/\s+/g, "").replace(",", ".");
-            const num = parseFloat(temiz);
+            let str = val.toString().trim().replace(/\s+/g, "");
+            if (str.includes(",") && str.includes(".")) {
+                str = str.replace(/\./g, "").replace(",", ".");
+            } else if (str.includes(",")) {
+                str = str.replace(",", ".");
+            }
+            const num = parseFloat(str);
             return Number.isFinite(num) ? num : NaN;
         }
 
@@ -2695,7 +2708,7 @@
             if (!Number.isNaN(panelDegeri) && panelDegeri >= 0) {
                 return { tutar: panelDegeri, kaynak: "panel" };
             }
-            return { tutar: 0, kaynak: "varsayılan" };
+            return { tutar: 30, kaynak: "varsayılan" };
         }
 
         function ayIstisnalariAl(ayNum) {
@@ -2803,7 +2816,7 @@
             if (gvTutari < 0) gvTutari = 0;
 
             const dvMatrahi = brut;
-            let damgaVergisi = (dvMatrahi * 0.00759) - istisnaBilgi.dv;
+            let damgaVergisi = (dvMatrahi * DAMGA_VERGISI_ORANI) - istisnaBilgi.dv;
             if (damgaVergisi < 0) damgaVergisi = 0;
 
             const ozelKesintiToplam = sendika + vakifNetTutar + bes;
@@ -2815,7 +2828,7 @@
             const ikrIssizlik = ikrBrut * 0.01;
             const ikrMatrah = ikrBrut - ikrSgk - ikrIssizlik;
             const ikrGv = ikrMatrah * vo;
-            const ikrDv = ikrBrut * 0.00759;
+            const ikrDv = ikrBrut * DAMGA_VERGISI_ORANI;
             const ikramiyeNet = ikrBrut - ikrSgk - ikrIssizlik - ikrGv - ikrDv;
 
             document.getElementById("sendika-kesinti").innerText = f2(sendika);
@@ -2982,6 +2995,18 @@
             return NaN;
         }
 
+        function geceZammiFarkiAl() {
+            const kayit = sosyalKayitlari["gece_zammi"];
+            if (kayit) {
+                const v1 = sayiParse(kayit._yil1);
+                const v2 = sayiParse(kayit._yil2);
+                if (!Number.isNaN(v1) && !Number.isNaN(v2) && v2 > v1) {
+                    return Number((v2 - v1).toFixed(2));
+                }
+            }
+            return 7.19;
+        }
+
         window.hesaplaFark = function() {
             const eskiSU = parseFloat(document.getElementById("eski_su").value) || 0;
             const yeniSU = parseFloat(document.getElementById("yeni_su").value) || 0;
@@ -2996,12 +3021,11 @@
             const suFark = yeniSU - eskiSU;
             const vo = parseFloat(document.getElementById("vergi_dilimi").value);
             const sabitBayramFarki = 2492.24;
-            const panelGeceZammi = sosyalDegerAl("gece_zammi");
-            const geceZammiBirimFark = !Number.isNaN(panelGeceZammi) ? panelGeceZammi : 7.19;
+            const geceZammiBirimFark = geceZammiFarkiAl();
 
             let toplamNet = 0;
             const ikrBrut = suFark * 225;
-            const ikrNet = ikrBrut * (1 - 0.15 - vo - 0.00759);
+            const ikrNet = ikrBrut * (1 - 0.15 - vo - DAMGA_VERGISI_ORANI);
             document.getElementById("res_ikr").innerText = formatTL(ikrNet > 0 ? ikrNet : 0);
 
             const cards = document.querySelectorAll("#panelFark .month-card");
@@ -3028,7 +3052,7 @@
                 const brutFark = normalFark + mesaiFark + geceFark + yolFark;
                 const sendikaFark = suFark * 7;
 
-                const netFark = (brutFark - (brutFark * 0.15) - sendikaFark) * (1 - vo) - (brutFark * 0.00759);
+                const netFark = (brutFark - (brutFark * 0.15) - sendikaFark) * (1 - vo) - (brutFark * DAMGA_VERGISI_ORANI);
                 const gosterilecekNet = netFark > 0 ? netFark : 0;
 
                 dinamikHtml += `<div class="res-line"><span>${i}. Ay Net Fark:</span><span>${formatTL(gosterilecekNet)}</span></div>`;
@@ -3070,7 +3094,7 @@
 
         function nettenBruteCevir(netTutar, dilimOrani) {
             if (netTutar <= 0) return 0;
-            const carpan = 0.85 * (1 - dilimOrani) - 0.00759;
+            const carpan = 0.85 * (1 - dilimOrani) - DAMGA_VERGISI_ORANI;
             return carpan > 0 ? netTutar / carpan : netTutar;
         }
 
@@ -3132,10 +3156,11 @@
             const yakacakNet = sosyalDegerAl("yakacak");
             const izinNet = sosyalDegerAl("yillik_izin");
 
-            let cocukYardimBrutToplam = 0;
+            // Eğitim/çocuk yardımı senede 1 defa (Eylül) eklenir
+            let cocukYardimNetToplam = 0;
             document.querySelectorAll("#cocukListesi select").forEach(sel => {
                 const cVal = sosyalDegerAl(sel.value);
-                if (!Number.isNaN(cVal)) cocukYardimBrutToplam += cVal;
+                if (!Number.isNaN(cVal)) cocukYardimNetToplam += cVal;
             });
 
             let kumulatifMatrah = 0;
@@ -3149,7 +3174,7 @@
                 const gs = info.gun * 7.5;
                 const sendika = su * 7.00;
 
-                let brut = (su * gs) + servisBrut + cocukYardimBrutToplam;
+                let brut = (su * gs) + servisBrut;
 
                 if (ay === 4 || ay === 7 || ay === 10) {
                     brut += su * 30 * 7.5;
@@ -3161,6 +3186,7 @@
                 if (ay === 3 && !Number.isNaN(ramazanNet)) ekSosyalBrut += nettenBruteCevir(ramazanNet, tahmini.oran);
                 if (ay === 5 && !Number.isNaN(kurbanNet)) ekSosyalBrut += nettenBruteCevir(kurbanNet, tahmini.oran);
                 if (ay === 6 && !Number.isNaN(izinNet)) ekSosyalBrut += nettenBruteCevir(izinNet, tahmini.oran);
+                if (ay === 9 && cocukYardimNetToplam > 0) ekSosyalBrut += nettenBruteCevir(cocukYardimNetToplam, tahmini.oran);
                 if (ay === 10 && !Number.isNaN(yakacakNet)) ekSosyalBrut += nettenBruteCevir(yakacakNet, tahmini.oran);
 
                 brut += ekSosyalBrut;
@@ -3175,7 +3201,7 @@
                 let gv = gvSonuc.vergi - istisna.gv;
                 if (gv < 0) gv = 0;
 
-                let dv = (brut * 0.00759) - istisna.dv;
+                let dv = (brut * DAMGA_VERGISI_ORANI) - istisna.dv;
                 if (dv < 0) dv = 0;
 
                 const netAy = brut - sgk - issizlik - gv - dv - sendika;
@@ -3364,7 +3390,7 @@
 
             if (haftaTatiliMi) {
                 if (fMesai > 0) {
-                    efektliMesai = fMesai * 15;
+                    efektliMesai = fMesai * 2;
                 }
                 if (eksikSaat > 0) {
                     calisma = Math.max(0, calisma - (eksikSaat * 2));
@@ -3466,25 +3492,26 @@
             const tekrarSifre = document.getElementById("yeniSifreTekrarInput").value.trim();
             const btn = document.getElementById("sifreDegistirBtn");
 
-            if (yeniSifre.length < 4) {
-                alert("Yeni şifre en az 4 karakter olmalıdır.");
+            if (yeniSifre.length < 6) {
+                alert("Yeni şifre en az 6 karakter olmalıdır.");
                 return;
             }
             if (yeniSifre !== tekrarSifre) {
                 alert("Girilen yeni şifreler birbiriyle uyuşmuyor.");
                 return;
             }
+            if (!auth.currentUser) {
+                alert("Şifre güncellemek için lütfen çıkış yapıp tekrar giriş yapın.");
+                return;
+            }
 
             btn.disabled = true;
             try {
-                if (auth.currentUser) {
-                    await updatePassword(auth.currentUser, yeniSifre);
-                }
+                await updatePassword(auth.currentUser, yeniSifre);
                 const docId = aktifVardiyaKullanici.uid || String(aktifVardiyaKullanici.email || "").replace(/[^a-zA-Z0-9._-]/g, "_");
                 if (docId) {
                     try {
                         await setDoc(doc(db, "vardiya_kullanicilar", docId), {
-                            sifre: yeniSifre,
                             sifreGuncellemeTarihi: new Date().toISOString()
                         }, { merge: true });
                     } catch (_) {}
@@ -3555,7 +3582,7 @@
         };
 
         function eskiKayitSifreEslesiyorMu(kayit, girilenSifre) {
-            const adaylar = [kayit.sifre, kayit.parola, kayit.password, kayit.pass].filter(v => v !== undefined && v !== null);
+            const adaylar = [kayit.sifre, kayit.parola, kayit.password, kayit.pass].filter(v => v !== undefined && v !== null && String(v).trim() !== "");
             if (adaylar.length === 0) return false;
             return adaylar.some(a => String(a) === String(girilenSifre) || String(a).trim() === String(girilenSifre).trim());
         }
@@ -3697,6 +3724,12 @@
             const adSoyad = document.getElementById("vUyeAdSoyad").value.trim();
             const email = document.getElementById("vUyeEmail").value.trim().toLowerCase();
             const sifre = document.getElementById("vUyeSifre").value.trim();
+
+            if (sifre.length < 6) {
+                alert("Parola en az 6 karakter olmalıdır.");
+                return;
+            }
+
             const btn = document.getElementById("vUyeBtn");
             btn.disabled = true;
 
@@ -3890,7 +3923,9 @@
                 const varsayilanSecim = gunHaftaIdx === haftaTatiliGunNo ? "tatil" : "v1";
                 const secim = d.secim || (d.kod === "G" ? "v2" : d.kod === "Ü" ? "v3" : (d.kod === "Yİ" || d.kod === "Mİ" || d.kod === "Üİ" || d.kod === "R") ? "izin" : (d.kod === "T" || d.kod === "RT" || d.kod === "B") ? "tatil" : varsayilanSecim);
 
-                const fMesai = d.mesai !== undefined && d.mesai !== null && d.mesai !== 0 ? d.mesai : (d.fMesai !== undefined && d.fMesai !== null && d.fMesai !== 0 ? d.fMesai : "");
+                const fMesai = d.hamMesai !== undefined && d.hamMesai !== null && d.hamMesai !== 0
+                    ? d.hamMesai
+                    : (d.mesai !== undefined && d.mesai !== null && d.mesai !== 0 ? d.mesai : (d.fMesai !== undefined && d.fMesai !== null && d.fMesai !== 0 ? d.fMesai : ""));
                 const eksikSaat = d.eksik !== undefined && d.eksik !== null && d.eksik !== 0 ? d.eksik : (d.eksikSaat !== undefined && d.eksikSaat !== null && d.eksikSaat !== 0 ? d.eksikSaat : "");
 
                 const card = document.createElement("div");
@@ -4127,6 +4162,7 @@
                     kod: kodMap[secim] || "N",
                     calisma: saatler.calisma,
                     mesai: saatler.mesai,
+                    hamMesai: saatler.hamMesai,
                     eksik: saatler.eksik,
                     gece: saatler.gece
                 };
@@ -4212,15 +4248,11 @@
             }
             const excelBtn = document.getElementById("vExcelBtn");
             try {
-                const adayIdler = vardiyaBelgeIdAdaylariAl();
-                const yerelKayit = yerelVardiyaBelgeOku(adayIdler);
-                const mevcutTopla = mevcutCizelgeVerisiniTopla();
-
-                const kaynakGunler = yerelKayit ? belgeGunMapCikar(yerelKayit) : null;
-                const yil = (yerelKayit && yerelKayit.yil) || mevcutTopla.yil;
-                const ay = (yerelKayit && yerelKayit.ay) || mevcutTopla.ay;
-                const tatilIdx = (yerelKayit && yerelKayit.haftaTatili !== undefined) ? parseInt(yerelKayit.haftaTatili, 10) : mevcutTopla.haftaTatili;
-                const saatUcreti = (yerelKayit && yerelKayit.saatUcreti !== undefined) ? yerelKayit.saatUcreti : mevcutTopla.saatUcreti;
+                const topla = mevcutCizelgeVerisiniTopla();
+                const yil = topla.yil;
+                const ay = topla.ay;
+                const tatilIdx = topla.haftaTatili;
+                const saatUcreti = topla.saatUcreti;
                 const gunSayisi = new Date(yil, ay, 0).getDate();
                 const gunAdlari = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
                 const secimAdlari = { v1: "1.Vardiya", v2: "2.Vardiya", v3: "3.Vardiya", izin: "İzin", tatil: "H.tatili" };
@@ -4232,9 +4264,9 @@
                 let topEksik = 0;
 
                 for (let g = 1; g <= gunSayisi; g++) {
-                    const d = (kaynakGunler && (kaynakGunler[g] || kaynakGunler[String(g)])) || mevcutTopla.gunler[g] || {};
+                    const d = topla.gunler[g] || {};
                     const secim = d.secim || "v1";
-                    const fMesai = parseFloat(d.mesai) || 0;
+                    const fMesai = parseFloat(d.hamMesai) || 0;
                     const eksik = parseFloat(d.eksik) || 0;
                     const tarih = new Date(yil, ay - 1, g);
                     const gunIdx = tarih.getDay();
@@ -4386,6 +4418,7 @@
             }
         };
 
+        // --- YÖNETİM PANELİ ---
         function adminGorunumunuSenkronizeEt() {
             const girisKart = document.getElementById("adminGirisKart");
             const icerikKart = document.getElementById("adminIcerikKart");
@@ -4410,7 +4443,6 @@
 
         window.adminCikisYap = function() {
             adminGirisYapildiMi = false;
-            localStorage.removeItem(ADMIN_OTURUM_KEY);
             sessionStorage.removeItem(ADMIN_OTURUM_KEY);
             document.getElementById("admGirisSifre").value = "";
             document.getElementById("admGirisHata").style.display = "none";
@@ -4421,17 +4453,17 @@
             const d = data || {};
             const kadiAdaylari = [
                 d.kullaniciAdi, d.kullanici_adi, d.username, d.kadi, d.user, d.ad, d.email, d.eposta, docId
-            ].filter(v => v !== undefined && v !== null).map(v => String(v).trim().toLowerCase());
+            ].filter(v => v !== undefined && v !== null && String(v).trim() !== "")
+             .map(v => String(v).trim().toLowerCase());
 
             const sifreAdaylari = [
                 d.sifre, d.parola, d.password, d.pass, d.pin
-            ].filter(v => v !== undefined && v !== null).map(v => String(v).trim());
+            ].filter(v => v !== undefined && v !== null && String(v).trim() !== "")
+             .map(v => String(v).trim());
 
+            if (!girilenKadi || !girilenSifre || sifreAdaylari.length === 0) return false;
             const kadiEslesiyor = kadiAdaylari.includes(String(girilenKadi).trim().toLowerCase());
-            if (!kadiEslesiyor) return false;
-
-            if (sifreAdaylari.length === 0) return true;
-            return sifreAdaylari.includes(String(girilenSifre).trim());
+            return kadiEslesiyor && sifreAdaylari.includes(String(girilenSifre).trim());
         }
 
         document.getElementById("adminGirisForm").addEventListener("submit", async (e) => {
@@ -4468,15 +4500,10 @@
                 hataDetayi = ` (Firestore: ${err.code || err.message})`;
             }
 
-            if (!yetkiliMi && girilenKadi === VARSAYILAN_ADMIN.kullaniciAdi && girilenSifre === VARSAYILAN_ADMIN.sifre) {
-                yetkiliMi = true;
-            }
-
             butonKilidiniAc(btn);
 
             if (yetkiliMi) {
                 adminGirisYapildiMi = true;
-                localStorage.setItem(ADMIN_OTURUM_KEY, "1");
                 sessionStorage.setItem(ADMIN_OTURUM_KEY, "1");
                 adminGorunumunuSenkronizeEt();
             } else {
@@ -4499,26 +4526,137 @@
             if (sekme === "kullanici") adminKullanicilariYukle();
         };
 
-        window.adminGorselDosyaSecildi = function(input) {
+        function dosyayiDataUrlOku(dosya) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(String(reader.result || ""));
+                reader.onerror = () => reject(new Error("Dosya okunamadı."));
+                reader.readAsDataURL(dosya);
+            });
+        }
+
+        function gorseliYukle(dataUrl) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = () => resolve(img);
+                img.onerror = () => reject(new Error("Görsel yüklenemedi."));
+                img.src = dataUrl;
+            });
+        }
+
+        async function gorseliSikistir(dosya) {
+            if (!dosya.type.startsWith("image/")) {
+                throw new Error("Lütfen geçerli bir görsel dosyası seçin.");
+            }
+            const hamDataUrl = await dosyayiDataUrlOku(dosya);
+            const img = await gorseliYukle(hamDataUrl);
+
+            let maxGenislik = 960;
+            let kalite = 0.78;
+            let sonucDataUrl = "";
+
+            for (let deneme = 0; deneme < 6; deneme++) {
+                let hedefGenislik = img.width || maxGenislik;
+                let hedefYukseklik = img.height || Math.round((hedefGenislik * 9) / 16);
+
+                if (hedefGenislik > maxGenislik) {
+                    hedefYukseklik = Math.round((hedefYukseklik * maxGenislik) / hedefGenislik);
+                    hedefGenislik = maxGenislik;
+                }
+
+                const canvas = document.createElement("canvas");
+                canvas.width = hedefGenislik;
+                canvas.height = hedefYukseklik;
+                const ctx = canvas.getContext("2d");
+                ctx.fillStyle = "#ffffff";
+                ctx.fillRect(0, 0, hedefGenislik, hedefYukseklik);
+                ctx.drawImage(img, 0, 0, hedefGenislik, hedefYukseklik);
+
+                sonucDataUrl = canvas.toDataURL("image/jpeg", kalite);
+
+                if (sonucDataUrl.length <= MAX_FIRESTORE_GORSEL_KARAKTER) {
+                    const yaklasikKb = Math.round((sonucDataUrl.length * 0.75) / 1024);
+                    return {
+                        dataUrl: sonucDataUrl,
+                        bilgi: `Sıkıştırıldı: ${hedefGenislik}x${hedefYukseklik}px (~${yaklasikKb} KB, JPEG)`
+                    };
+                }
+
+                if (kalite > 0.45) {
+                    kalite = Number((kalite - 0.12).toFixed(2));
+                } else {
+                    maxGenislik = Math.max(540, Math.round(maxGenislik * 0.78));
+                    kalite = 0.65;
+                }
+            }
+            throw new Error("Görsel boyutu çok büyük; lütfen daha küçük bir görsel seçin.");
+        }
+
+        window.adminGorselDosyaSecildi = async function(input) {
             const file = input.files && input.files[0];
             if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(ev) {
-                const dataUrl = ev.target && ev.target.result ? String(ev.target.result) : "";
-                document.getElementById("admDuyuruFoto").value = dataUrl;
+            const box = document.getElementById("admGorselOnizleme");
+            box.innerHTML = `<span style="font-size:11.5px; color:var(--muted);">Görsel sıkıştırılıyor...</span>`;
+            try {
+                const sikistirilmis = await gorseliSikistir(file);
+                document.getElementById("admDuyuruFoto").value = sikistirilmis.dataUrl;
+                adminGorselOnizlemeGuncelle(sikistirilmis.bilgi);
+            } catch (err) {
+                alert(err.message);
+                input.value = "";
                 adminGorselOnizlemeGuncelle();
-            };
-            reader.readAsDataURL(file);
+            }
         };
 
-        window.adminGorselOnizlemeGuncelle = function() {
+        window.adminGorselOnizlemeGuncelle = function(bilgi = "") {
             const val = (document.getElementById("admDuyuruFoto").value || "").trim();
             const box = document.getElementById("admGorselOnizleme");
             if (!val) {
                 box.innerHTML = `<span style="font-size:11.5px; color:var(--muted);">Görsel önizlemesi</span>`;
                 return;
             }
-            box.innerHTML = `<img src="${val}" alt="Önizleme" onerror="this.parentElement.innerHTML='<span style=\'font-size:11.5px; color:var(--danger);\'>Görsel yüklenemedi</span>'">`;
+            const metaHtml = bilgi ? `<div class="preview-meta">${bilgi}</div>` : "";
+            box.innerHTML = `<img src="${val}" alt="Önizleme" onerror="this.parentElement.innerHTML='<span style=\\'font-size:11.5px; color:var(--danger);\\'>Görsel yüklenemedi</span>'">${metaHtml}`;
+        };
+
+        window.adminIstisnalariAsgariUcrettenHesapla = function() {
+            const brut = sayiParse(document.getElementById("admAsgari").value);
+            if (Number.isNaN(brut) || brut <= 0) {
+                alert("Önce geçerli bir Brüt Asgari Ücret girin.");
+                return;
+            }
+
+            const o1 = (sayiParse(document.getElementById("admOran1").value) || 15) / 100;
+            const o2 = (sayiParse(document.getElementById("admOran2").value) || 20) / 100;
+            const o3 = (sayiParse(document.getElementById("admOran3").value) || 27) / 100;
+            const o4 = (sayiParse(document.getElementById("admOran4").value) || 35) / 100;
+
+            const s1 = Math.max(0, sayiParse(document.getElementById("admSinir1").value) || 190000);
+            const s2 = Math.max(s1, sayiParse(document.getElementById("admSinir2").value) || 400000);
+            const s3 = Math.max(s2, sayiParse(document.getElementById("admSinir3").value) || 1500000);
+
+            const dilimler = [
+                { limit: s1, oran: o1, etiket: `%${o1 * 100}` },
+                { limit: s2, oran: o2, etiket: `%${o2 * 100}` },
+                { limit: s3, oran: o3, etiket: `%${o3 * 100}` },
+                { limit: Infinity, oran: o4, etiket: `%${o4 * 100}` }
+            ];
+
+            const aylikMatrah = brut * 0.85;
+            const dvIstisna = Number((brut * DAMGA_VERGISI_ORANI).toFixed(2));
+            let kumulatif = 0;
+
+            for (let m = 0; m < 12; m++) {
+                const sonuc = kumulatifVergiHesapla(kumulatif, aylikMatrah, dilimler);
+                kumulatif = sonuc.yeniMatrah;
+                const gvIstisna = Number(sonuc.vergi.toFixed(2));
+
+                const key = String(m);
+                const gvInp = document.querySelector(`input[data-adm-ist-ay="${key}"][data-adm-ist-tip="gv"]`);
+                const dvInp = document.querySelector(`input[data-adm-ist-ay="${key}"][data-adm-ist-tip="dv"]`);
+                if (gvInp) gvInp.value = gvIstisna;
+                if (dvInp) dvInp.value = dvIstisna;
+            }
         };
 
         function adminFormlariniDoldur() {
@@ -4575,9 +4713,9 @@
             document.getElementById("admOran3").value = oranlar.d3 || 27;
             document.getElementById("admOran4").value = oranlar.d4 || 35;
 
-            document.getElementById("admSinir1").value = sinirlar.s1 || 158000;
-            document.getElementById("admSinir2").value = sinirlar.s2 || 330000;
-            document.getElementById("admSinir3").value = sinirlar.s3 || 1200000;
+            document.getElementById("admSinir1").value = sinirlar.s1 || 190000;
+            document.getElementById("admSinir2").value = sinirlar.s2 || 400000;
+            document.getElementById("admSinir3").value = sinirlar.s3 || 1500000;
 
             const istListe = document.getElementById("admIstisnaListe");
             istListe.innerHTML = `
@@ -4650,9 +4788,9 @@
                         d4: sayiParse(document.getElementById("admOran4").value) || 35
                     };
                     guncel.formuller.gelirVergisiSinirlari = {
-                        s1: sayiParse(document.getElementById("admSinir1").value) || 158000,
-                        s2: sayiParse(document.getElementById("admSinir2").value) || 330000,
-                        s3: sayiParse(document.getElementById("admSinir3").value) || 1200000
+                        s1: sayiParse(document.getElementById("admSinir1").value) || 190000,
+                        s2: sayiParse(document.getElementById("admSinir2").value) || 400000,
+                        s3: sayiParse(document.getElementById("admSinir3").value) || 1500000
                     };
                     guncel.formuller.aylikIstisnalar = guncel.formuller.aylikIstisnalar || {};
                     for (let m = 0; m < 12; m++) {
