@@ -25,10 +25,12 @@ jobs:
         run: |
           mkdir -p twa-build ~/.bubblewrap
           echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > twa-build/bordroapp.keystore
+          SDK_PATH="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/.bubblewrap/android-sdk}}"
+          mkdir -p "$SDK_PATH"
           cat > ~/.bubblewrap/config.json <<EOF
           {
             "jdkPath": "$JAVA_HOME",
-            "androidSdkPath": "/usr/local/lib/android/sdk"
+            "androidSdkPath": "$SDK_PATH"
           }
           EOF
           node -e '
