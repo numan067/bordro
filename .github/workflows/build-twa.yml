@@ -9,8 +9,6 @@ jobs:
     env:
       CI: "true"
       TERM: "dumb"
-      ANDROID_HOME: /opt/android-sdk
-      ANDROID_SDK_ROOT: /opt/android-sdk
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -26,27 +24,16 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
-      - name: Install Android SDK command-line tools and accept licenses
-        run: |
-          sudo mkdir -p /opt/android-sdk/cmdline-tools
-          curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/cmdline-tools.zip || curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-8512546_latest.zip -o /tmp/cmdline-tools.zip
-          unzip -o -q /tmp/cmdline-tools.zip -d /tmp/cmdline-extract
-          sudo mv /tmp/cmdline-extract/cmdline-tools /opt/android-sdk/cmdline-tools/latest
-          export PATH=$PATH:/opt/android-sdk/cmdline-tools/latest/bin
-          yes | sudo /opt/android-sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root=/opt/android-sdk --licenses
-          sudo /opt/android-sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root=/opt/android-sdk "platform-tools" "platforms;android-34" "build-tools;34.0.0"
-          sudo chmod -R a+rwX /opt/android-sdk
-
       - name: Prepare TWA manifest, keystore, and Bubblewrap config
         run: |
           mkdir -p twa-build ~/.bubblewrap
           echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > twa-build/bordroapp.keystore
-          cat > ~/.bubblewrap/config.json <<EOF
+          cat > ~/.bubblewrap/config.json <<CONFIG_EOF
           {
             "jdkPath": "$JAVA_HOME",
-            "androidSdkPath": "/opt/android-sdk"
+            "androidSdk": "$ANDROID_HOME"
           }
-          EOF
+          CONFIG_EOF
           node -e '
             const fs = require("fs");
             const manifest = {
