@@ -21,35 +21,68 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
-      - name: Decode keystore
+      - name: Prepare TWA manifest and keystore
         run: |
           mkdir -p twa-build
           echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > twa-build/bordroapp.keystore
-
-      - name: Initialize TWA project with Bubblewrap
-        run: |
-          cd twa-build
-          printf "n\n" | npx --yes @bubblewrap/cli init --manifest https://bordroapp.web.app/manifest.json
-
-      - name: Update manifest with signing key
-        run: |
           node -e '
             const fs = require("fs");
-            const path = "twa-build/twa-manifest.json";
-            const manifest = JSON.parse(fs.readFileSync(path, "utf8"));
-            manifest.signingKey = {
-              path: "./bordroapp.keystore",
-              alias: process.env.KEY_ALIAS
+            const manifest = {
+              packageId: "app.web.bordroapp.twa",
+              host: "bordroapp.web.app",
+              name: "BordroApp",
+              launcherName: "BordroApp",
+              display: "standalone",
+              themeColor: "#0f172a",
+              navigationColor: "#0f172a",
+              navigationColorDark: "#0f172a",
+              navigationDividerColor: "#0f172a",
+              navigationDividerColorDark: "#0f172a",
+              backgroundColor: "#ffffff",
+              enableNotifications: false,
+              startUrl: "/",
+              iconUrl: "https://bordroapp.web.app/icon-512.png",
+              maskableIconUrl: "https://bordroapp.web.app/icon-512.png",
+              monochromeIconUrl: null,
+              splashScreenFadeOutDuration: 300,
+              signingKey: {
+                path: "./bordroapp.keystore",
+                alias: process.env.KEY_ALIAS
+              },
+              appVersionName: "1.0.0",
+              appVersionCode: 1,
+              shortcuts: [],
+              generatorApp: "bubblewrap-cli",
+              webManifestUrl: "https://bordroapp.web.app/manifest.json",
+              fallbackType: "customtabs",
+              features: {},
+              alphaDependencies: {
+                enabled: false
+              },
+              enableSiteSettingsShortcut: true,
+              isChromeOSOnly: false,
+              isMetaQuest: false,
+              fullScopeUrl: null,
+              minSdkVersion: 21,
+              orientation: "default",
+              fingerprints: [],
+              additionalTrustedOrigins: [],
+              retainedHashes: [],
+              protocolHandlers: [],
+              fileHandlers: [],
+              launchHandlerClientMode: [],
+              displayOverride: [],
+              appVersion: "1.0.0"
             };
-            fs.writeFileSync(path, JSON.stringify(manifest, null, 2));
+            fs.writeFileSync("twa-build/twa-manifest.json", JSON.stringify(manifest, null, 2));
           '
         env:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
 
-      - name: Regenerate project files and build AAB
+      - name: Generate Android project and build AAB
         run: |
           cd twa-build
-          printf "y\n" | npx --yes @bubblewrap/cli update
+          npx --yes @bubblewrap/cli update --skipPwaValidation
           npx --yes @bubblewrap/cli build
         env:
           BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
