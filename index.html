@@ -4,8 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#3b288c">
-    <link rel="icon" type="image/png" href="Logo.png">
-    <link rel="apple-touch-icon" href="Logo.png">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="BordroApp">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="/Logo.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="/Logo.png">
+    <link rel="apple-touch-icon" href="/Logo.png">
     <title>BordroApp Mobil</title>
     <style>
         :root {
@@ -491,7 +497,6 @@
             gap: 5px;
         }
 
-        /* BORDRO POP-UP GÖRÜNTÜLEME */
         .bordro-modal-card {
             background: #ffffff;
             border-radius: 16px;
@@ -1625,6 +1630,13 @@
             }
         }
     </style>
+    <script>
+        if ("serviceWorker" in navigator) {
+            window.addEventListener("load", () => {
+                navigator.serviceWorker.register("/service-worker.js").catch(() => {});
+            });
+        }
+    </script>
 </head>
 <body>
 
@@ -3329,7 +3341,6 @@
             document.getElementById("bilgilendirmeModal").classList.remove("open");
         };
 
-        // --- VARDİYA ÇİZELGESİ & GECE / TATİL / İZİN KURALLARI ---
         function mesaiGeceKatkisiHesapla(mesaiSaati) {
             if (mesaiSaati >= 4) return 4;
             if (mesaiSaati >= 3) return 3;
