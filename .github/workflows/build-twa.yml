@@ -21,10 +21,16 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
-      - name: Prepare TWA manifest and keystore
+      - name: Prepare TWA manifest, keystore, and Bubblewrap config
         run: |
-          mkdir -p twa-build
+          mkdir -p twa-build ~/.bubblewrap
           echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > twa-build/bordroapp.keystore
+          cat > ~/.bubblewrap/config.json <<EOF
+          {
+            "jdkPath": "$JAVA_HOME",
+            "androidSdkPath": "/usr/local/lib/android/sdk"
+          }
+          EOF
           node -e '
             const fs = require("fs");
             const manifest = {
