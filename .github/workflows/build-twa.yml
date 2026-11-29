@@ -28,7 +28,7 @@ jobs:
           cat > ~/.bubblewrap/config.json <<EOF
           {
             "jdkPath": "$JAVA_HOME",
-            "androidSdkPath": "$HOME/.bubblewrap/android-sdk"
+            "androidSdkPath": ""
           }
           EOF
           node -e '
@@ -89,7 +89,7 @@ jobs:
         run: |
           cd twa-build
           npx --yes @bubblewrap/cli update --skipPwaValidation --appVersionName "1.0.0" --appVersionCode 1
-          yes | npx --yes @bubblewrap/cli build
+          npx --yes @bubblewrap/cli build
         env:
           BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
