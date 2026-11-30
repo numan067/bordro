@@ -81,7 +81,7 @@ jobs:
               isChromeOSOnly: false,
               isMetaQuest: false,
               fullScopeUrl: null,
-              minSdkVersion: 21,
+              minSdkVersion: 24,
               orientation: "default",
               fingerprints: [],
               additionalTrustedOrigins: [],
