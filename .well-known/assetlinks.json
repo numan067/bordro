@@ -2,7 +2,7 @@
   "relation": ["delegate_permission/common.handle_all_urls"],
   "target": {
     "namespace": "android_app",
-    "package_name": "app.pages.bordro.twa",
+    "package_name": "app.web.bordroapp.twa",
     "sha256_cert_fingerprints": ["F1:A1:0C:BC:6D:56:47:6A:BE:DD:C1:D5:D6:F8:AA:BA:03:5F:B0:DC:1F:AD:99:48:D2:15:96:B6:2E:51:56:DD"]
   }
 }]

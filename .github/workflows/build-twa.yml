@@ -118,4 +118,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: bordroapp-apk
-          path: "**/*.apk"
+          path: "twa-build/app-release-signed.apk"
