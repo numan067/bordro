@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#3b288c">
+    <meta name="theme-color" content="#1e1b4b">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1644,6 +1644,129 @@
             });
         }
     </script>
+
+<style id="bordro-premium-ui">
+  :root {
+    --p-bg: #eef2f9;
+    --p-card: rgba(255, 255, 255, 0.94);
+    --p-text: #111827;
+    --p-muted: #64748b;
+    --p-border: rgba(148, 163, 184, 0.22);
+    --p-input-bg: #f8fafc;
+    --p-nav-bg: rgba(255, 255, 255, 0.82);
+    --p-shadow: 0 12px 32px -6px rgba(30, 27, 75, 0.09), 0 4px 12px -2px rgba(30, 27, 75, 0.04);
+  }
+  body.dark-theme {
+    --p-bg: #0b0f19;
+    --p-card: rgba(22, 29, 47, 0.92);
+    --p-text: #f1f5f9;
+    --p-muted: #94a3b8;
+    --p-border: rgba(255, 255, 255, 0.08);
+    --p-input-bg: #111827;
+    --p-nav-bg: rgba(15, 23, 42, 0.85);
+    --p-shadow: 0 14px 34px -6px rgba(0, 0, 0, 0.55);
+    background: var(--p-bg) !important;
+    color: var(--p-text) !important;
+  }
+  html, body {
+    overscroll-behavior-y: none !important;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+    background: var(--p-bg) !important;
+    color: var(--p-text) !important;
+    transition: background 0.25s ease, color 0.25s ease;
+  }
+  input, select, textarea {
+    -webkit-user-select: text;
+    user-select: text;
+    background-color: var(--p-input-bg) !important;
+    color: var(--p-text) !important;
+    border: 1.5px solid var(--p-border) !important;
+    border-radius: 14px !important;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+  }
+  input:focus, select:focus {
+    outline: none !important;
+    border-color: #6366f1 !important;
+    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.16) !important;
+  }
+  .app-header {
+    background: radial-gradient(circle at 85% 15%, #7c3aed 0%, #4338ca 45%, #1e1b4b 100%) !important;
+    border-bottom-left-radius: 28px !important;
+    border-bottom-right-radius: 28px !important;
+    box-shadow: 0 16px 36px -8px rgba(49, 46, 129, 0.42) !important;
+    position: sticky;
+    top: 0;
+    z-index: 90;
+  }
+  .card, [class*="kart"], [class*="card"] {
+    background: var(--p-card) !important;
+    color: var(--p-text) !important;
+    border: 1px solid var(--p-border) !important;
+    border-radius: 22px !important;
+    box-shadow: var(--p-shadow) !important;
+    backdrop-filter: blur(12px);
+    transition: transform 0.18s ease, box-shadow 0.18s ease !important;
+  }
+  button {
+    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), filter 0.15s ease !important;
+  }
+  button:active {
+    transform: scale(0.96) !important;
+  }
+  .view.active {
+    animation: premiumViewIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+  }
+  @keyframes premiumViewIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.99); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  nav, .bottom-nav, .nav-bar {
+    background: var(--p-nav-bg) !important;
+    backdrop-filter: blur(20px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+    border-top: 1px solid var(--p-border) !important;
+    box-shadow: 0 -8px 28px rgba(15, 23, 42, 0.08) !important;
+    border-top-left-radius: 22px !important;
+    border-top-right-radius: 22px !important;
+  }
+  .nav-btn {
+    border-radius: 14px !important;
+    color: var(--p-muted) !important;
+    transition: all 0.22s ease !important;
+  }
+  .nav-btn.active {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.16), rgba(124, 58, 237, 0.14)) !important;
+    color: #6366f1 !important;
+    font-weight: 700 !important;
+    transform: translateY(-2px);
+  }
+  body.dark-theme .nav-btn.active {
+    color: #a5b4fc !important;
+    background: rgba(99, 102, 241, 0.24) !important;
+  }
+  #themeToggleFab {
+    position: fixed;
+    top: 14px;
+    right: 14px;
+    z-index: 120;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.28);
+    background: rgba(255,255,255,0.16);
+    backdrop-filter: blur(10px);
+    color: #fff;
+    font-size: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+  }
+</style>
+
 </head>
 <body>
 
@@ -4313,7 +4436,130 @@
                 const ayAdi = (ayVerileri[ay] && ayVerileri[ay].ad) || ay;
                 const excelIcerik = `
                     <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
-                    <head><meta charset="UTF-8"></head>
+                    <head><meta charset="UTF-8">
+<style id="bordro-premium-ui">
+  :root {
+    --p-bg: #eef2f9;
+    --p-card: rgba(255, 255, 255, 0.94);
+    --p-text: #111827;
+    --p-muted: #64748b;
+    --p-border: rgba(148, 163, 184, 0.22);
+    --p-input-bg: #f8fafc;
+    --p-nav-bg: rgba(255, 255, 255, 0.82);
+    --p-shadow: 0 12px 32px -6px rgba(30, 27, 75, 0.09), 0 4px 12px -2px rgba(30, 27, 75, 0.04);
+  }
+  body.dark-theme {
+    --p-bg: #0b0f19;
+    --p-card: rgba(22, 29, 47, 0.92);
+    --p-text: #f1f5f9;
+    --p-muted: #94a3b8;
+    --p-border: rgba(255, 255, 255, 0.08);
+    --p-input-bg: #111827;
+    --p-nav-bg: rgba(15, 23, 42, 0.85);
+    --p-shadow: 0 14px 34px -6px rgba(0, 0, 0, 0.55);
+    background: var(--p-bg) !important;
+    color: var(--p-text) !important;
+  }
+  html, body {
+    overscroll-behavior-y: none !important;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+    background: var(--p-bg) !important;
+    color: var(--p-text) !important;
+    transition: background 0.25s ease, color 0.25s ease;
+  }
+  input, select, textarea {
+    -webkit-user-select: text;
+    user-select: text;
+    background-color: var(--p-input-bg) !important;
+    color: var(--p-text) !important;
+    border: 1.5px solid var(--p-border) !important;
+    border-radius: 14px !important;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+  }
+  input:focus, select:focus {
+    outline: none !important;
+    border-color: #6366f1 !important;
+    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.16) !important;
+  }
+  .app-header {
+    background: radial-gradient(circle at 85% 15%, #7c3aed 0%, #4338ca 45%, #1e1b4b 100%) !important;
+    border-bottom-left-radius: 28px !important;
+    border-bottom-right-radius: 28px !important;
+    box-shadow: 0 16px 36px -8px rgba(49, 46, 129, 0.42) !important;
+    position: sticky;
+    top: 0;
+    z-index: 90;
+  }
+  .card, [class*="kart"], [class*="card"] {
+    background: var(--p-card) !important;
+    color: var(--p-text) !important;
+    border: 1px solid var(--p-border) !important;
+    border-radius: 22px !important;
+    box-shadow: var(--p-shadow) !important;
+    backdrop-filter: blur(12px);
+    transition: transform 0.18s ease, box-shadow 0.18s ease !important;
+  }
+  button {
+    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), filter 0.15s ease !important;
+  }
+  button:active {
+    transform: scale(0.96) !important;
+  }
+  .view.active {
+    animation: premiumViewIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+  }
+  @keyframes premiumViewIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.99); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  nav, .bottom-nav, .nav-bar {
+    background: var(--p-nav-bg) !important;
+    backdrop-filter: blur(20px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+    border-top: 1px solid var(--p-border) !important;
+    box-shadow: 0 -8px 28px rgba(15, 23, 42, 0.08) !important;
+    border-top-left-radius: 22px !important;
+    border-top-right-radius: 22px !important;
+  }
+  .nav-btn {
+    border-radius: 14px !important;
+    color: var(--p-muted) !important;
+    transition: all 0.22s ease !important;
+  }
+  .nav-btn.active {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.16), rgba(124, 58, 237, 0.14)) !important;
+    color: #6366f1 !important;
+    font-weight: 700 !important;
+    transform: translateY(-2px);
+  }
+  body.dark-theme .nav-btn.active {
+    color: #a5b4fc !important;
+    background: rgba(99, 102, 241, 0.24) !important;
+  }
+  #themeToggleFab {
+    position: fixed;
+    top: 14px;
+    right: 14px;
+    z-index: 120;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.28);
+    background: rgba(255,255,255,0.16);
+    backdrop-filter: blur(10px);
+    color: #fff;
+    font-size: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+  }
+</style>
+
+</head>
                     <body style="font-family:Calibri, Arial, sans-serif; background:#ffffff; color:#0f172a;">
                         <table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse; width:100%;">
                             <tr>
@@ -4357,7 +4603,25 @@
                                 <td style="padding:8px; border:1px solid #94a3b8; text-align:right; background-color:#e9d5ff; color:#581c87;">${topEksik}</td>
                             </tr>
                         </table>
-                    </body>
+                    
+<button id="themeToggleFab" title="Tema Değiştir" aria-label="Tema Değiştir">🌙</button>
+<script id="bordro-premium-js">
+  (function() {
+    const btn = document.getElementById("themeToggleFab");
+    const saved = localStorage.getItem("bordro_theme");
+    if (saved === "dark") {
+      document.body.classList.add("dark-theme");
+      btn.textContent = "☀️";
+    }
+    btn.addEventListener("click", () => {
+      const isDark = document.body.classList.toggle("dark-theme");
+      localStorage.setItem("bordro_theme", isDark ? "dark" : "light");
+      btn.textContent = isDark ? "☀️" : "🌙";
+    });
+  })();
+</script>
+
+</body>
                     </html>
                 `;
 
@@ -4991,5 +5255,23 @@
 
         verileriGetir(true);
     </script>
+
+<button id="themeToggleFab" title="Tema Değiştir" aria-label="Tema Değiştir">🌙</button>
+<script id="bordro-premium-js">
+  (function() {
+    const btn = document.getElementById("themeToggleFab");
+    const saved = localStorage.getItem("bordro_theme");
+    if (saved === "dark") {
+      document.body.classList.add("dark-theme");
+      btn.textContent = "☀️";
+    }
+    btn.addEventListener("click", () => {
+      const isDark = document.body.classList.toggle("dark-theme");
+      localStorage.setItem("bordro_theme", isDark ? "dark" : "light");
+      btn.textContent = isDark ? "☀️" : "🌙";
+    });
+  })();
+</script>
+
 </body>
 </html>
