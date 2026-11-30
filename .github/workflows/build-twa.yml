@@ -100,6 +100,8 @@ jobs:
       - name: Generate Android project and build AAB
         run: |
           cd twa-build
+          # Unset ANDROID_SDK_ROOT to avoid Gradle conflict with Bubblewrap's ANDROID_HOME
+          unset ANDROID_SDK_ROOT
           yes "y" | npx --yes @bubblewrap/cli update --skipPwaValidation --appVersionName "1.0.0" --appVersionCode 1
           yes "y" | npx --yes @bubblewrap/cli build --skipPwaValidation
         env:
