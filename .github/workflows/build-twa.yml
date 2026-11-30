@@ -24,6 +24,11 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
+      - name: Set Android SDK path
+        run: |
+          echo "ANDROID_HOME=/usr/local/lib/android/sdk" >> $GITHUB_ENV
+          echo "ANDROID_SDK_ROOT=/usr/local/lib/android/sdk" >> $GITHUB_ENV
+
       - name: Accept Android SDK Licenses
         run: |
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
@@ -35,7 +40,7 @@ jobs:
           cat > ~/.bubblewrap/config.json <<CONFIG_EOF
           {
             "jdkPath": "$JAVA_HOME",
-            "androidSdk": "$ANDROID_HOME"
+            "androidSdk": "/usr/local/lib/android/sdk"
           }
           CONFIG_EOF
           node -e '
