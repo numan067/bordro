@@ -1636,6 +1636,22 @@
                 font-size: 8px !important;
             }
         }
+
+        /* Bordro Pop-up kaydirmasiz tam ekran sigdirma */
+        .bordro-modal-card { max-height: 96vh !important; }
+        .bordro-popup-header { padding: 6px 10px !important; }
+        .bordro-brand-logo { width: 28px !important; height: 28px !important; }
+        .bordro-brand-title { font-size: 13px !important; }
+        .bordro-brand-url { font-size: 10px !important; margin-top: 0 !important; }
+        .bordro-popup-body { padding: 4px 6px !important; overflow: hidden !important; }
+        .bordro-paper { padding: 3px !important; overflow: hidden !important; }
+        table.bordro-sheet { min-width: 0 !important; width: 100% !important; table-layout: fixed !important; font-size: clamp(6.6px, 1.85vw, 8.8px) !important; }
+        table.bordro-sheet th, table.bordro-sheet td { padding: 1.5px 2.5px !important; line-height: 1.15 !important; word-break: break-word !important; }
+        .b-sec-hdr { font-size: clamp(7px, 1.9vw, 8.8px) !important; }
+        .b-sub-hdr { font-size: clamp(6.5px, 1.8vw, 8.2px) !important; }
+        .b-net-box { font-size: clamp(8px, 2.2vw, 10.5px) !important; }
+        #pNetOdenecek { font-size: clamp(9.5px, 2.6vw, 12.5px) !important; }
+        .bordro-popup-footer { padding: 6px 10px !important; }
     </style>
     <script>
         if ("serviceWorker" in navigator) {
@@ -1827,7 +1843,10 @@
                     <div class="net-val" id="net-maas">0,00 TL</div>
                 </div>
 
-                <button type="button" id="maasYazdirBtn" class="print-action-btn" onclick="bordroPopupAc()">👁️ Görüntüle ve Yazdır</button>
+                <button type="button" id="maasYazdirBtn" class="print-action-btn" onclick="bordroPopupAc()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                    <span>Görüntüle ve Yazdır</span>
+                </button>
             </div>
         </section>
 
@@ -2032,7 +2051,7 @@
                     <span class="loaded-badge" id="vKayitDurumu">Yükleniyor...</span>
                 </div>
 
-                <div class="three-col" style="gap:6px;">
+                <div class="two-col" style="gap:6px;">
                     <div class="field-group">
                         <label class="field-label" for="vAy" style="font-size:11px; color:#1e293b;">Ay Seçin (12 Ay)</label>
                         <select id="vAy" class="select-control" style="padding:7px 5px; font-size:12px;" onchange="vardiyaAyVerisiniYukle()">
@@ -2045,14 +2064,19 @@
                     <div class="field-group">
                         <label class="field-label" for="vHaftaTatili" style="font-size:11px; color:#1e293b;">Hafta Tatili</label>
                         <select id="vHaftaTatili" class="select-control" style="padding:7px 5px; font-size:12px;" onchange="vardiyaHaftaTatiliUygula()">
-                            <option value="0">Pazar</option>
                             <option value="1">Pazartesi</option>
                             <option value="2">Salı</option>
                             <option value="3">Çarşamba</option>
                             <option value="4">Perşembe</option>
                             <option value="5">Cuma</option>
                             <option value="6" selected>Cumartesi</option>
+                            <option value="0">Pazar</option>
+                            <option value="6-0">Cumartesi-Pazar</option>
                         </select>
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label" for="vSicil" style="font-size:11px; color:#1e293b;">Sicil No</label>
+                        <input type="text" id="vSicil" class="input-control" style="padding:7px 6px; font-size:12px;" placeholder="Sicil No" oninput="vardiyaAyMetaYerelKaydet()">
                     </div>
                     <div class="field-group">
                         <label class="field-label" for="vSaatUcreti" style="font-size:11px; color:#1e293b;">Saat Ücreti (TL)</label>
@@ -2590,6 +2614,96 @@
         const CACHE_KEY = "bordroapp_mobil_v16";
         const VARDIYA_OTURUM_KEY = "bordroapp_vardiya_oturum_v1";
         const VARDIYA_YEREL_KAYIT_KEY = "bordroapp_vardiya_kayitlari_v1";
+        const VARDIYA_DONGU_KEY = "bordroapp_vardiya_dongu_v1";
+        const VARDIYA_SICIL_KEY = "bordroapp_vardiya_sicil_v1";
+        const VARDIYA_SIRASI = ["v1", "v3", "v2"];
+
+        function kullaniciAnahtariAl() {
+            if (!aktifVardiyaKullanici) return "";
+            return String(aktifVardiyaKullanici.email || aktifVardiyaKullanici.uid || "").trim().toLowerCase();
+        }
+
+        function haftaTatiliMiKontrol(gunHaftaIdx, tatilVal) {
+            const val = String(tatilVal);
+            if (val === "6-0") return gunHaftaIdx === 6 || gunHaftaIdx === 0;
+            return gunHaftaIdx === parseInt(val, 10);
+        }
+
+        function kullaniciDonguOku() {
+            try {
+                const k = kullaniciAnahtariAl();
+                if (!k) return null;
+                const depo = JSON.parse(localStorage.getItem(VARDIYA_DONGU_KEY) || "{}");
+                return depo[k] || null;
+            } catch (_) { return null; }
+        }
+
+        function kullaniciDonguKaydet(yil, ay, ilkGunSecim, tatilVal) {
+            const k = kullaniciAnahtariAl();
+            if (!k || String(tatilVal) === "6-0") return;
+            if (!VARDIYA_SIRASI.includes(ilkGunSecim)) return;
+            try {
+                const depo = JSON.parse(localStorage.getItem(VARDIYA_DONGU_KEY) || "{}");
+                depo[k] = { startYear: yil, startMonth: ay, startShift: ilkGunSecim, haftaTatili: String(tatilVal) };
+                localStorage.setItem(VARDIYA_DONGU_KEY, JSON.stringify(depo));
+            } catch (_) {}
+        }
+
+        function kullaniciSicilOku() {
+            try {
+                const k = kullaniciAnahtariAl();
+                if (!k) return "";
+                const depo = JSON.parse(localStorage.getItem(VARDIYA_SICIL_KEY) || "{}");
+                return depo[k] || "";
+            } catch (_) { return ""; }
+        }
+
+        function kullaniciSicilKaydet(sicilVal) {
+            try {
+                const k = kullaniciAnahtariAl();
+                if (!k) return;
+                const depo = JSON.parse(localStorage.getItem(VARDIYA_SICIL_KEY) || "{}");
+                depo[k] = String(sicilVal || "").trim();
+                localStorage.setItem(VARDIYA_SICIL_KEY, JSON.stringify(depo));
+            } catch (_) {}
+        }
+
+        function otomatikAyGunleriHesapla(yil, ay, gunSayisi, tatilVal) {
+            const sonuc = {};
+            const anchor = kullaniciDonguOku();
+            if (!anchor || String(tatilVal) === "6-0" || String(anchor.haftaTatili) === "6-0") {
+                return sonuc;
+            }
+            const aktifTatil = String(tatilVal !== undefined && tatilVal !== "" ? tatilVal : anchor.haftaTatili);
+            const baslangic = new Date(anchor.startYear, anchor.startMonth - 1, 1);
+            const hedefBas = new Date(yil, ay - 1, 1);
+            const birYilSonra = new Date(anchor.startYear + 1, anchor.startMonth - 1, 1);
+            if (hedefBas < baslangic || hedefBas >= birYilSonra) {
+                return sonuc;
+            }
+
+            let siraIdx = VARDIYA_SIRASI.indexOf(anchor.startShift);
+            if (siraIdx < 0) siraIdx = 0;
+
+            const cur = new Date(baslangic.getTime());
+            const bitis = new Date(yil, ay - 1, gunSayisi);
+            while (cur <= bitis) {
+                const cy = cur.getFullYear();
+                const cm = cur.getMonth() + 1;
+                const cd = cur.getDate();
+                const gunIdx = cur.getDay();
+                const tatilMi = haftaTatiliMiKontrol(gunIdx, aktifTatil);
+
+                if (cy === yil && cm === ay) {
+                    sonuc[cd] = { secim: tatilMi ? "tatil" : VARDIYA_SIRASI[siraIdx] };
+                }
+                if (tatilMi) {
+                    siraIdx = (siraIdx + 1) % VARDIYA_SIRASI.length;
+                }
+                cur.setDate(cur.getDate() + 1);
+            }
+            return sonuc;
+        }
         const ADMIN_OTURUM_KEY = "bordroapp_admin_oturum_v2";
         const DAMGA_VERGISI_ORANI = 0.00759;
         const MAX_FIRESTORE_GORSEL_KARAKTER = 700000;
@@ -3884,8 +3998,10 @@
             const anaBelgeId = adayIdler[0];
             if (!anaBelgeId) return;
             const mevcut = yerelVardiyaBelgeOku(adayIdler) || {};
-            mevcut.haftaTatili = parseInt(document.getElementById("vHaftaTatili").value, 10);
+            mevcut.haftaTatili = String(document.getElementById("vHaftaTatili").value);
             mevcut.saatUcreti = parseFloat(document.getElementById("vSaatUcreti").value) || 0;
+            mevcut.sicil = (document.getElementById("vSicil").value || "").trim();
+            kullaniciSicilKaydet(mevcut.sicil);
             yerelVardiyaYaz(anaBelgeId, mevcut);
         };
 
@@ -3920,7 +4036,7 @@
                 const tarihKisa = `${gunPadded}.${ayPadded}.${yil}`;
 
                 const d = kayitliGunler[g] || kayitliGunler[String(g)] || kayitliGunler[gunPadded] || {};
-                const varsayilanSecim = gunHaftaIdx === haftaTatiliGunNo ? "tatil" : "v1";
+                const varsayilanSecim = haftaTatiliMiKontrol(gunHaftaIdx, haftaTatiliGunNo) ? "tatil" : "v1";
                 const secim = d.secim || (d.kod === "G" ? "v2" : d.kod === "Ü" ? "v3" : (d.kod === "Yİ" || d.kod === "Mİ" || d.kod === "Üİ" || d.kod === "R") ? "izin" : (d.kod === "T" || d.kod === "RT" || d.kod === "B") ? "tatil" : varsayilanSecim);
 
                 const fMesai = d.hamMesai !== undefined && d.hamMesai !== null && d.hamMesai !== 0
@@ -3980,6 +4096,25 @@
 
         window.vardiyaGunDegisti = function(gun) {
             gunKartRenkleriniGuncelle(gun);
+            if (gun === 1) {
+                const yil = parseInt(document.getElementById("vYil").value, 10);
+                const ay = parseInt(document.getElementById("vAy").value, 10);
+                const tatilVal = String(document.getElementById("vHaftaTatili").value);
+                const secili = document.querySelector('input[name="v_secim_1"]:checked');
+                const secim = secili ? secili.value : "v1";
+                if (tatilVal !== "6-0" && VARDIYA_SIRASI.includes(secim)) {
+                    kullaniciDonguKaydet(yil, ay, secim, tatilVal);
+                    const gunSayisi = new Date(yil, ay, 0).getDate();
+                    const oto = otomatikAyGunleriHesapla(yil, ay, gunSayisi, tatilVal);
+                    for (let g = 2; g <= gunSayisi; g++) {
+                        if (oto[g] && oto[g].secim) {
+                            const r = document.querySelector(`input[name="v_secim_${g}"][value="${oto[g].secim}"]`);
+                            if (r) r.checked = true;
+                            gunKartRenkleriniGuncelle(g);
+                        }
+                    }
+                }
+            }
             vardiyaOzetiHesapla();
         };
 
@@ -3987,11 +4122,18 @@
             const yil = parseInt(document.getElementById("vYil").value, 10);
             const ay = parseInt(document.getElementById("vAy").value, 10);
             const gunSayisi = new Date(yil, ay, 0).getDate();
-            const tatilIdx = parseInt(document.getElementById("vHaftaTatili").value, 10);
+            const tatilVal = String(document.getElementById("vHaftaTatili").value);
+            const ilkRadio = document.querySelector('input[name="v_secim_1"]:checked');
+            const ilkSecim = ilkRadio ? ilkRadio.value : "v1";
+
+            if (tatilVal !== "6-0" && VARDIYA_SIRASI.includes(ilkSecim)) {
+                kullaniciDonguKaydet(yil, ay, ilkSecim, tatilVal);
+            }
+            const oto = otomatikAyGunleriHesapla(yil, ay, gunSayisi, tatilVal);
 
             for (let g = 1; g <= gunSayisi; g++) {
                 const gunIdx = new Date(yil, ay - 1, g).getDay();
-                const hedefDeger = gunIdx === tatilIdx ? "tatil" : "v1";
+                const hedefDeger = (oto[g] && oto[g].secim) ? oto[g].secim : (haftaTatiliMiKontrol(gunIdx, tatilVal) ? "tatil" : "v1");
                 const radio = document.querySelector(`input[name="v_secim_${g}"][value="${hedefDeger}"]`);
                 if (radio) radio.checked = true;
                 gunKartRenkleriniGuncelle(g);
@@ -4004,7 +4146,7 @@
             const yil = parseInt(document.getElementById("vYil").value, 10);
             const ay = parseInt(document.getElementById("vAy").value, 10);
             const gunSayisi = new Date(yil, ay, 0).getDate();
-            const tatilIdx = parseInt(document.getElementById("vHaftaTatili").value, 10);
+            const tatilIdx = String(document.getElementById("vHaftaTatili").value);
 
             let toplamGece = 0;
             let toplamMesai = 0;
@@ -4019,7 +4161,7 @@
 
                 const mesaiVal = parseFloat(mesaiInp && mesaiInp.value) || 0;
                 const eksikVal = parseFloat(eksikInp && eksikInp.value) || 0;
-                const haftaTatiliMi = (secim === "tatil" || gunIdx === tatilIdx);
+                const haftaTatiliMi = (secim === "tatil" || haftaTatiliMiKontrol(gunIdx, tatilIdx));
 
                 const saatler = gunSaatleriniHesapla(secim, mesaiVal, eksikVal, haftaTatiliMi);
                 toplamCalisma += saatler.calisma;
@@ -4043,13 +4185,15 @@
 
             const yerelBelge = yerelVardiyaBelgeOku(adayIdler);
             const yerelGunler = yerelBelge ? belgeGunMapCikar(yerelBelge) : null;
-            const yerelTatil = yerelBelge && yerelBelge.haftaTatili !== undefined ? parseInt(yerelBelge.haftaTatili, 10) : 6;
+            const anchorDongu = kullaniciDonguOku();
+            const yerelTatil = yerelBelge && yerelBelge.haftaTatili !== undefined ? String(yerelBelge.haftaTatili) : (anchorDongu ? String(anchorDongu.haftaTatili) : "6");
             const yerelSaatUcreti = yerelBelge && yerelBelge.saatUcreti !== undefined ? yerelBelge.saatUcreti : "";
-            if (yerelBelge && yerelBelge.haftaTatili !== undefined) {
-                document.getElementById("vHaftaTatili").value = String(yerelTatil);
-            }
+            const yerelSicil = (yerelBelge && yerelBelge.sicil !== undefined && yerelBelge.sicil !== "") ? yerelBelge.sicil : kullaniciSicilOku();
+            document.getElementById("vHaftaTatili").value = yerelTatil;
             document.getElementById("vSaatUcreti").value = yerelSaatUcreti || "";
-            vardiyaGunSatirlariniCiz(gunSayisi, yerelGunler || {}, yerelTatil);
+            document.getElementById("vSicil").value = yerelSicil || "";
+            const baslangicGunler = yerelGunler || otomatikAyGunleriHesapla(yil, ay, gunSayisi, yerelTatil);
+            vardiyaGunSatirlariniCiz(gunSayisi, baslangicGunler, yerelTatil);
             durumEl.innerText = yerelGunler ? `${ayEtiket} yüklendi` : "Yükleniyor...";
 
             try {
@@ -4101,10 +4245,14 @@
                 }
 
                 if (bulunanGunler) {
-                    const tatilIdx = bulunanBelge && bulunanBelge.haftaTatili !== undefined ? parseInt(bulunanBelge.haftaTatili, 10) : 6;
-                    document.getElementById("vHaftaTatili").value = String(tatilIdx);
+                    const tatilIdx = bulunanBelge && bulunanBelge.haftaTatili !== undefined ? String(bulunanBelge.haftaTatili) : "6";
+                    document.getElementById("vHaftaTatili").value = tatilIdx;
                     if (bulunanBelge && bulunanBelge.saatUcreti !== undefined && bulunanBelge.saatUcreti !== "") {
                         document.getElementById("vSaatUcreti").value = bulunanBelge.saatUcreti;
+                    }
+                    if (bulunanBelge && bulunanBelge.sicil !== undefined && bulunanBelge.sicil !== "") {
+                        document.getElementById("vSicil").value = bulunanBelge.sicil;
+                        kullaniciSicilKaydet(bulunanBelge.sicil);
                     }
                     vardiyaGunSatirlariniCiz(gunSayisi, bulunanGunler, tatilIdx);
                     durumEl.innerText = `${ayEtiket} yüklendi`;
@@ -4125,7 +4273,8 @@
 
             const yil = parseInt((yilEl && yilEl.value) || new Date().getFullYear(), 10);
             const ay = parseInt((ayEl && ayEl.value) || (new Date().getMonth() + 1), 10);
-            const haftaTatili = parseInt((tatilEl && tatilEl.value) || 6, 10);
+            const haftaTatili = String((tatilEl && tatilEl.value) || "6");
+            const sicil = (document.getElementById("vSicil") && document.getElementById("vSicil").value || "").trim();
             const saatUcreti = parseFloat(suEl && suEl.value) || 0;
             const gunSayisi = new Date(yil, ay, 0).getDate();
             const gunAdlari = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
@@ -4149,7 +4298,7 @@
                 const eksikInp = document.querySelector(`.extra-input[data-v-gun="${g}"][data-v-alan="eksik"]`);
                 const mesaiVal = parseFloat(mesaiInp && mesaiInp.value) || 0;
                 const eksikVal = parseFloat(eksikInp && eksikInp.value) || 0;
-                const haftaTatiliMi = (secim === "tatil" || gunIdx === haftaTatili);
+                const haftaTatiliMi = (secim === "tatil" || haftaTatiliMiKontrol(gunIdx, haftaTatili));
 
                 const saatler = gunSaatleriniHesapla(secim, mesaiVal, eksikVal, haftaTatiliMi);
                 toplamCalisma += saatler.calisma;
@@ -4185,6 +4334,7 @@
                 ay,
                 haftaTatili,
                 saatUcreti,
+                sicil,
                 gunler,
                 satirlar,
                 toplamGece,
@@ -4217,10 +4367,15 @@
                     ay: topla.ay,
                     haftaTatili: topla.haftaTatili,
                     saatUcreti: topla.saatUcreti,
+                    sicil: topla.sicil,
                     gunler: topla.gunler,
                     guncellemeTarihi: new Date().toISOString()
                 };
 
+                kullaniciSicilKaydet(topla.sicil);
+                if (topla.gunler[1] && VARDIYA_SIRASI.includes(topla.gunler[1].secim)) {
+                    kullaniciDonguKaydet(topla.yil, topla.ay, topla.gunler[1].secim, topla.haftaTatili);
+                }
                 yerelVardiyaYaz(anaBelgeId, kayitObj);
                 vardiyaOzetiHesapla();
 
@@ -4270,7 +4425,7 @@
                     const eksik = parseFloat(d.eksik) || 0;
                     const tarih = new Date(yil, ay - 1, g);
                     const gunIdx = tarih.getDay();
-                    const haftaTatiliMi = (secim === "tatil" || gunIdx === tatilIdx);
+                    const haftaTatiliMi = (secim === "tatil" || haftaTatiliMiKontrol(gunIdx, tatilIdx));
 
                     const saatler = gunSaatleriniHesapla(secim, fMesai, eksik, haftaTatiliMi);
                     topGece += saatler.gece;
@@ -4375,12 +4530,12 @@
                         <table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse; width:100%;">
                             <tr>
                                 <th colspan="8" style="background-color:#2e1b87; color:#ffffff; font-size:16px; padding:12px; text-align:center; border:1px solid #1e1b4b;">
-                                    BORDROAPP — KİŞİSEL VARDİYA ÇİZELGESİ (${ayAdi.toLocaleUpperCase("tr")} ${yil})
+                                    VARDİYA ÇİZELGESİ (${ayAdi.toLocaleUpperCase("tr")} ${yil})
                                 </th>
                             </tr>
                             <tr>
-                                <td colspan="2" style="background-color:#f1f5f9; padding:7px 10px; border:1px solid #cbd5e1;"><strong>Kullanıcı:</strong> ${aktifVardiyaKullanici.adSoyad || "-"}</td>
-                                <td colspan="3" style="background-color:#f1f5f9; padding:7px 10px; border:1px solid #cbd5e1;"><strong>E-posta:</strong> ${aktifVardiyaKullanici.email || "-"}</td>
+                                <td colspan="3" style="background-color:#f1f5f9; padding:7px 10px; border:1px solid #cbd5e1;"><strong>${aktifVardiyaKullanici.adSoyad || "-"}</strong></td>
+                                <td colspan="2" style="background-color:#f1f5f9; padding:7px 10px; border:1px solid #cbd5e1;"><strong>Sicil:</strong> ${topla.sicil || "-"}</td>
                                 <td colspan="3" style="background-color:#f1f5f9; padding:7px 10px; border:1px solid #cbd5e1;"><strong>Saat Ücreti:</strong> ${saatUcreti || 0} TL</td>
                             </tr>
                             <tr>
@@ -4389,12 +4544,7 @@
                                 <td colspan="2" style="background-color:#bbf7d0; color:#14532d; font-weight:bold; text-align:center; padding:7px; border:1px solid #86efac;">Toplam Mesai: ${topMesai} Sa</td>
                                 <td colspan="2" style="background-color:#e9d5ff; color:#581c87; font-weight:bold; text-align:center; padding:7px; border:1px solid #d8b4fe;">Toplam Eksik: ${topEksik} Sa</td>
                             </tr>
-                            <tr>
-                                <td colspan="2" style="background-color:#fecdd3; color:#881337; font-weight:bold; text-align:center; font-size:11px; padding:5px; border:1px solid #fda4af;">Kırmızı: Hafta Tatili</td>
-                                <td colspan="2" style="background-color:#fef08a; color:#713f12; font-weight:bold; text-align:center; font-size:11px; padding:5px; border:1px solid #fde047;">Sarı: İzin</td>
-                                <td colspan="2" style="background-color:#bbf7d0; color:#14532d; font-weight:bold; text-align:center; font-size:11px; padding:5px; border:1px solid #86efac;">Yeşil: Fazla Mesai</td>
-                                <td colspan="2" style="background-color:#e9d5ff; color:#581c87; font-weight:bold; text-align:center; font-size:11px; padding:5px; border:1px solid #d8b4fe;">Açık Mor: Eksik Saat</td>
-                            </tr>
+
                             <tr>
                                 <th style="background-color:#4c2fd0; color:#ffffff; padding:8px; border:1px solid #312e81;">Gün</th>
                                 <th style="background-color:#4c2fd0; color:#ffffff; padding:8px; border:1px solid #312e81;">Tarih</th>
