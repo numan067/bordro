@@ -1554,7 +1554,7 @@
             backdrop-filter: blur(12px);
             border-top: 1px solid var(--border);
             display: grid;
-            grid-template-columns: repeat(6, 1fr);
+            grid-template-columns: repeat(5, 1fr);
             padding: 6px 3px 8px;
             z-index: 999;
             box-shadow: 0 -6px 20px rgba(24, 32, 68, 0.08);
@@ -1660,12 +1660,24 @@
             });
         }
     </script>
-<style>img[src*="Logo.png"]{width:100%!important;height:100%!important;object-fit:contain!important;padding:0!important;transform:none!important}</style></head>
+<style>img[src*="Logo.png"]{width:100%!important;height:100%!important;object-fit:contain!important;padding:0!important;transform:none!important}</style><style id="compact-shift-css">
+.shift-days-list{gap:2px!important;margin-bottom:6px!important}
+.day-card-item{padding:3px 6px!important;gap:4px!important;border-radius:8px!important;grid-template-columns:54px 1fr!important;align-items:center!important}
+.day-num{font-size:11px!important;line-height:1.1!important}
+.day-date{font-size:8.5px!important;margin-top:0!important;line-height:1.1!important}
+.day-name{font-size:9px!important;margin-top:0!important;line-height:1.1!important}
+.day-controls-col{gap:2px!important}
+.shift-opt-cell{padding:1px 0!important;font-size:8.5px!important;gap:1px!important;line-height:1!important}
+.shift-opt-cell input[type="radio"]{width:11px!important;height:11px!important;margin:0!important}
+.day-extra-row{gap:4px!important}
+.extra-field{font-size:9px!important;gap:2px!important;line-height:1!important}
+.extra-input{padding:1px 3px!important;height:20px!important;font-size:10.5px!important;border-radius:5px!important}
+</style></head>
 <body>
 
     <header class="app-header">
         <div class="header-top">
-            <div class="brand-box">
+            <div class="brand-box" onclick="logoMenuAc()" style="cursor:pointer;">
                 <div class="brand-logo" id="headerLogoBox">
                     <img src="Logo.png" alt="BordroApp Logo" onload="this.dataset.loaded='1'" onerror="if(!this.dataset.fb1){this.dataset.fb1='1';this.src='logo.png';}else if(!this.dataset.fb2){this.dataset.fb2='1';this.src='logo.jpg';}else{this.remove();document.getElementById('headerLogoBox').textContent='B';}">
                 </div>
@@ -1674,11 +1686,8 @@
                     <p class="brand-sub">bordroapp.web.app</p>
                 </div>
             </div>
-            <div class="header-actions">
-                <button type="button" class="icon-btn shift-btn" onclick="vardiyaEkraninaGit()">📅 Vardiya</button>
-                <button type="button" class="icon-btn" id="refreshBtn" title="Verileri Yenile">↻ Yenile</button>
-                <button type="button" class="icon-btn" onclick="yonetimEkraninaGit()">⚙ Panel</button>
-            </div>
+            
+        <div class="header-actions"><button type="button" onclick="mesajEkraninaGit()" style="background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:10px;padding:7px 11px;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px;">💬 Mesajlar</button></div>
         </div>
         <div class="status-strip">
             <div>
@@ -1692,13 +1701,8 @@
 
         <!-- 1. ANASAYFA -->
         <section id="view-home" class="view active">
-            <button type="button" class="quick-entry-card" onclick="vardiyaEkraninaGit()">
-                <div>
-                    <p class="quick-shift-title">Vardiya Çizelgesi</p>
-                    <p class="quick-shift-desc">Vardiya, izin, tatil, mesai ve eksik saat takibi</p>
-                </div>
-                <span class="quick-shift-cta">Aç →</span>
-            </button>
+            
+            
 
             <div class="kpi-grid">
                 <div class="kpi-card">
@@ -2213,15 +2217,15 @@
                 <div id="apanel-duyuru" class="admin-panel active">
                     <div class="field-group">
                         <label class="field-label" for="admDuyuru1">Duyuru Satırı 1</label>
-                        <input type="text" id="admDuyuru1" class="input-control">
+                        <div style="display:flex;gap:6px;align-items:center;"><input type="text" id="admDuyuru1" class="input-control"><input type="color" id="admDuyuruRenk1" value="#4f46e5" title="Satır 1 rengi" style="width:42px;height:38px;padding:2px;border:1px solid #cbd5e1;border-radius:8px;cursor:pointer;flex-shrink:0;"></div>
                     </div>
                     <div class="field-group">
                         <label class="field-label" for="admDuyuru2">Duyuru Satırı 2</label>
-                        <input type="text" id="admDuyuru2" class="input-control">
+                        <div style="display:flex;gap:6px;align-items:center;"><input type="text" id="admDuyuru2" class="input-control"><input type="color" id="admDuyuruRenk2" value="#059669" title="Satır 2 rengi" style="width:42px;height:38px;padding:2px;border:1px solid #cbd5e1;border-radius:8px;cursor:pointer;flex-shrink:0;"></div>
                     </div>
                     <div class="field-group">
                         <label class="field-label" for="admDuyuru3">Duyuru Satırı 3</label>
-                        <input type="text" id="admDuyuru3" class="input-control">
+                        <div style="display:flex;gap:6px;align-items:center;"><input type="text" id="admDuyuru3" class="input-control"><input type="color" id="admDuyuruRenk3" value="#d97706" title="Satır 3 rengi" style="width:42px;height:38px;padding:2px;border:1px solid #cbd5e1;border-radius:8px;cursor:pointer;flex-shrink:0;"></div>
                     </div>
                     <div class="two-col">
                         <div class="field-group">
@@ -2582,13 +2586,16 @@
                 <button type="button" class="info-modal-close" onclick="bilgilendirmeModalKapat()">✕</button>
             </div>
             <div class="info-modal-body">
-                <p>BordroApp kişisel vardiya çizelgesine hoş geldiniz. Kayıtlarınız hesabınızla senkronize edilir.</p>
-                <ul>
-                    <li><strong>1. Yıl, Ay, Hafta Tatili ve Saat Ücreti:</strong> Üst kısımdan <em>Yıl</em>, <em>Ay Seçin (12 Ay)</em>, <em>Hafta Tatili</em> ve <em>Saat Ücreti</em> alanlarını ayarlayın.</li>
-                    <li><strong>2. Gece Çalışması ve Tatil/İzin Kuralları:</strong> Hafta tatilleri kırmızı işaretlenir ve 7.5 saat çalışılmış sayılır; hafta tatilinde fazla mesai 2 katı (7.5 saat = 15 saat), eksik saat 2 katı sayılır. İzinli günler sarı görünür ve 7.5 saat sayılır. <em>2.Vardiya</em> 4 saat, <em>3.Vardiya</em> 6 saat gece çalışması sayılır; <em>3.Vardiya</em> gününe girilen fazla mesaide 1 saate +1, 2 saate +2, 3 saate +3, 4 saat ve üzerine +4 saat gece vardiyası eklenir.</li>
-                    <li><strong>3. Kayıt, Excel ve Hesabım:</strong> <strong>Çizelgeyi Kaydet</strong>, <strong>Çizelgeyi Excel'e Aktar</strong> ve <strong>Maaş Hesaplamaya Aktar</strong> butonlarını kullanabilir; <strong>Hesabım</strong> alanından şifre değiştirip hesap silebilirsiniz.</li>
-                </ul>
-            </div>
+<ul style="margin:4px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:7px;font-size:12.5px;line-height:1.45;">
+<li><strong>Bulut Senkronizasyonu:</strong> Hesabınızla giriş yaptığınızda tüm vardiya kayıtlarınız bulutta saklanır; farklı cihazlardan da kaldığınız yerden ulaşabilirsiniz.</li>
+<li><strong>Günlük Vardiya İşaretleme:</strong> Seçtiğiniz ayın her günü için vardiyanızı (1., 2., 3. Vardiya, Hafta Tatili, Yıllık İzin, Rapor vb.) tek dokunuşla işaretleyebilirsiniz.</li>
+<li><strong>Fazla Mesai ve Ek Saat Girişi:</strong> Her günün satırındaki ek alanlara fazla mesai veya ek çalışma saatlerinizi yazarak ay sonu toplamınızı eksiksiz takip edebilirsiniz.</li>
+<li><strong>Otomatik Aylık Özet:</strong> İşaretlediğiniz vardiyalar ve mesai saatleri anlık hesaplanır; çalışma günü, gece vardiyası süresi ve toplam fazla mesai özet kartlarda otomatik görünür.</li>
+<li><strong>Geçmiş ve Gelecek Aylar:</strong> Ay ve yıl seçicisiyle geçmiş kayıtlarınızı inceleyebilir veya önümüzdeki ayların vardiya planını şimdiden oluşturabilirsiniz.</li>
+<li><strong>Excel Çıktısı ve Paylaşım:</strong> Hazırladığınız aylık vardiya çizelgesini tek tuşla Excel dosyası olarak indirip saklayabilir veya yazdırabilirsiniz.</li>
+<li><strong>Kaydetme Hatırlatması:</strong> Yaptığınız değişikliklerin kalıcı olması için düzenleme sonrasında <strong>Kaydet</strong> butonuna basmayı unutmayın.</li>
+</ul>
+</div>
             <div class="info-modal-footer">
                 <button type="button" class="primary-action-btn" style="width:auto; padding:8px 16px;" onclick="bilgilendirmeModalKapat()">Vardiya Çizelgesine Geç</button>
             </div>
@@ -2621,6 +2628,16 @@
         </div>
     </div>
 
+    <div id="logoMenuModal" class="info-modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target===this)logoMenuKapat()">
+        <div class="info-modal-card" style="max-width:340px;">
+            <div class="info-modal-header"><h3 class="info-modal-title">BordroApp Menü</h3><button type="button" class="info-modal-close" onclick="logoMenuKapat()">✕</button></div>
+            <div class="info-modal-body" style="display:flex;flex-direction:column;gap:8px;">
+                <button type="button" class="primary-action-btn" onclick="logoMenuKapat();verileriGetir(true);">↻ Verileri Yenile</button>
+                <button type="button" class="secondary-action-btn" style="padding:10px;font-size:13px;" onclick="logoMenuKapat();yonetimEkraninaGit();">⚙ Yönetim Paneli</button>
+            </div>
+        </div>
+    </div>
+
     <nav class="bottom-nav">
         <button type="button" class="nav-btn active" data-target="view-home" onclick="ekranDegistir(this)">
             <span class="nav-icon">🏠</span>
@@ -2641,10 +2658,6 @@
         <button type="button" class="nav-btn" data-target="view-inflation" onclick="ekranDegistir(this)">
             <span class="nav-icon">📈</span>
             <span>Enflasyon</span>
-        </button>
-        <button type="button" class="nav-btn" data-target="view-messages" onclick="ekranDegistir(this)">
-            <span class="nav-icon">💬</span>
-            <span>Mesaj</span>
         </button>
     </nav>
 
@@ -4955,6 +4968,9 @@
             document.getElementById("admDuyuru1").value = d.duyuru1 || "";
             document.getElementById("admDuyuru2").value = d.duyuru2 || "";
             document.getElementById("admDuyuru3").value = d.duyuru3 || "";
+            if (document.getElementById("admDuyuruRenk1")) document.getElementById("admDuyuruRenk1").value = d.duyuruRenk1 || "#4f46e5";
+            if (document.getElementById("admDuyuruRenk2")) document.getElementById("admDuyuruRenk2").value = d.duyuruRenk2 || "#059669";
+            if (document.getElementById("admDuyuruRenk3")) document.getElementById("admDuyuruRenk3").value = d.duyuruRenk3 || "#d97706";
             document.getElementById("admDuyuruFoto").value = d.duyuruFoto || "";
             adminGorselOnizlemeGuncelle();
 
@@ -5043,6 +5059,9 @@
                     guncel.duyuru1 = document.getElementById("admDuyuru1").value;
                     guncel.duyuru2 = document.getElementById("admDuyuru2").value;
                     guncel.duyuru3 = document.getElementById("admDuyuru3").value;
+                    guncel.duyuruRenk1 = document.getElementById("admDuyuruRenk1")?.value || "#4f46e5";
+                    guncel.duyuruRenk2 = document.getElementById("admDuyuruRenk2")?.value || "#059669";
+                    guncel.duyuruRenk3 = document.getElementById("admDuyuruRenk3")?.value || "#d97706";
                     guncel.duyuruFoto = document.getElementById("admDuyuruFoto").value;
                 } else if (bolum === "sosyal") {
                     guncel.yil1 = document.getElementById("admYil1").value.trim() || "2026";
@@ -5189,9 +5208,22 @@
                 ? geceBilgi.tutar.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ₺"
                 : "-";
 
-            document.getElementById("duyuruSatir1").innerText = aktifVeri.duyuru1 || "Güncel duyuru bulunmuyor.";
-            document.getElementById("duyuruSatir2").innerText = aktifVeri.duyuru2 || "Detaylar güncellenebilir.";
-            document.getElementById("duyuruSatir3").innerText = aktifVeri.duyuru3 || "Tüm veriler senkronize edilir.";
+            [
+                [1, aktifVeri.duyuru1, aktifVeri.duyuruRenk1, "#4f46e5"],
+                [2, aktifVeri.duyuru2, aktifVeri.duyuruRenk2, "#059669"],
+                [3, aktifVeri.duyuru3, aktifVeri.duyuruRenk3, "#d97706"]
+            ].forEach(([no, metin, renk, defRenk]) => {
+                const el = document.getElementById("duyuruSatir" + no);
+                if (!el) return;
+                const t = String(metin || "").trim();
+                if (!t) { el.style.display = "none"; return; }
+                const c = renk || defRenk;
+                el.style.display = "";
+                el.innerText = t;
+                el.style.setProperty("border-left", "4px solid " + c, "important");
+                el.style.setProperty("background", c + "1a", "important");
+                el.style.setProperty("color", "#0f172a", "important");
+            });
 
             const gorselKutusu = document.getElementById("duyuruGorselKutusu");
             if (aktifVeri.duyuruFoto && aktifVeri.duyuruFoto.trim() !== "") {
@@ -5248,7 +5280,7 @@
         };
 
         document.getElementById("yardimAramaInput").addEventListener("input", sosyalYardimlariCiz);
-        document.getElementById("refreshBtn").addEventListener("click", () => verileriGetir(true));
+        document.getElementById("refreshBtn")?.addEventListener("click", () => verileriGetir(true));
 
         yilSecenekleriniDoldur();
         otomatikAyAyarla();
@@ -5385,6 +5417,31 @@
             } catch (err) {
                 el.innerHTML = `<div class="banner-placeholder">Mesajlar alınamadı: ${err.code || err.message}</div>`;
             }
+        };
+
+        window.logoMenuAc = function() { document.getElementById("logoMenuModal").classList.add("open"); };
+        window.logoMenuKapat = function() { document.getElementById("logoMenuModal").classList.remove("open"); };
+        window.mesajEkraninaGit = function() {
+            document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+            document.getElementById("view-messages").classList.add("active");
+            document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+            if (typeof window.genelMesajlariYukle === "function") window.genelMesajlariYukle();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+
+        window.duyuruSatirUygula = function(no, metin, renk, varsayilanRenk) {
+            const el = document.getElementById("duyuruSatir" + no);
+            const inp = document.getElementById("admDuyuruRenk" + no);
+            const c = renk || varsayilanRenk;
+            if (inp) inp.value = c;
+            if (!el) return;
+            const t = String(metin || "").trim();
+            if (!t) { el.style.display = "none"; return; }
+            el.style.display = "";
+            el.textContent = t;
+            el.style.borderLeft = "4px solid " + c;
+            el.style.background = c + "1a";
+            el.style.color = "#0f172a";
         };
 
         verileriGetir(true);
