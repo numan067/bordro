@@ -1672,6 +1672,21 @@ body{padding-bottom:24px!important}
 .drawer-list{padding:10px;display:flex;flex-direction:column;gap:6px;overflow-y:auto}
 .drawer-item{width:100%;text-align:left;border:none;background:#f8fafc;color:#1e293b;padding:11px 12px;border-radius:12px;font-size:13.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:10px}
 .drawer-item.active{background:#ede9fe;color:#4c2fd0}
+</style><style id="test3-premium">
+body{background:#eef2f7!important;color:#0f172a!important}
+.app-header{background:radial-gradient(circle at 90% 10%,#6366f1 0%,#312e81 52%,#0f172a 100%)!important;padding:18px 16px 26px!important;border-radius:0 0 28px 28px!important;box-shadow:0 16px 36px rgba(15,23,42,.24)!important}
+.brand-logo{border-radius:14px!important;border:2px solid rgba(255,255,255,.35)!important;box-shadow:0 8px 20px rgba(0,0,0,.22)!important}
+.menu-btn{width:40px!important;height:40px!important;border-radius:12px!important;background:rgba(255,255,255,.14)!important;backdrop-filter:blur(8px)!important;border:1px solid rgba(255,255,255,.22)!important}
+.status-strip{background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.14)!important;backdrop-filter:blur(8px)!important;margin-top:14px!important}
+.card,.kpi-card,.quick-entry-card{background:#fff!important;border:1px solid rgba(148,163,184,.2)!important;border-radius:20px!important;box-shadow:0 10px 28px rgba(15,23,42,.06)!important}
+.kpi-card{padding:12px 8px!important}
+.kpi-value{font-size:14px!important;color:#1e1b4b!important}
+.announcement-item{background:#f8fafc!important;border-left:4px solid #4f46e5!important;border-radius:12px!important;padding:10px 12px!important}
+.side-drawer{background:linear-gradient(180deg,#ffffff 0%,#f8fafc 100%)!important;border-radius:0 24px 24px 0!important}
+.drawer-head{background:linear-gradient(135deg,#0f172a 0%,#312e81 60%,#4f46e5 100%)!important;padding:20px 16px!important}
+.drawer-item{background:transparent!important;border:1px solid transparent!important;padding:12px 14px!important;border-radius:14px!important;transition:all .15s ease!important}
+.drawer-item:hover{background:#f1f5f9!important}
+.drawer-item.active{background:linear-gradient(135deg,#eef2ff,#e0e7ff)!important;color:#3730a3!important;border-color:#c7d2fe!important;box-shadow:0 4px 12px rgba(79,70,229,.12)!important}
 </style></head>
 <body>
 
@@ -1689,11 +1704,7 @@ body{padding-bottom:24px!important}
                     <p class="brand-sub">bordroapp.web.app</p>
                 </div>
             </div>
-            <div class="header-actions">
-                <button type="button" class="icon-btn shift-btn" onclick="vardiyaEkraninaGit()">📅 Vardiya</button>
-                <button type="button" class="icon-btn" id="refreshBtn" title="Verileri Yenile">↻ Yenile</button>
-                <button type="button" class="icon-btn" onclick="yonetimEkraninaGit()">⚙ Panel</button>
-            </div>
+            
         </div>
         <div class="status-strip">
             <div>
@@ -1741,13 +1752,7 @@ body{padding-bottom:24px!important}
 
         <!-- 1. ANASAYFA -->
         <section id="view-home" class="view active">
-            <button type="button" class="quick-entry-card" onclick="vardiyaEkraninaGit()">
-                <div>
-                    <p class="quick-shift-title">Vardiya Çizelgesi</p>
-                    <p class="quick-shift-desc">Vardiya, izin, tatil, mesai ve eksik saat takibi</p>
-                </div>
-                <span class="quick-shift-cta">Aç →</span>
-            </button>
+            
 
             <div class="kpi-grid">
                 <div class="kpi-card">
@@ -5218,7 +5223,7 @@ body{padding-bottom:24px!important}
         };
 
         document.getElementById("yardimAramaInput").addEventListener("input", sosyalYardimlariCiz);
-        document.getElementById("refreshBtn").addEventListener("click", () => verileriGetir(true));
+        document.getElementById("refreshBtn")?.addEventListener("click", () => verileriGetir(true));
 
         yilSecenekleriniDoldur();
         otomatikAyAyarla();
