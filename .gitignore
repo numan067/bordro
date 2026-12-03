@@ -1,1 +1,5 @@
 *.keystore
+
+*.keystore
+*.jks
+*.jar
