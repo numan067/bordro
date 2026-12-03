@@ -2217,15 +2217,15 @@
                 <div id="apanel-duyuru" class="admin-panel active">
                     <div class="field-group">
                         <label class="field-label" for="admDuyuru1">Duyuru Satırı 1</label>
-                        <input type="text" id="admDuyuru1" class="input-control">
+                        <div style="display:flex;gap:6px;align-items:center;"><input type="text" id="admDuyuru1" class="input-control"><input type="color" id="admDuyuruRenk1" value="#4f46e5" title="Satır 1 rengi" style="width:42px;height:38px;padding:2px;border:1px solid #cbd5e1;border-radius:8px;cursor:pointer;flex-shrink:0;"></div>
                     </div>
                     <div class="field-group">
                         <label class="field-label" for="admDuyuru2">Duyuru Satırı 2</label>
-                        <input type="text" id="admDuyuru2" class="input-control">
+                        <div style="display:flex;gap:6px;align-items:center;"><input type="text" id="admDuyuru2" class="input-control"><input type="color" id="admDuyuruRenk2" value="#059669" title="Satır 2 rengi" style="width:42px;height:38px;padding:2px;border:1px solid #cbd5e1;border-radius:8px;cursor:pointer;flex-shrink:0;"></div>
                     </div>
                     <div class="field-group">
                         <label class="field-label" for="admDuyuru3">Duyuru Satırı 3</label>
-                        <input type="text" id="admDuyuru3" class="input-control">
+                        <div style="display:flex;gap:6px;align-items:center;"><input type="text" id="admDuyuru3" class="input-control"><input type="color" id="admDuyuruRenk3" value="#d97706" title="Satır 3 rengi" style="width:42px;height:38px;padding:2px;border:1px solid #cbd5e1;border-radius:8px;cursor:pointer;flex-shrink:0;"></div>
                     </div>
                     <div class="two-col">
                         <div class="field-group">
@@ -5405,6 +5405,21 @@
             document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
             if (typeof window.genelMesajlariYukle === "function") window.genelMesajlariYukle();
             window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+
+        window.duyuruSatirUygula = function(no, metin, renk, varsayilanRenk) {
+            const el = document.getElementById("duyuruSatir" + no);
+            const inp = document.getElementById("admDuyuruRenk" + no);
+            const c = renk || varsayilanRenk;
+            if (inp) inp.value = c;
+            if (!el) return;
+            const t = String(metin || "").trim();
+            if (!t) { el.style.display = "none"; return; }
+            el.style.display = "";
+            el.textContent = t;
+            el.style.borderLeft = "4px solid " + c;
+            el.style.background = c + "1a";
+            el.style.color = "#0f172a";
         };
 
         verileriGetir(true);
