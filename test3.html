@@ -1994,31 +1994,15 @@
                     <h2 class="card-title">Kişisel Vardiya Çizelgesi Giriş / Üyelik</h2>
                     <button type="button" class="secondary-action-btn" onclick="bilgilendirmeModalAc()">Rehber</button>
                 </div>
-
-                <div class="auth-tabs">
-                    <button type="button" id="tabVardiyaGiris" class="auth-tab active" onclick="vardiyaAuthSekme('giris')">Giriş Yap</button>
-                    <button type="button" id="tabVardiyaUye" class="auth-tab" onclick="vardiyaAuthSekme('uye')">Üye Ol</button>
-                </div>
-
-                <form id="vardiyaGirisForm">
-                    <div class="field-group">
-                        <label class="field-label" for="vGirisEmail">E-posta</label>
-                        <input type="email" id="vGirisEmail" class="input-control" required placeholder="ornek@eposta.com">
-                    </div>
-                    <div class="field-group">
-                        <label class="field-label" for="vGirisSifre">Parola</label>
-                        <input type="password" id="vGirisSifre" class="input-control" required placeholder="Parolanız">
-                    </div>
-                    <div class="forgot-row">
-                        <button type="button" class="link-btn" onclick="sifremiUnuttumToggle()">Şifremi Unuttum</button>
-                    </div>
-                    <div id="sifremiUnuttumBox" class="forgot-box">
-                        <div class="field-group">
-                            <label class="field-label" for="vSifirlaEmail">E-posta Adresi</label>
-                            <input type="email" id="vSifirlaEmail" class="input-control" placeholder="Şifre sıfırlama bağlantısı gönderilecek e-posta">
-                        </div>
-                        <button type="button" id="vSifirlaBtn" class="secondary-action-btn" style="width:100%;" onclick="epostaSifirlamaBaglantisiGonder()">E-postama Sıfırlama Bağlantısı Gönder</button>
-                        <div id="vSifirlaDurum" style="margin-top:6px; font-size:11px; color:var(--muted); font-weight:600;"></div>
+<ul style="margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:12.5px;line-height:1.45;">
+<li><strong>Bulut Senkronizasyonu:</strong> Hesabınızla giriş yaptığınızda tüm vardiya kayıtlarınız bulutta saklanır; farklı cihazlardan da kaldığınız yerden ulaşabilirsiniz.</li>
+<li><strong>Günlük Vardiya İşaretleme:</strong> Seçtiğiniz ayın her günü için vardiyanızı (1., 2., 3. Vardiya, Hafta Tatili, Yıllık İzin, Rapor vb.) tek dokunuşla işaretleyebilirsiniz.</li>
+<li><strong>Fazla Mesai ve Ek Saat Girişi:</strong> Her günün satırındaki ek alanlara fazla mesai veya ek çalışma saatlerinizi yazarak ay sonu toplamınızı eksiksiz takip edebilirsiniz.</li>
+<li><strong>Otomatik Aylık Özet:</strong> İşaretlediğiniz vardiyalar ve mesai saatleri anlık hesaplanır; çalışma günü, gece vardiyası süresi ve toplam fazla mesai özet kartlarda otomatik görünür.</li>
+<li><strong>Geçmiş ve Gelecek Aylar:</strong> Ay ve yıl seçicisiyle geçmiş kayıtlarınızı inceleyebilir veya önümüzdeki ayların vardiya planını şimdiden oluşturabilirsiniz.</li>
+<li><strong>Excel Çıktısı ve Paylaşım:</strong> Hazırladığınız aylık vardiya çizelgesini tek tuşla Excel dosyası olarak indirip saklayabilir veya yazdırabilirsiniz.</li>
+<li><strong>Kaydetme Hatırlatması:</strong> Yaptığınız değişikliklerin kalıcı olması için düzenleme sonrasında <strong>Kaydet</strong> butonuna basmayı unutmayın.</li>
+</ul></div>
                     </div>
                     <button type="submit" id="vGirisBtn" class="primary-action-btn">Giriş Yap</button>
                 </form>
