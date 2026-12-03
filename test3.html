@@ -2586,13 +2586,16 @@
                 <button type="button" class="info-modal-close" onclick="bilgilendirmeModalKapat()">✕</button>
             </div>
             <div class="info-modal-body">
-                <p>BordroApp kişisel vardiya çizelgesine hoş geldiniz. Kayıtlarınız hesabınızla senkronize edilir.</p>
-                <ul>
-                    <li><strong>1. Yıl, Ay, Hafta Tatili ve Saat Ücreti:</strong> Üst kısımdan <em>Yıl</em>, <em>Ay Seçin (12 Ay)</em>, <em>Hafta Tatili</em> ve <em>Saat Ücreti</em> alanlarını ayarlayın.</li>
-                    <li><strong>2. Gece Çalışması ve Tatil/İzin Kuralları:</strong> Hafta tatilleri kırmızı işaretlenir ve 7.5 saat çalışılmış sayılır; hafta tatilinde fazla mesai 2 katı (7.5 saat = 15 saat), eksik saat 2 katı sayılır. İzinli günler sarı görünür ve 7.5 saat sayılır. <em>2.Vardiya</em> 4 saat, <em>3.Vardiya</em> 6 saat gece çalışması sayılır; <em>3.Vardiya</em> gününe girilen fazla mesaide 1 saate +1, 2 saate +2, 3 saate +3, 4 saat ve üzerine +4 saat gece vardiyası eklenir.</li>
-                    <li><strong>3. Kayıt, Excel ve Hesabım:</strong> <strong>Çizelgeyi Kaydet</strong>, <strong>Çizelgeyi Excel'e Aktar</strong> ve <strong>Maaş Hesaplamaya Aktar</strong> butonlarını kullanabilir; <strong>Hesabım</strong> alanından şifre değiştirip hesap silebilirsiniz.</li>
-                </ul>
-            </div>
+<ul style="margin:4px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:7px;font-size:12.5px;line-height:1.45;">
+<li><strong>Bulut Senkronizasyonu:</strong> Hesabınızla giriş yaptığınızda tüm vardiya kayıtlarınız bulutta saklanır; farklı cihazlardan da kaldığınız yerden ulaşabilirsiniz.</li>
+<li><strong>Günlük Vardiya İşaretleme:</strong> Seçtiğiniz ayın her günü için vardiyanızı (1., 2., 3. Vardiya, Hafta Tatili, Yıllık İzin, Rapor vb.) tek dokunuşla işaretleyebilirsiniz.</li>
+<li><strong>Fazla Mesai ve Ek Saat Girişi:</strong> Her günün satırındaki ek alanlara fazla mesai veya ek çalışma saatlerinizi yazarak ay sonu toplamınızı eksiksiz takip edebilirsiniz.</li>
+<li><strong>Otomatik Aylık Özet:</strong> İşaretlediğiniz vardiyalar ve mesai saatleri anlık hesaplanır; çalışma günü, gece vardiyası süresi ve toplam fazla mesai özet kartlarda otomatik görünür.</li>
+<li><strong>Geçmiş ve Gelecek Aylar:</strong> Ay ve yıl seçicisiyle geçmiş kayıtlarınızı inceleyebilir veya önümüzdeki ayların vardiya planını şimdiden oluşturabilirsiniz.</li>
+<li><strong>Excel Çıktısı ve Paylaşım:</strong> Hazırladığınız aylık vardiya çizelgesini tek tuşla Excel dosyası olarak indirip saklayabilir veya yazdırabilirsiniz.</li>
+<li><strong>Kaydetme Hatırlatması:</strong> Yaptığınız değişikliklerin kalıcı olması için düzenleme sonrasında <strong>Kaydet</strong> butonuna basmayı unutmayın.</li>
+</ul>
+</div>
             <div class="info-modal-footer">
                 <button type="button" class="primary-action-btn" style="width:auto; padding:8px 16px;" onclick="bilgilendirmeModalKapat()">Vardiya Çizelgesine Geç</button>
             </div>
