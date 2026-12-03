@@ -5,7 +5,12 @@
     "ignore": [
       "firebase.json",
       "**/.*",
-      "**/node_modules/**"
+      "**/node_modules/**",
+      "*.keystore",
+      "*.jks",
+      "*.jar",
+      "bordroapp.keystore",
+      "bundletool.jar"
     ],
     "rewrites": [
       {
