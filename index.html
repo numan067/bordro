@@ -2339,14 +2339,20 @@
         </section>
 
         <section id="view-messages" class="view">
+            <button type="button" class="quick-entry-card" onclick="mesajModalAc()">
+                <div>
+                    <p class="quick-shift-title">✍️ Mesaj Yaz</p>
+                    <p class="quick-shift-desc">Görüş, öneri veya mesajını paylaş</p>
+                </div>
+                <span class="quick-shift-cta">Yaz →</span>
+            </button>
+
             <div class="card">
-                <div class="card-title-row"><h2 class="card-title">💬 Mesaj / Öneri Gönder</h2><span class="badge">Yönetime İlet</span></div>
-                <form id="kullaniciMesajForm">
-                    <div class="field-group"><label class="field-label" for="msgAdSoyad">Ad Soyad / Rumuz</label><input type="text" id="msgAdSoyad" class="input-control" required placeholder="Adınız veya rumuzunuz"></div>
-                    <div class="field-group"><label class="field-label" for="msgMetin">Mesajınız</label><textarea id="msgMetin" class="input-control" rows="4" required placeholder="Görüş, öneri veya mesajınızı yazın..."></textarea></div>
-                    <button type="submit" id="msgGonderBtn" class="primary-action-btn">Mesajı Gönder</button>
-                    <div id="msgDurum" style="margin-top:8px;font-size:12px;font-weight:700;"></div>
-                </form>
+                <div class="card-title-row">
+                    <h2 class="card-title">💬 Tüm Mesajlar</h2>
+                    <button type="button" class="secondary-action-btn" onclick="genelMesajlariYukle()">↻ Yenile</button>
+                </div>
+                <div id="genelMesajListe"><div class="banner-placeholder">Mesajlar yükleniyor...</div></div>
             </div>
         </section>
     </main>
@@ -2586,6 +2592,32 @@
             <div class="info-modal-footer">
                 <button type="button" class="primary-action-btn" style="width:auto; padding:8px 16px;" onclick="bilgilendirmeModalKapat()">Vardiya Çizelgesine Geç</button>
             </div>
+        </div>
+    </div>
+
+    <div id="mesajYazModal" class="info-modal-backdrop" role="dialog" aria-modal="true">
+        <div class="info-modal-card">
+            <div class="info-modal-header">
+                <h3 class="info-modal-title">✍️ Yeni Mesaj Yaz</h3>
+                <button type="button" class="info-modal-close" onclick="mesajModalKapat()">✕</button>
+            </div>
+            <form id="kullaniciMesajForm">
+                <div class="info-modal-body">
+                    <div class="field-group">
+                        <label class="field-label" for="msgAdSoyad">İsim Soyisim</label>
+                        <input type="text" id="msgAdSoyad" class="input-control" required placeholder="Adınız Soyadınız">
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label" for="msgMetin">Mesajınız</label>
+                        <textarea id="msgMetin" class="input-control" rows="4" required placeholder="Mesajınızı buraya yazın..."></textarea>
+                    </div>
+                    <div id="msgDurum" style="margin-top:6px;font-size:12px;font-weight:700;"></div>
+                </div>
+                <div class="info-modal-footer">
+                    <button type="button" class="secondary-action-btn" onclick="mesajModalKapat()">İptal</button>
+                    <button type="submit" id="msgGonderBtn" class="primary-action-btn" style="width:auto;padding:8px 16px;">Gönder</button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -5211,6 +5243,7 @@
             document.getElementById(targetId).classList.add("active");
             document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
             btn.classList.add("active");
+            if (targetId === "view-messages" && typeof window.genelMesajlariYukle === "function") window.genelMesajlariYukle();
             window.scrollTo({ top: 0, behavior: "smooth" });
         };
 
@@ -5258,8 +5291,9 @@
                     tarih: new Date().toISOString()
                 });
                 document.getElementById("msgMetin").value = "";
-                durum.style.color = "#047857";
-                durum.textContent = "Mesajınız yönetime iletildi. Teşekkürler!";
+                durum.textContent = "";
+                mesajModalKapat();
+                genelMesajlariYukle();
             } catch (err) {
                 durum.style.color = "var(--danger)";
                 durum.textContent = "Gönderilemedi: " + (err.code || err.message);
@@ -5309,6 +5343,48 @@
                     el.appendChild(card);
                 });
             } catch (err) { el.innerHTML = `<div class="banner-placeholder">Alınamadı: ${err.code || err.message}</div>`; }
+        };
+
+        window.mesajModalAc = function() {
+            const adEl = document.getElementById("msgAdSoyad");
+            if (adEl && !adEl.value && aktifVardiyaKullanici && aktifVardiyaKullanici.adSoyad) adEl.value = aktifVardiyaKullanici.adSoyad;
+            document.getElementById("msgDurum").textContent = "";
+            document.getElementById("mesajYazModal").classList.add("open");
+        };
+        window.mesajModalKapat = function() {
+            document.getElementById("mesajYazModal").classList.remove("open");
+        };
+        window.genelMesajlariYukle = async function() {
+            const el = document.getElementById("genelMesajListe");
+            if (!el) return;
+            el.innerHTML = `<div class="banner-placeholder">Mesajlar yükleniyor...</div>`;
+            try {
+                const snap = await getDocs(collection(db, "mesajlar"));
+                const liste = [];
+                snap.forEach(d => liste.push({ id: d.id, ...d.data() }));
+                liste.sort((a, b) => String(b.tarih || "").localeCompare(String(a.tarih || "")));
+                if (!liste.length) { el.innerHTML = `<div class="banner-placeholder">Henüz mesaj yazılmamış. İlk mesajı sen yaz!</div>`; return; }
+                el.innerHTML = "";
+                liste.forEach(m => {
+                    const card = document.createElement("div");
+                    card.className = "user-item-card";
+                    const top = document.createElement("div");
+                    top.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;";
+                    const who = document.createElement("strong");
+                    who.textContent = m.adSoyad || "İsimsiz";
+                    const dt = document.createElement("span");
+                    dt.style.cssText = "font-size:10.5px;color:var(--muted);font-weight:600;white-space:nowrap;";
+                    dt.textContent = m.tarih && !Number.isNaN(Date.parse(m.tarih)) ? new Date(m.tarih).toLocaleString("tr-TR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}) : "-";
+                    top.append(who, dt);
+                    const body = document.createElement("div");
+                    body.style.cssText = "font-size:12.5px;line-height:1.4;white-space:pre-wrap;";
+                    body.textContent = m.mesaj || "";
+                    card.append(top, body);
+                    el.appendChild(card);
+                });
+            } catch (err) {
+                el.innerHTML = `<div class="banner-placeholder">Mesajlar alınamadı: ${err.code || err.message}</div>`;
+            }
         };
 
         verileriGetir(true);
