@@ -1732,6 +1732,14 @@
                     <div class="announcement-item" id="duyuruSatir3">Tüm veriler senkronize edilir.</div>
                 </div>
             </div>
+
+            <button type="button" class="quick-entry-card" onclick="farkEkraninaGit()" style="margin-top:10px;">
+                <div>
+                    <p class="quick-shift-title">⚖️ Fark ve Yıllık Ortalama</p>
+                    <p class="quick-shift-desc">Maaş farkı ve 12 aylık vergi dilimi ortalaması</p>
+                </div>
+                <span class="quick-shift-cta">Aç →</span>
+            </button>
         </section>
 
         <!-- 2. MAAŞ HESAPLAMA -->
@@ -2570,9 +2578,9 @@
             <span class="nav-icon">🧮</span>
             <span>Maaş</span>
         </button>
-        <button type="button" class="nav-btn" data-target="view-diff" onclick="ekranDegistir(this)">
-            <span class="nav-icon">⚖️</span>
-            <span>Fark</span>
+        <button type="button" class="nav-btn" data-target="view-shift" onclick="vardiyaEkraninaGit()">
+            <span class="nav-icon">📅</span>
+            <span>Vardiya</span>
         </button>
         <button type="button" class="nav-btn" data-target="view-benefits" onclick="ekranDegistir(this)">
             <span class="nav-icon">🎁</span>
@@ -3551,10 +3559,19 @@
             });
         }
 
+        window.farkEkraninaGit = function() {
+            document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+            document.getElementById("view-diff").classList.add("active");
+            document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+
         window.vardiyaEkraninaGit = function() {
             document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
             document.getElementById("view-shift").classList.add("active");
             document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+            const vBtn = document.querySelector('.nav-btn[data-target="view-shift"]');
+            if (vBtn) vBtn.classList.add("active");
             window.scrollTo({ top: 0, behavior: "smooth" });
             if (aktifVardiyaKullanici) {
                 document.getElementById("vardiyaGirisKart").style.display = "none";
