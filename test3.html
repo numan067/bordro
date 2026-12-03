@@ -4965,6 +4965,9 @@
             document.getElementById("admDuyuru1").value = d.duyuru1 || "";
             document.getElementById("admDuyuru2").value = d.duyuru2 || "";
             document.getElementById("admDuyuru3").value = d.duyuru3 || "";
+            if (document.getElementById("admDuyuruRenk1")) document.getElementById("admDuyuruRenk1").value = d.duyuruRenk1 || "#4f46e5";
+            if (document.getElementById("admDuyuruRenk2")) document.getElementById("admDuyuruRenk2").value = d.duyuruRenk2 || "#059669";
+            if (document.getElementById("admDuyuruRenk3")) document.getElementById("admDuyuruRenk3").value = d.duyuruRenk3 || "#d97706";
             document.getElementById("admDuyuruFoto").value = d.duyuruFoto || "";
             adminGorselOnizlemeGuncelle();
 
@@ -5053,6 +5056,9 @@
                     guncel.duyuru1 = document.getElementById("admDuyuru1").value;
                     guncel.duyuru2 = document.getElementById("admDuyuru2").value;
                     guncel.duyuru3 = document.getElementById("admDuyuru3").value;
+                    guncel.duyuruRenk1 = document.getElementById("admDuyuruRenk1")?.value || "#4f46e5";
+                    guncel.duyuruRenk2 = document.getElementById("admDuyuruRenk2")?.value || "#059669";
+                    guncel.duyuruRenk3 = document.getElementById("admDuyuruRenk3")?.value || "#d97706";
                     guncel.duyuruFoto = document.getElementById("admDuyuruFoto").value;
                 } else if (bolum === "sosyal") {
                     guncel.yil1 = document.getElementById("admYil1").value.trim() || "2026";
@@ -5199,9 +5205,22 @@
                 ? geceBilgi.tutar.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ₺"
                 : "-";
 
-            document.getElementById("duyuruSatir1").innerText = aktifVeri.duyuru1 || "Güncel duyuru bulunmuyor.";
-            document.getElementById("duyuruSatir2").innerText = aktifVeri.duyuru2 || "Detaylar güncellenebilir.";
-            document.getElementById("duyuruSatir3").innerText = aktifVeri.duyuru3 || "Tüm veriler senkronize edilir.";
+            [
+                [1, aktifVeri.duyuru1, aktifVeri.duyuruRenk1, "#4f46e5"],
+                [2, aktifVeri.duyuru2, aktifVeri.duyuruRenk2, "#059669"],
+                [3, aktifVeri.duyuru3, aktifVeri.duyuruRenk3, "#d97706"]
+            ].forEach(([no, metin, renk, defRenk]) => {
+                const el = document.getElementById("duyuruSatir" + no);
+                if (!el) return;
+                const t = String(metin || "").trim();
+                if (!t) { el.style.display = "none"; return; }
+                const c = renk || defRenk;
+                el.style.display = "";
+                el.innerText = t;
+                el.style.setProperty("border-left", "4px solid " + c, "important");
+                el.style.setProperty("background", c + "1a", "important");
+                el.style.setProperty("color", "#0f172a", "important");
+            });
 
             const gorselKutusu = document.getElementById("duyuruGorselKutusu");
             if (aktifVeri.duyuruFoto && aktifVeri.duyuruFoto.trim() !== "") {
