@@ -3381,7 +3381,7 @@
 
             let birikimli = 1;
             let basladi = false;
-            let ikinci6AyBirikimli = 1;
+            let ilk6AyBirikimli = 1; let basladiIlk6 = false; let ikinci6AyBirikimli = 1;
             let basladi6 = false;
 
             let sonAyAdi = "-";
@@ -3410,6 +3410,7 @@
                     const birikimliVal = (birikimli - 1) * 100;
                     birikimliGosterim = birikimliVal.toFixed(2).replace(".", ",");
 
+                    if (index >= 0 && index <= 5) { ilk6AyBirikimli = basladiIlk6 ? ilk6AyBirikimli*(1+aylikVal/100) : 1+aylikVal/100; basladiIlk6 = true; }
                     if (index >= 6 && index <= 11) {
                         if (!basladi6) {
                             ikinci6AyBirikimli = 1 + (aylikVal / 100);
@@ -3427,6 +3428,8 @@
                         <td>${birikimliGosterim}</td>
                     </tr>
                 `;
+                if (index === 5) tbody.innerHTML += `<tr style="background:#fef3c7;font-weight:800;color:#92400e;"><td colspan="2">Ocak - Haziran Bileşik</td><td>${basladiIlk6 ? "%"+((ilk6AyBirikimli-1)*100).toFixed(2).replace(".",",") : "-"}</td></tr>`;
+                if (index === 11) tbody.innerHTML += `<tr style="background:#dcfce7;font-weight:800;color:#166534;"><td colspan="2">Temmuz - Aralık Bileşik</td><td>${basladi6 ? "%"+((ikinci6AyBirikimli-1)*100).toFixed(2).replace(".",",") : "-"}</td></tr>`;
             });
 
             globalIkinci6AyOran = basladi6 ? (ikinci6AyBirikimli - 1) * 100 : 0;
@@ -5042,13 +5045,13 @@
                     snap.forEach(docSnap => {
                         const u = docSnap.data() || {};
                         const ep = kullaniciEpostaCikar(docSnap.id, u) || docSnap.id;
-                        const adSoyad = kullaniciAdSoyadCikar(u) || "-";
+                        const adSoyad = kullaniciAdSoyadCikar(u) || "-"; const sicil = String(u.sicil || u.sicilNo || "").trim();
                         const key = String(ep).trim().toLowerCase();
                         const hamTarih = u.olusturulmaTarihi || u.sonGirisTarihi || u.createdAt || u.tarih || "";
                         const tarih = hamTarih && !Number.isNaN(Date.parse(hamTarih))
-                            ? new Date(hamTarih).toLocaleDateString("tr-TR")
+                            ? new Date(hamTarih).toLocaleString("tr-TR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})
                             : (typeof hamTarih === "string" && hamTarih ? hamTarih : "-");
-                        kullaniciMap.set(key, { adSoyad, email: ep, tarih, kaynak: "vardiya_kullanicilar" });
+                        kullaniciMap.set(key, { adSoyad, email: ep, sicil, tarih, kaynak: "vardiya_kullanicilar" });
                     });
                 } catch (err) {
                     kullaniciKoleksiyonHatasi = err.code || err.message;
@@ -5059,19 +5062,17 @@
                     kayitSnap.forEach(docSnap => {
                         const k = docSnap.data() || {};
                         const ep = kullaniciEpostaCikar("", k) || k.uid || k.userId || "";
-                        const adSoyad = kullaniciAdSoyadCikar(k);
+                        const adSoyad = kullaniciAdSoyadCikar(k); const sicil = String(k.sicil || k.sicilNo || "").trim();
                         if (ep) {
                             const key = String(ep).trim().toLowerCase();
                             const mevcut = kullaniciMap.get(key);
                             const hamTarih = k.guncellemeTarihi || k.updatedAt || k.tarih || "";
                             const tarih = hamTarih && !Number.isNaN(Date.parse(hamTarih))
-                                ? new Date(hamTarih).toLocaleDateString("tr-TR")
+                                ? new Date(hamTarih).toLocaleString("tr-TR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})
                                 : "-";
                             if (!mevcut) {
-                                kullaniciMap.set(key, { adSoyad: adSoyad || "-", email: ep, tarih, kaynak: "vardiya_kayitlari" });
-                            } else if (mevcut.adSoyad === "-" && adSoyad) {
-                                mevcut.adSoyad = adSoyad;
-                            }
+                                kullaniciMap.set(key, { adSoyad: adSoyad || "-", email: ep, sicil, tarih, kaynak: "vardiya_kayitlari" });
+                            } else { if (mevcut.adSoyad === "-" && adSoyad) mevcut.adSoyad = adSoyad; if (!mevcut.sicil && sicil) mevcut.sicil = sicil; }
                         }
                     });
                 } catch (_) {}
@@ -5087,7 +5088,7 @@
                     const card = document.createElement("div");
                     card.className = "user-item-card";
                     card.innerHTML = `
-                        <div style="font-weight:800;">${u.adSoyad}</div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-weight:800;">${u.adSoyad}</span><span class="badge" style="font-size:10px;">Sicil: ${u.sicil || "-"}</span></div>
                         <div style="font-size:11.5px; font-weight:600;">${u.email}</div>
                         <div style="color:var(--muted); font-size:11px;">Tarih: ${u.tarih} · ${u.kaynak}</div>
                     `;
