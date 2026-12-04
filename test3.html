@@ -3660,6 +3660,7 @@
                 card.classList.remove("izin-aktif", "tatil-aktif", "sendika-aktif");
                 if (secim === "izin") card.classList.add("izin-aktif");
                 if (secim === "tatil") card.classList.add("tatil-aktif");
+                if (secim === "sendika") card.classList.add("sendika-aktif");
             }
 
             const labels = document.querySelectorAll(`#day_card_${gun} .shift-opt-cell`);
@@ -5517,21 +5518,26 @@
             const tIzinEl = document.getElementById("vbToplamIzin");
             const tSendEl = document.getElementById("vbToplamSendika");
             const yil = parseInt(document.getElementById("vbYilSec").value, 10);
-            listeEl.innerHTML = `<div class="banner-placeholder">${yil} yılı tüm ayları taranıyor...</div>`;
+            listeEl.innerHTML = `<div class="banner-placeholder">${yil} yılı kayıtları taranıyor...</div>`;
             tIzinEl.textContent = "0 Gün"; tSendEl.textContent = "0 Gün";
             try {
                 const gunAdlari = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
-                const ayAdlari = ["","Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
-                const emailKey = encodeURIComponent(aktifVardiyaKullanici.email || "user");
-                const uidKey = aktifVardiyaKullanici.uid || "";
+                const uid = aktifVardiyaKullanici.uid || "";
+                const em = String(aktifVardiyaKullanici.email || "").trim().toLowerCase();
+                const safeEm = em.replace(/[^a-zA-Z0-9._-]/g, "_");
+                const encEm = encodeURIComponent(aktifVardiyaKullanici.email || "");
                 const aylar = Array.from({length: 12}, (_, i) => i + 1);
+
                 const sonuclar = await Promise.all(aylar.map(async (ay) => {
-                    const ayStr = String(ay).padStart(2, "0");
-                    const adaylar = [
-                        `${emailKey}_${yil}_${ayStr}`,
-                        uidKey ? `${uidKey}_${yil}_${ayStr}` : null,
-                        `${aktifVardiyaKullanici.email || ""}_${yil}_${ayStr}`
-                    ].filter(Boolean);
+                    const ayHam = String(ay);
+                    const ayPad = ayHam.padStart(2, "0");
+                    const adaylar = [];
+                    if (uid) {
+                        adaylar.push(`${uid}_${yil}_${ayPad}`, `${encodeURIComponent(uid)}_${yil}_${ayPad}`, `${uid}_${yil}_${ayHam}`);
+                    }
+                    if (em) {
+                        adaylar.push(`${em}_${yil}_${ayPad}`, `${safeEm}_${yil}_${ayPad}`, `${em}_${yil}_${ayHam}`, `${safeEm}_${yil}_${ayHam}`, `${encEm}_${yil}_${ayPad}`);
+                    }
                     for (const id of [...new Set(adaylar)]) {
                         const snap = await getDoc(doc(db, "vardiya_kullanicilar", id));
                         if (snap.exists()) return { ay, data: snap.data() };
@@ -5539,53 +5545,48 @@
                     return { ay, data: null };
                 }));
 
+                const kayitlar = [];
                 let topIzin = 0, topSendika = 0;
-                const htmlParts = [];
                 sonuclar.forEach(({ ay, data }) => {
-                    const ayKayit = [];
-                    if (data && data.gunler) {
-                        const gunSayisi = new Date(yil, ay, 0).getDate();
-                        for (let g = 1; g <= gunSayisi; g++) {
-                            const gPad = String(g).padStart(2, "0");
-                            const d = data.gunler[g] || data.gunler[String(g)] || data.gunler[gPad];
-                            if (!d) continue;
-                            const sec = d.secim || "";
-                            const kod = d.kod || "";
-                            let tur = "";
-                            if (sec === "sendika" || kod === "Sİ") { tur = "sendika"; topSendika++; }
-                            else if (sec === "izin" || ["Yİ","Mİ","Üİ","R"].includes(kod)) { tur = "izin"; topIzin++; }
-                            if (tur) {
-                                const dt = new Date(yil, ay - 1, g);
-                                ayKayit.push({
-                                    tarih: `${gPad}.${String(ay).padStart(2,"0")}.${yil}`,
-                                    gunAdi: gunAdlari[dt.getDay()],
-                                    tur
-                                });
-                            }
+                    if (!data || !data.gunler) return;
+                    const gunSayisi = new Date(yil, ay, 0).getDate();
+                    for (let g = 1; g <= gunSayisi; g++) {
+                        const gPad = String(g).padStart(2, "0");
+                        const d = data.gunler[g] || data.gunler[String(g)] || data.gunler[gPad];
+                        if (!d) continue;
+                        const sec = d.secim || "";
+                        const kod = d.kod || "";
+                        let tur = "";
+                        if (sec === "sendika" || kod === "Sİ") { tur = "sendika"; topSendika++; }
+                        else if (sec === "izin" || ["Yİ","Mİ","Üİ","R"].includes(kod)) { tur = "izin"; topIzin++; }
+                        if (tur) {
+                            const dt = new Date(yil, ay - 1, g);
+                            kayitlar.push({
+                                tarih: `${gPad}.${String(ay).padStart(2,"0")}.${yil}`,
+                                gunAdi: gunAdlari[dt.getDay()],
+                                tur
+                            });
                         }
-                    }
-                    const ayBaslik = `<div style="font-size:11.5px;font-weight:800;color:#334155;background:#f1f5f9;padding:4px 8px;border-radius:6px;margin-top:4px;display:flex;justify-content:space-between;"><span>${ayAdlari[ay]} ${yil}</span><span style="font-weight:600;color:#64748b;">${ayKayit.length ? ayKayit.length + " gün" : "Kayıt yok"}</span></div>`;
-                    if (!ayKayit.length) {
-                        htmlParts.push(ayBaslik);
-                    } else {
-                        const satirlar = ayKayit.map(k => {
-                            const isS = k.tur === "sendika";
-                            const bg = isS ? "#fed7aa" : "#fef08a";
-                            const bd = isS ? "#f97316" : "#eab308";
-                            const tc = isS ? "#9a3412" : "#854d0e";
-                            const lb = isS ? "Sendika İzni" : "Senelik İzin";
-                            return `<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 9px;border-radius:7px;background:${bg};border-left:4px solid ${bd};font-size:11.5px;">
-                                <span style="font-weight:700;color:#0f172a;">${k.tarih} <span style="font-weight:500;color:#475569;">(${k.gunAdi})</span></span>
-                                <span style="font-weight:800;font-size:11px;color:${tc};">${lb}</span>
-                            </div>`;
-                        }).join("");
-                        htmlParts.push(ayBaslik + satirlar);
                     }
                 });
 
                 tIzinEl.textContent = `${topIzin} Gün`;
                 tSendEl.textContent = `${topSendika} Gün`;
-                listeEl.innerHTML = htmlParts.join("");
+                if (!kayitlar.length) {
+                    listeEl.innerHTML = `<div class="banner-placeholder">${yil} yılında kayıtlı senelik izin veya sendika izni bulunamadı.</div>`;
+                    return;
+                }
+                listeEl.innerHTML = kayitlar.map(k => {
+                    const isS = k.tur === "sendika";
+                    const bg = isS ? "#fed7aa" : "#fef08a";
+                    const bd = isS ? "#f97316" : "#eab308";
+                    const tc = isS ? "#9a3412" : "#854d0e";
+                    const lb = isS ? "Sendika İzni" : "Senelik İzin";
+                    return `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:8px;background:${bg};border-left:4px solid ${bd};font-size:12px;">
+                        <span style="font-weight:700;color:#0f172a;">${k.tarih} <span style="font-weight:500;color:#475569;">(${k.gunAdi})</span></span>
+                        <span style="font-weight:800;font-size:11px;color:${tc};">${lb}</span>
+                    </div>`;
+                }).join("");
             } catch (err) {
                 listeEl.innerHTML = `<div class="banner-placeholder">Veriler alınamadı: ${err.code || err.message}</div>`;
             }
