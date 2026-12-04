@@ -1676,8 +1676,8 @@
 .day-card-item.sendika-aktif{background:#fed7aa!important;border-color:#f97316!important}
 .day-card-item.sendika-aktif .day-num,.day-card-item.sendika-aktif .day-name{color:#9a3412!important}
 .shift-opt-cell.sendika-box{background:#ffedd5;border-color:#fdba74;color:#9a3412}
-.shift-grid-row{display:grid;grid-template-columns:1fr 1fr 1fr 64px;gap:3px;align-items:stretch}
-.shift-mini-input{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:1px 2px;font-size:8px;font-weight:700;color:#334155;gap:1px}
+.shift-grid-row{display:grid;grid-template-columns:1fr 1fr 1fr 74px;gap:3px;align-items:stretch}
+.shift-mini-input{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:1px 2px;font-size:7.5px;font-weight:700;color:#334155;gap:1px;white-space:nowrap}
 .shift-mini-input input{width:100%;border:1px solid #cbd5e1;border-radius:4px;text-align:center;font-size:10.5px;font-weight:700;height:18px;padding:0 2px;background:#fff}
 </style></head>
 <body>
@@ -4202,7 +4202,7 @@
                                 <input type="radio" name="v_secim_${g}" value="v3" ${secim==="v3"?"checked":""} onchange="vardiyaGunDegisti(${g})">
                             </label>
                             <label class="shift-mini-input">
-                                <span>Eksik</span>
+                                <span>Eksik Saat</span>
                                 <input type="number" step="0.5" min="0" data-v-gun="${g}" data-v-alan="eksik" value="${eksikSaat}" oninput="vardiyaOzetiHesapla()">
                             </label>
                         </div>
@@ -4216,11 +4216,11 @@
                                 <input type="radio" name="v_secim_${g}" value="tatil" ${secim==="tatil"?"checked":""} onchange="vardiyaGunDegisti(${g})">
                             </label>
                             <label class="shift-opt-cell sendika-box">
-                                <span>Sendika</span>
+                                <span>Sendika İzni</span>
                                 <input type="radio" name="v_secim_${g}" value="sendika" ${secim==="sendika"?"checked":""} onchange="vardiyaGunDegisti(${g})">
                             </label>
                             <label class="shift-mini-input">
-                                <span>Mesai</span>
+                                <span>Mesai (Saat)</span>
                                 <input type="number" step="0.5" min="0" data-v-gun="${g}" data-v-alan="mesai" value="${fMesai}" oninput="vardiyaOzetiHesapla()">
                             </label>
                         </div>
@@ -5517,10 +5517,11 @@
             const tIzinEl = document.getElementById("vbToplamIzin");
             const tSendEl = document.getElementById("vbToplamSendika");
             const yil = parseInt(document.getElementById("vbYilSec").value, 10);
-            listeEl.innerHTML = `<div class="banner-placeholder">${yil} yılı kayıtları taranıyor...</div>`;
+            listeEl.innerHTML = `<div class="banner-placeholder">${yil} yılı tüm ayları taranıyor...</div>`;
             tIzinEl.textContent = "0 Gün"; tSendEl.textContent = "0 Gün";
             try {
                 const gunAdlari = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
+                const ayAdlari = ["","Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
                 const emailKey = encodeURIComponent(aktifVardiyaKullanici.email || "user");
                 const uidKey = aktifVardiyaKullanici.uid || "";
                 const aylar = Array.from({length: 12}, (_, i) => i + 1);
@@ -5538,48 +5539,53 @@
                     return { ay, data: null };
                 }));
 
-                const kayitlar = [];
                 let topIzin = 0, topSendika = 0;
+                const htmlParts = [];
                 sonuclar.forEach(({ ay, data }) => {
-                    if (!data || !data.gunler) return;
-                    const gunSayisi = new Date(yil, ay, 0).getDate();
-                    for (let g = 1; g <= gunSayisi; g++) {
-                        const gPad = String(g).padStart(2, "0");
-                        const d = data.gunler[g] || data.gunler[String(g)] || data.gunler[gPad];
-                        if (!d) continue;
-                        const sec = d.secim || "";
-                        const kod = d.kod || "";
-                        let tur = "";
-                        if (sec === "sendika" || kod === "Sİ") { tur = "sendika"; topSendika++; }
-                        else if (sec === "izin" || ["Yİ","Mİ","Üİ","R"].includes(kod)) { tur = "izin"; topIzin++; }
-                        if (tur) {
-                            const dt = new Date(yil, ay - 1, g);
-                            kayitlar.push({
-                                tarih: `${gPad}.${String(ay).padStart(2,"0")}.${yil}`,
-                                gunAdi: gunAdlari[dt.getDay()],
-                                tur
-                            });
+                    const ayKayit = [];
+                    if (data && data.gunler) {
+                        const gunSayisi = new Date(yil, ay, 0).getDate();
+                        for (let g = 1; g <= gunSayisi; g++) {
+                            const gPad = String(g).padStart(2, "0");
+                            const d = data.gunler[g] || data.gunler[String(g)] || data.gunler[gPad];
+                            if (!d) continue;
+                            const sec = d.secim || "";
+                            const kod = d.kod || "";
+                            let tur = "";
+                            if (sec === "sendika" || kod === "Sİ") { tur = "sendika"; topSendika++; }
+                            else if (sec === "izin" || ["Yİ","Mİ","Üİ","R"].includes(kod)) { tur = "izin"; topIzin++; }
+                            if (tur) {
+                                const dt = new Date(yil, ay - 1, g);
+                                ayKayit.push({
+                                    tarih: `${gPad}.${String(ay).padStart(2,"0")}.${yil}`,
+                                    gunAdi: gunAdlari[dt.getDay()],
+                                    tur
+                                });
+                            }
                         }
+                    }
+                    const ayBaslik = `<div style="font-size:11.5px;font-weight:800;color:#334155;background:#f1f5f9;padding:4px 8px;border-radius:6px;margin-top:4px;display:flex;justify-content:space-between;"><span>${ayAdlari[ay]} ${yil}</span><span style="font-weight:600;color:#64748b;">${ayKayit.length ? ayKayit.length + " gün" : "Kayıt yok"}</span></div>`;
+                    if (!ayKayit.length) {
+                        htmlParts.push(ayBaslik);
+                    } else {
+                        const satirlar = ayKayit.map(k => {
+                            const isS = k.tur === "sendika";
+                            const bg = isS ? "#fed7aa" : "#fef08a";
+                            const bd = isS ? "#f97316" : "#eab308";
+                            const tc = isS ? "#9a3412" : "#854d0e";
+                            const lb = isS ? "Sendika İzni" : "Senelik İzin";
+                            return `<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 9px;border-radius:7px;background:${bg};border-left:4px solid ${bd};font-size:11.5px;">
+                                <span style="font-weight:700;color:#0f172a;">${k.tarih} <span style="font-weight:500;color:#475569;">(${k.gunAdi})</span></span>
+                                <span style="font-weight:800;font-size:11px;color:${tc};">${lb}</span>
+                            </div>`;
+                        }).join("");
+                        htmlParts.push(ayBaslik + satirlar);
                     }
                 });
 
                 tIzinEl.textContent = `${topIzin} Gün`;
                 tSendEl.textContent = `${topSendika} Gün`;
-                if (!kayitlar.length) {
-                    listeEl.innerHTML = `<div class="banner-placeholder">${yil} yılında kayıtlı senelik izin veya sendika izni bulunamadı.</div>`;
-                    return;
-                }
-                listeEl.innerHTML = kayitlar.map(k => {
-                    const isS = k.tur === "sendika";
-                    const bg = isS ? "#ffedd5" : "#fef9c3";
-                    const bd = isS ? "#f97316" : "#eab308";
-                    const tc = isS ? "#9a3412" : "#854d0e";
-                    const lb = isS ? "Sendika İzni" : "Senelik İzin";
-                    return `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:8px;background:${bg};border-left:4px solid ${bd};font-size:12px;">
-                        <span style="font-weight:700;color:#0f172a;">${k.tarih} <span style="font-weight:500;color:#475569;">(${k.gunAdi})</span></span>
-                        <span style="font-weight:800;font-size:11px;color:${tc};">${lb}</span>
-                    </div>`;
-                }).join("");
+                listeEl.innerHTML = htmlParts.join("");
             } catch (err) {
                 listeEl.innerHTML = `<div class="banner-placeholder">Veriler alınamadı: ${err.code || err.message}</div>`;
             }
