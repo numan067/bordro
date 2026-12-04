@@ -5538,9 +5538,16 @@
                     if (em) {
                         adaylar.push(`${em}_${yil}_${ayPad}`, `${safeEm}_${yil}_${ayPad}`, `${em}_${yil}_${ayHam}`, `${safeEm}_${yil}_${ayHam}`, `${encEm}_${yil}_${ayPad}`);
                     }
-                    for (const id of [...new Set(adaylar)]) {
-                        const snap = await getDoc(doc(db, "vardiya_kullanicilar", id));
+                    const uniq = [...new Set(adaylar)];
+                    for (const id of uniq) {
+                        const snap = await getDoc(doc(db, "vardiya_kayitlari", id));
                         if (snap.exists()) return { ay, data: snap.data() };
+                    }
+                    if (typeof yerelVardiyaOku === "function") {
+                        for (const id of uniq) {
+                            const loc = yerelVardiyaOku(id);
+                            if (loc && loc.gunler) return { ay, data: loc };
+                        }
                     }
                     return { ay, data: null };
                 }));
