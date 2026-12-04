@@ -2127,14 +2127,14 @@
 
                 <button type="button" id="vKaydetBtn" class="primary-action-btn" onclick="vardiyaAyVerisiniKaydet()">Çizelgeyi Kaydet</button>
                 <button type="button" id="vExcelBtn" class="excel-action-btn" onclick="vardiyaExceleAktar()">Çizelgeyi Excel'e Aktar</button>
-                <button type="button" class="quick-entry-card" style="margin-top:8px;margin-bottom:0;" onclick="vardiyaBilgileriAc()">
+                <button type="button" id="vMaasAktarBtn" class="secondary-action-btn" style="width:100%; margin-top:8px; padding:9px 12px;" onclick="vardiyaMaasAktar()">Maaş Hesaplamaya Aktar</button>
+<button type="button" class="quick-entry-card" style="margin-top:8px;margin-bottom:0;" onclick="vardiyaBilgileriAc()">
                     <div>
                         <p class="quick-shift-title">📊 Vardiya Bilgileri</p>
                         <p class="quick-shift-desc">Yıllık senelik izin ve sendika izni dökümü</p>
                     </div>
                     <span class="quick-shift-cta">Gör →</span>
                 </button>
-                <button type="button" id="vMaasAktarBtn" class="secondary-action-btn" style="width:100%; margin-top:8px; padding:9px 12px;" onclick="vardiyaMaasAktar()">Maaş Hesaplamaya Aktar</button>
             </div>
 
             <!-- HESABIM EKRANI -->
@@ -2231,7 +2231,7 @@
                     <button type="button" id="atab-formul" class="admin-tab" onclick="adminSekmeAc('formul')">Formül</button>
                     <button type="button" id="atab-kullanici" class="admin-tab" onclick="adminSekmeAc('kullanici')">Kullanıcılar</button>
                     <button type="button" id="atab-mesaj" class="admin-tab" onclick="adminSekmeAc('mesaj')">Mesajlar</button>
-                    <button type="button" id="atab-tatil" class="admin-tab" onclick="adminSekmeAc('tatil')">Resmi Tatil</button>
+                    <button type="button" id="atab-tatil" class="admin-tab" onclick="adminTatilKaydet(this)">Resmi Tatil</button>
                 </div>
 
                 <div id="apanel-duyuru" class="admin-panel active">
@@ -5726,6 +5726,27 @@
             if (window.adminTatilListesi && window.adminTatilListesi[tarih]) {
                 delete window.adminTatilListesi[tarih];
                 window.adminTatilListesiniCiz();
+            }
+        };
+
+        window.adminTatilKaydet = async function(btn) {
+            if (btn) { btn.disabled = true; btn.textContent = "Kaydediliyor..."; }
+            try {
+                const yeniTatiller = JSON.parse(JSON.stringify(window.adminTatilListesi || {}));
+                await setDoc(doc(db, "ayarlar", "veriler"), { resmiTatiller: yeniTatiller }, { merge: true });
+                if (typeof aktifVeri === "object" && aktifVeri) {
+                    aktifVeri.resmiTatiller = yeniTatiller;
+                }
+                if (typeof vardiyaGunleriniCiz === "function" && aktifVardiyaKullanici) {
+                    const topla = mevcutCizelgeVerisiniTopla();
+                    vardiyaGunleriniCiz(topla.yil, topla.ay, topla.gunler);
+                }
+                alert("Resmi tatiller kaydedildi.");
+            } catch (err) {
+                console.error("Resmi tatil kayit hatasi:", err);
+                alert("Kaydedilemedi: " + (err.message || err.code || "Bilinmeyen hata"));
+            } finally {
+                if (btn) { btn.disabled = false; btn.textContent = "Resmi Tatilleri Kaydet"; }
             }
         };
 
