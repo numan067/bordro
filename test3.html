@@ -1679,6 +1679,11 @@
 .shift-grid-row{display:grid;grid-template-columns:1fr 1fr 1fr 74px;gap:3px;align-items:stretch}
 .shift-mini-input{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:1px 2px;font-size:7.5px;font-weight:700;color:#334155;gap:1px;white-space:nowrap}
 .shift-mini-input input{width:100%;border:1px solid #cbd5e1;border-radius:4px;text-align:center;font-size:10.5px;font-weight:700;height:18px;padding:0 2px;background:#fff}
+</style><style id="resmi-tatil-css">
+.tatil-tamgun-chk{display:flex;align-items:center;gap:2px;margin-top:2px;padding:1px 3px;border-radius:4px;font-size:8px;font-weight:800;cursor:pointer;line-height:1}
+.tatil-tamgun-chk.resmi{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}
+.tatil-tamgun-chk.dini{background:#dcfce7;color:#166534;border:1px solid #86efac}
+.tatil-tamgun-chk input{width:10px;height:10px;margin:0;cursor:pointer}
 </style></head>
 <body>
 
@@ -2226,6 +2231,7 @@
                     <button type="button" id="atab-formul" class="admin-tab" onclick="adminSekmeAc('formul')">Formül</button>
                     <button type="button" id="atab-kullanici" class="admin-tab" onclick="adminSekmeAc('kullanici')">Kullanıcılar</button>
                     <button type="button" id="atab-mesaj" class="admin-tab" onclick="adminSekmeAc('mesaj')">Mesajlar</button>
+                    <button type="button" id="atab-tatil" class="admin-tab" onclick="adminSekmeAc('tatil')">Resmi Tatil</button>
                 </div>
 
                 <div id="apanel-duyuru" class="admin-panel active">
@@ -2342,6 +2348,45 @@
                         <button type="button" class="secondary-action-btn" onclick="adminMesajlariYukle()">Listeyi Yenile</button>
                     </div>
                     <div class="admin-list-box" id="admMesajListe"><div class="banner-placeholder">Henüz mesaj yok.</div></div>
+                </div>
+
+                <div id="apanel-tatil" class="admin-panel">
+                    <div class="field-group">
+                        <label class="field-label" for="admTatilYil">Yıl</label>
+                        <select id="admTatilYil" class="input-control" onchange="adminTatilListesiniCiz()">
+                            <option value="2025">2025</option>
+                            <option value="2026" selected>2026</option>
+                            <option value="2027">2027</option>
+                            <option value="2028">2028</option>
+                        </select>
+                    </div>
+                    <div class="two-col">
+                        <div class="field-group">
+                            <label class="field-label" for="admTatilTarih">Tarih</label>
+                            <input type="date" id="admTatilTarih" class="input-control">
+                        </div>
+                        <div class="field-group">
+                            <label class="field-label" for="admTatilSure">Süre</label>
+                            <select id="admTatilSure" class="input-control">
+                                <option value="tam">Tam Gün (7,5 Sa)</option>
+                                <option value="yarim">Yarım Gün (3 Sa)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="two-col">
+                        <div class="field-group">
+                            <label class="field-label" for="admTatilTur">Tatil Türü</label>
+                            <select id="admTatilTur" class="input-control">
+                                <option value="resmi">Resmi Tatil</option>
+                                <option value="dini">Dini Tatil</option>
+                            </select>
+                        </div>
+                        <div class="field-group" style="display:flex;align-items:flex-end;">
+                            <button type="button" class="secondary-action-btn" style="width:100%;height:38px;" onclick="adminTatilEkle()">+ Gün Ekle</button>
+                        </div>
+                    </div>
+                    <div id="admTatilListe" style="display:flex;flex-direction:column;gap:5px;margin:8px 0 12px;max-height:220px;overflow-y:auto;"></div>
+                    <button type="button" class="primary-action-btn" onclick="adminSekmeAc('tatil')">Resmi Tatilleri Kaydet</button>
                 </div>
 
                 <div id="apanel-kullanici" class="admin-panel">
@@ -4187,6 +4232,14 @@
                         <div class="day-num">${g}.gün</div>
                         <div class="day-date">${tarihKisa}</div>
                         <div class="day-name">${gunAdi}</div>
+                        ${(() => {
+                            const iso = `${yil}-${ayPadded}-${gunPadded}`;
+                            const tb = (aktifVeri && aktifVeri.resmiTatiller && aktifVeri.resmiTatiller[iso]) || null;
+                            if (!tb) return "";
+                            const cls = tb.tur === "dini" ? "dini" : "resmi";
+                            const tip = (tb.tur === "dini" ? "Dini" : "Resmi") + " - " + (tb.sure === "yarim" ? "Yarım Gün (3s)" : "Tam Gün (7,5s)");
+                            return `<label class="tatil-tamgun-chk ${cls}" title="${tip}"><input type="checkbox" data-v-gun="${g}" data-v-alan="tamGun" ${d.tamGun ? "checked" : ""}><span>Tam Gün</span></label>`;
+                        })()}
                     </div>
                     <div class="day-controls-col">
                         <div class="shift-grid-row">
@@ -4468,6 +4521,11 @@
                 });
             }
 
+            Object.keys(gunler).forEach(gk => {
+                const tgEl = document.querySelector(`input[data-v-gun="${gk}"][data-v-alan="tamGun"]`);
+                if (tgEl) gunler[gk].tamGun = tgEl.checked;
+            });
+
             return {
                 yil,
                 ay,
@@ -4741,7 +4799,33 @@
                 if (suEl && topla.saatUcreti > 0) suEl.value = topla.saatUcreti;
                 if (csEl) csEl.value = topla.toplamCalisma;
                 if (gzEl) gzEl.value = topla.toplamGece;
-                if (fmEl) fmEl.value = topla.toplamMesai;
+                const ulusalEl = document.getElementById("ulusal-100");
+                const diniEl = document.getElementById("dini-150");
+                const resmiFmEl = document.getElementById("resmi-200");
+                const tatiller = (aktifVeri && aktifVeri.resmiTatiller) || {};
+                let topUlusal = 0, topDini = 0, topResmiFm = 0, normalMesai = 0;
+                Object.keys(topla.gunler || {}).forEach(gk => {
+                    const gNum = parseInt(gk, 10);
+                    if (isNaN(gNum)) return;
+                    const iso = `${topla.yil}-${String(topla.ay).padStart(2, "0")}-${String(gNum).padStart(2, "0")}`;
+                    const gd = topla.gunler[gk] || {};
+                    const tb = tatiller[iso];
+                    const mSaat = parseFloat(gd.hamMesai ?? gd.mesai ?? gd.fMesai ?? 0) || 0;
+                    if (tb) {
+                        if (gd.tamGun) {
+                            const ek = tb.sure === "yarim" ? 3 : 7.5;
+                            if (tb.tur === "dini") topDini += ek;
+                            else topUlusal += ek;
+                        }
+                        if (mSaat > 0) topResmiFm += mSaat;
+                    } else {
+                        if (mSaat > 0) normalMesai += mSaat;
+                    }
+                });
+                if (fmEl) fmEl.value = normalMesai;
+                if (ulusalEl) ulusalEl.value = topUlusal;
+                if (diniEl) diniEl.value = topDini;
+                if (resmiFmEl) resmiFmEl.value = topResmiFm;
 
                 if (typeof window.hesapla === "function") {
                     window.hesapla();
@@ -5022,6 +5106,8 @@
             if (document.getElementById("admDuyuruRenk2")) document.getElementById("admDuyuruRenk2").value = d.duyuruRenk2 || "#059669";
             if (document.getElementById("admDuyuruRenk3")) document.getElementById("admDuyuruRenk3").value = d.duyuruRenk3 || "#d97706";
             document.getElementById("admDuyuruFoto").value = d.duyuruFoto || "";
+            window.adminTatilListesi = JSON.parse(JSON.stringify(d.resmiTatiller || {}));
+            if (typeof window.adminTatilListesiniCiz === "function") window.adminTatilListesiniCiz();
             adminGorselOnizlemeGuncelle();
 
             document.getElementById("admYil1").value = d.yil1 || "2026";
@@ -5105,7 +5191,9 @@
                 guncel.sosyal = guncel.sosyal || {};
                 guncel.enflasyon = guncel.enflasyon || {};
 
-                if (bolum === "duyuru") {
+                if (bolum === "tatil") {
+                    guncel.resmiTatiller = JSON.parse(JSON.stringify(window.adminTatilListesi || {}));
+                } else if (bolum === "duyuru") {
                     guncel.duyuru1 = document.getElementById("admDuyuru1").value;
                     guncel.duyuru2 = document.getElementById("admDuyuru2").value;
                     guncel.duyuru3 = document.getElementById("admDuyuru3").value;
@@ -5596,6 +5684,48 @@
                 }).join("");
             } catch (err) {
                 listeEl.innerHTML = `<div class="banner-placeholder">Veriler alınamadı: ${err.code || err.message}</div>`;
+            }
+        };
+
+        window.adminTatilListesi = window.adminTatilListesi || {};
+        window.adminTatilListesiniCiz = function() {
+            const listeEl = document.getElementById("admTatilListe");
+            const yil = String(document.getElementById("admTatilYil")?.value || new Date().getFullYear());
+            if (!listeEl) return;
+            const keys = Object.keys(window.adminTatilListesi || {}).filter(k => k.startsWith(yil + "-")).sort();
+            if (!keys.length) {
+                listeEl.innerHTML = `<div class="banner-placeholder">${yil} yılı için işaretli tatil yok.</div>`;
+                return;
+            }
+            listeEl.innerHTML = keys.map(k => {
+                const t = window.adminTatilListesi[k];
+                const [yy, mm, dd] = k.split("-");
+                const isDini = t.tur === "dini";
+                const bg = isDini ? "#dcfce7" : "#fee2e2";
+                const bd = isDini ? "#22c55e" : "#ef4444";
+                const turAd = isDini ? "Dini Tatil" : "Resmi Tatil";
+                const sureAd = t.sure === "yarim" ? "Yarım Gün (3 Sa)" : "Tam Gün (7,5 Sa)";
+                return `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-radius:8px;background:${bg};border-left:4px solid ${bd};font-size:11.5px;">
+                    <span><strong>${dd}.${mm}.${yy}</strong> — ${turAd} (${sureAd})</span>
+                    <button type="button" onclick="adminTatilSil('${k}')" style="border:none;background:#fff;color:#b91c1c;border-radius:6px;padding:2px 7px;font-weight:800;cursor:pointer;">Sil</button>
+                </div>`;
+            }).join("");
+        };
+        window.adminTatilEkle = function() {
+            const tarih = document.getElementById("admTatilTarih")?.value;
+            const sure = document.getElementById("admTatilSure")?.value || "tam";
+            const tur = document.getElementById("admTatilTur")?.value || "resmi";
+            if (!tarih) { alert("Lütfen bir tarih seçin."); return; }
+            window.adminTatilListesi = window.adminTatilListesi || {};
+            window.adminTatilListesi[tarih] = { sure, tur };
+            const yilEl = document.getElementById("admTatilYil");
+            if (yilEl) yilEl.value = tarih.slice(0, 4);
+            window.adminTatilListesiniCiz();
+        };
+        window.adminTatilSil = function(tarih) {
+            if (window.adminTatilListesi && window.adminTatilListesi[tarih]) {
+                delete window.adminTatilListesi[tarih];
+                window.adminTatilListesiniCiz();
             }
         };
 
