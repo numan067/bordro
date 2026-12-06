@@ -4,11 +4,12 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "npx serve -l 3000",
-    "start": "npx serve -l 3000",
-    "build": "echo 'Static hosting app ready'"
+    "dev": "vite",
+    "start": "vite --host 0.0.0.0 --port 3000",
+    "build": "vite build"
   },
   "dependencies": {
+    "http-server": "^14.1.1",
     "serve": "^14.2.8",
     "vite": "^8.4.1"
   }
