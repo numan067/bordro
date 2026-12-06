@@ -1560,9 +1560,10 @@
             border-top: 1px solid var(--border);
             display: grid;
             grid-template-columns: repeat(5, 1fr);
-            padding: 6px 3px 8px;
-            z-index: 999;
+            padding: 6px 3px 12px;
+            z-index: 9999;
             box-shadow: 0 -6px 20px rgba(24, 32, 68, 0.08);
+            transform: translateZ(0);
         }
 
         .nav-btn {
@@ -5933,6 +5934,13 @@
             }
         };
 
+        window.gizlilikModalAc = function() {
+            document.getElementById("gizlilikModal").classList.add("open");
+        };
+        window.gizlilikModalKapat = function() {
+            document.getElementById("gizlilikModal").classList.remove("open");
+        };
+
         verileriGetir(true);
     </script>
 
@@ -5941,11 +5949,3 @@
 
 </body>
 </html>
-
-
-        window.gizlilikModalAc = function() {
-            document.getElementById("gizlilikModal").classList.add("open");
-        };
-        window.gizlilikModalKapat = function() {
-            document.getElementById("gizlilikModal").classList.remove("open");
-        };
