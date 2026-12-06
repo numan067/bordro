@@ -1,4 +1,4 @@
-const CACHE_NAME = "bordroapp-v3";
+const CACHE_NAME = "bordroapp-v4";
 const STATIC_ASSETS = [
   "/",
   "/index.html",
@@ -8,7 +8,11 @@ const STATIC_ASSETS = [
   "/android-chrome-512x512.png",
   "/maskable-512x512.png",
   "/apple-touch-icon.png",
+  "/favicon-16x16.png",
   "/favicon-32x32.png",
+  "/favicon-48x48.png",
+  "/favicon-96x96.png",
+  "/mstile-150x150.png",
   "/privacy.html"
 ];
 
