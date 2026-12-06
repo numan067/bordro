@@ -5538,7 +5538,7 @@
             if (aktifVardiyaKullanici) vardiyaOzetiHesapla();
         }
 
-        async function verileriGetir(canli = true) {
+        window.verileriGetir = async function verileriGetir(canli = true) {
             const onbellek = localStorage.getItem(CACHE_KEY);
             if (onbellek) {
                 try {
