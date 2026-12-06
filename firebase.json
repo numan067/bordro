@@ -1,0 +1,47 @@
+{
+  "hosting": {
+    "site": "bordroapp",
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      ".firebase/**",
+      ".github/**",
+      ".git/**",
+      ".gitignore",
+      ".firebaserc",
+      ".env*",
+      "**/node_modules/**",
+      "*.keystore",
+      "*.jks",
+      "*.jar",
+      "bordroapp.keystore",
+      "bundletool.jar"
+    ],
+    "headers": [
+      {
+        "source": "/.well-known/assetlinks.json",
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      {
+        "source": "/service-worker.js",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      }
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  }
+}

@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bordro İçerik Yönetim Paneli</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f4f9;
+            margin: 0;
+            padding: 20px;
+            padding-bottom: 90px;
+        }
+        .login-container, .panel-container {
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+            max-width: 900px;
+            margin: 20px auto;
+        }
+        .login-container {
+            max-width: 400px;
+            margin-top: 100px;
+        }
+        h2, h3 {
+            color: #2d3748;
+            border-bottom: 2px solid #5d3ebc;
+            padding-bottom: 8px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #4a5568;
+            font-weight: 600;
+        }
+        input[type="text"], input[type="password"], input[type="number"], input[type="file"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e0;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-family: inherit;
+            background: #fff;
+        }
+        .photo-preview-box {
+            margin-top: 10px;
+            padding: 12px;
+            border: 1px dashed #cbd5e0;
+            border-radius: 12px;
+            background: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 90px;
+        }
+        .photo-preview-box img {
+            max-width: 100%;
+            max-height: 220px;
+            border-radius: 10px;
+            display: block;
+            object-fit: contain;
+        }
+        .photo-preview-empty, .photo-meta-text {
+            font-size: 12.5px;
+            color: #64748b;
+            text-align: center;
+        }
+        .row {
+            display: flex;
+            gap: 15px;
+        }
+        .row .form-group {
+            flex: 1;
+        }
+        button.save-btn {
+            width: 100%;
+            padding: 12px;
+            background-color: #5d3ebc;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: background 0.2s;
+        }
+        button.save-btn:hover {
+            background-color: #4b319d;
+        }
+        button.save-btn:disabled {
+            background-color: #94a3b8;
+            cursor: not-allowed;
+        }
+        button.refresh-btn {
+            padding: 7px 12px;
+            background-color: #edf2f7;
+            color: #2d3748;
+            border: 1px solid #cbd5e0;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button.refresh-btn:hover {
+            background-color: #e2e8f0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th, td {
+            border: 1px solid #e2e8f0;
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background-color: #5d3ebc;
+            color: white;
+        }
+        .back-link {
+            display: block;
+            margin-top: 15px;
+            text-align: center;
+            color: #5d3ebc;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-section {
+            display: none;
+        }
+        .panel-section.active {
+            display: block;
+        }
+
+        .formula-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 14px;
+            margin-top: 12px;
+        }
+        .formula-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .formula-top-row .form-group {
+            flex: 1;
+            min-width: 220px;
+            margin-bottom: 0;
+        }
+        .formula-note {
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 6px;
+        }
+        .brackets-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 14px;
+            margin-top: 14px;
+        }
+        .brackets-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 10px;
+        }
+        .brackets-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(150px, 1fr));
+            gap: 10px;
+        }
+        .bracket-card {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 10px;
+        }
+        .bracket-card label {
+            font-size: 12px;
+            margin-bottom: 4px;
+        }
+        .bracket-card .limit-label {
+            margin-top: 8px;
+            font-size: 11.5px;
+            color: #64748b;
+        }
+        .night-rate-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin-top: 14px;
+        }
+        .night-rate-label {
+            font-size: 14px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+        .night-rate-input {
+            max-width: 220px;
+            font-weight: 700;
+        }
+        .table-num-input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #cbd5e0;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-weight: 600;
+        }
+        .total-cell {
+            font-weight: 800;
+            color: #1e293b;
+            background: #f8fafc;
+            white-space: nowrap;
+        }
+
+        .users-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 2px solid #5d3ebc;
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+        }
+        .users-header h3 {
+            border-bottom: none;
+            padding-bottom: 0;
+            margin: 0;
+        }
+        .users-status {
+            font-size: 13px;
+            color: #4a5568;
+            margin-bottom: 10px;
+        }
+        .user-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .user-card-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 11px 14px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            background: #f8fafc;
+            font-size: 14px;
+        }
+        .user-name-text {
+            font-weight: 700;
+            color: #1e293b;
+        }
+        .user-mail-text {
+            color: #475569;
+            font-weight: 500;
+        }
+
+        .bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: #ffffff;
+            box-shadow: 0 -4px 16px rgba(0,0,0,0.1);
+            display: none;
+            justify-content: space-around;
+            padding: 10px 0;
+            z-index: 1000;
+            box-sizing: border-box;
+        }
+        .bottom-btn {
+            background: none;
+            border: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 12px;
+            font-weight: 600;
+            color: #718096;
+            cursor: pointer;
+            gap: 4px;
+            flex: 1;
+            transition: color 0.2s;
+        }
+        .bottom-btn.active {
+            color: #5d3ebc;
+        }
+        .bottom-btn span {
+            font-size: 20px;
+        }
+
+        @media (max-width: 760px) {
+            .brackets-grid {
+                grid-template-columns: repeat(2, minmax(140px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- GİRİŞ EKRANI -->
+    <div id="loginSection" class="login-container">
+        <h2>Yönetim Paneli Giriş</h2>
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="kullaniciAdi">Kullanıcı adı</label>
+                <input type="text" id="kullaniciAdi" required>
+            </div>
+            <div class="form-group">
+                <label for="parola">Parola</label>
+                <input type="password" id="parola" required>
+            </div>
+            <button type="submit" class="save-btn">Giriş yap</button>
+        </form>
+        <a href="index.html" class="back-link">← Ana Sayfaya Dön</a>
+    </div>
+
+    <!-- PANEL EKRANI -->
+    <div id="panelSection" class="panel-container" style="display: none;">
+        <div class="top-bar">
+            <h2>İçerik Yönetim Paneli</h2>
+            <a href="index.html" class="back-link" style="margin-top:0;">← Ana Sayfa</a>
+        </div>
+
+        <form id="yonetimForm">
+            
+            <!-- BÖLÜM 1: DUYURU VE GÖRSEL -->
+            <div id="secDuyuru" class="panel-section active">
+                <h3>Duyuru Panosu (3 Satır) ve Görsel</h3>
+                <div class="form-group" style="margin-top: 15px;">
+                    <label for="duyuru1">1. Satır Duyuru:</label>
+                    <input type="text" id="duyuru1" placeholder="Birinci satır duyuru metni...">
+                </div>
+                <div class="form-group">
+                    <label for="duyuru2">2. Satır Duyuru:</label>
+                    <input type="text" id="duyuru2" placeholder="İkinci satır duyuru metni...">
+                </div>
+                <div class="form-group">
+                    <label for="duyuru3">3. Satır Duyuru:</label>
+                    <input type="text" id="duyuru3" placeholder="Üçüncü satır duyuru metni...">
+                </div>
+                <div class="form-group">
+                    <label for="duyuruDosyaInput">Duyuru Fotoğrafı Seç (Otomatik sıkıştırılıp Firestore'a yazılır):</label>
+                    <input type="file" id="duyuruDosyaInput" accept="image/*">
+                </div>
+                <div class="form-group">
+                    <label for="duyuruFotoInput">Duyuru Fotoğrafı Verisi / URL:</label>
+                    <input type="text" id="duyuruFotoInput" placeholder="Dosya seçince otomatik dolar veya URL girin...">
+                </div>
+                <div class="form-group">
+                    <label>Görsel Önizleme:</label>
+                    <div id="duyuruOnizleme" class="photo-preview-box">
+                        <span class="photo-preview-empty">Henüz duyuru görseli seçilmemiş.</span>
+                    </div>
+                </div>
+                <button type="submit" id="kaydetBtn" class="save-btn">Değişiklikleri Kaydet</button>
+            </div>
+
+            <!-- BÖLÜM 2: SOSYAL YARDIMLAR -->
+            <div id="secSosyal" class="panel-section">
+                <h3>Sosyal Yardımlar ve Başlık Düzenleme</h3>
+                <div class="row" style="margin-top: 15px;">
+                    <div class="form-group">
+                        <label for="yil1Input">1. Sütun Başlığı:</label>
+                        <input type="text" id="yil1Input" value="2025">
+                    </div>
+                    <div class="form-group">
+                        <label for="yil2Input">2. Sütun Başlığı:</label>
+                        <input type="text" id="yil2Input" value="2026">
+                    </div>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Yardım Adı</th>
+                            <th>1. Sütun Değeri</th>
+                            <th>2. Sütun Değeri</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sosyalYardimlarBody"></tbody>
+                </table>
+                <button type="submit" class="save-btn">Değişiklikleri Kaydet</button>
+            </div>
+
+            <!-- BÖLÜM 3: ENFLASYON -->
+            <div id="secEnf" class="panel-section">
+                <h3>Aylık TÜFE (%) Düzenleme</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ay</th>
+                            <th>Aylık TÜFE (%)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="enflasyonBody"></tbody>
+                </table>
+                <button type="submit" class="save-btn">Değişiklikleri Kaydet</button>
+            </div>
+
+            <!-- BÖLÜM 4: FORMÜL -->
+            <div id="secFormul" class="panel-section">
+                <h3>Formül Parametreleri ve İstisnalar</h3>
+
+                <div class="formula-box">
+                    <div class="formula-top-row">
+                        <div class="form-group">
+                            <label for="asgariUcretInput">Asgari Ücret (Brüt)</label>
+                            <input type="number" id="asgariUcretInput" step="0.01" min="0" placeholder="Asgari ücreti girin..." oninput="asgariUcretHesapla()">
+                        </div>
+                        <button type="button" class="refresh-btn" onclick="asgariUcrettenYenidenHesapla()">Asgari Ücretten Yeniden Hesapla</button>
+                    </div>
+                    <div class="formula-note">Asgari ücret veya vergi oranları değiştiğinde Ocak–Aralık gelir ve damga vergisi istisnaları kümülatif matraha göre otomatik hesaplanır; dilerseniz hücrelere girerek sonradan manuel değiştirebilirsiniz. GVI + DVI toplamı her ay otomatik gösterilir.</div>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ay</th>
+                            <th>Gelir Vergisi İstisnası</th>
+                            <th>Damga Vergisi İstisnası</th>
+                            <th>GVI + DVI Toplamı</th>
+                        </tr>
+                    </thead>
+                    <tbody id="formulIstisnaBody"></tbody>
+                </table>
+
+                <div class="brackets-box">
+                    <div class="brackets-title">Gelir Vergisi Oranları (%) ve Dilim Üst Sınırları</div>
+                    <div class="brackets-grid">
+                        <div class="bracket-card">
+                            <label for="gvOran1">1. Dilim Oranı (%)</label>
+                            <input type="number" id="gvOran1" step="0.01" min="0" max="100" value="15" oninput="vergiOranlariDegisti()">
+                            <label for="gvSinir1" class="limit-label">1. Dilim Üst Sınırı</label>
+                            <input type="number" id="gvSinir1" step="0.01" min="0" value="190000" oninput="vergiOranlariDegisti()">
+                        </div>
+                        <div class="bracket-card">
+                            <label for="gvOran2">2. Dilim Oranı (%)</label>
+                            <input type="number" id="gvOran2" step="0.01" min="0" max="100" value="20" oninput="vergiOranlariDegisti()">
+                            <label for="gvSinir2" class="limit-label">2. Dilim Üst Sınırı</label>
+                            <input type="number" id="gvSinir2" step="0.01" min="0" value="400000" oninput="vergiOranlariDegisti()">
+                        </div>
+                        <div class="bracket-card">
+                            <label for="gvOran3">3. Dilim Oranı (%)</label>
+                            <input type="number" id="gvOran3" step="0.01" min="0" max="100" value="27" oninput="vergiOranlariDegisti()">
+                            <label for="gvSinir3" class="limit-label">3. Dilim Üst Sınırı</label>
+                            <input type="number" id="gvSinir3" step="0.01" min="0" value="1500000" oninput="vergiOranlariDegisti()">
+                        </div>
+                        <div class="bracket-card">
+                            <label for="gvOran4">4. Dilim Oranı (%)</label>
+                            <input type="number" id="gvOran4" step="0.01" min="0" max="100" value="35" oninput="vergiOranlariDegisti()">
+                            <label for="gvSinir4" class="limit-label">4. Dilim Üst Sınırı</label>
+                            <input type="number" id="gvSinir4" step="0.01" min="0" value="5300000" oninput="vergiOranlariDegisti()">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="night-rate-row">
+                    <label for="geceSaatUcretiInput" class="night-rate-label">Gece çalışma saat ücreti</label>
+                    <input type="number" id="geceSaatUcretiInput" class="night-rate-input" step="0.01" min="0" placeholder="Değer girin...">
+                </div>
+
+                <button type="submit" class="save-btn">Kaydet</button>
+            </div>
+
+        </form>
+
+        <!-- BÖLÜM 5: VARDİYA KULLANICILARI -->
+        <div id="secKullanicilar" class="panel-section">
+            <div class="users-header">
+                <h3>Vardiya Çizelgesi Kullanıcıları</h3>
+                <button type="button" class="refresh-btn" onclick="vardiyaKullanicilariniYukle()">Yenile</button>
+            </div>
+            <div id="kullanicilarDurum" class="users-status">Kullanıcılar yükleniyor...</div>
+            <div id="kullanicilarListesi" class="user-list"></div>
+        </div>
+    </div>
+
+    <!-- SABİT ALT NAVİGASYON BARI -->
+    <div class="bottom-bar" id="bottomNav">
+        <button type="button" class="bottom-btn active" onclick="bolumGecis('secDuyuru', this)">
+            <span>📢</span> Duyuru
+        </button>
+        <button type="button" class="bottom-btn" onclick="bolumGecis('secSosyal', this)">
+            <span>💰</span> Sosyal Haklar
+        </button>
+        <button type="button" class="bottom-btn" onclick="bolumGecis('secEnf', this)">
+            <span>📈</span> Enflasyon
+        </button>
+        <button type="button" class="bottom-btn" onclick="bolumGecis('secFormul', this)">
+            <span>🧮</span> Formül
+        </button>
+        <button type="button" class="bottom-btn" onclick="bolumGecis('secKullanicilar', this)">
+            <span>👥</span> Kullanıcılar
+        </button>
+    </div>
+
+    <!-- Firebase ve Kontrol Scripti -->
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+      import { getFirestore, collection, query, where, getDocs, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyCo4jvLP_6kSD0RS8tE5_qjNTveTQJGMDI",
+        authDomain: "bordroapp.firebaseapp.com",
+        projectId: "bordroapp",
+        storageBucket: "bordroapp.firebasestorage.app",
+        messagingSenderId: "495208822576",
+        appId: "1:495208822576:web:1c5b9a8e803ef5fcc7baf5",
+        measurementId: "G-6ZRKG9HG9J"
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+
+      const sosyalKeys = [
+          { id: "servis", adi: "Servis Ücreti" },
+          { id: "ram_bayrami", adi: "Ram. Bayramı" },
+          { id: "kur_bayrami", adi: "Kur. Bayramı" },
+          { id: "yakacak", adi: "Yakacak Yard." },
+          { id: "yillik_izin", adi: "Yıllık İzin" },
+          { id: "ana_ilkokul", adi: "Ana-İlkokul" },
+          { id: "ortaogretim", adi: "Ortaöğretim" },
+          { id: "lise", adi: "Lise" },
+          { id: "universite", adi: "Üniversite" },
+          { id: "evlenme", adi: "Evlenme" },
+          { id: "dogum", adi: "Doğum" },
+          { id: "olum_kendi", adi: "Ölüm (Kendi)" },
+          { id: "olum_yakin", adi: "Ölüm (Yakın)" },
+          { id: "gece_zammi", adi: "Gece Zammı Ü." }
+      ];
+
+      const aylar = [
+          "Ocak 2026", "Şubat 2026", "Mart 2026", "Nisan 2026", 
+          "Mayıs 2026", "Haziran 2026", "Temmuz 2026", "Ağustos 2026", 
+          "Eylül 2026", "Ekim 2026", "Kasım 2026", "Aralık 2026"
+      ];
+
+      const yilAylari = [
+          "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
+          "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"
+      ];
+
+      const DAMGA_VERGISI_ORANI = 0.00759;
+      const MAX_FIRESTORE_GORSEL_KARAKTER = 700000; // Firestore belge sınırını güvenle aşmamak için
+      let manuelIstisnaBayragi = false;
+
+      function onizlemeyiGuncelle(src, bilgiMetni = "") {
+          const box = document.getElementById("duyuruOnizleme");
+          if (!box) return;
+          const temizSrc = (src || "").trim();
+          if (!temizSrc) {
+              box.innerHTML = `<span class="photo-preview-empty">Henüz duyuru görseli seçilmemiş.</span>`;
+              return;
+          }
+          const ekstraHtml = bilgiMetni
+              ? `<div class="photo-meta-text">${bilgiMetni}</div>`
+              : "";
+          box.innerHTML = `<img src="${temizSrc}" alt="Duyuru Görseli Önizleme">${ekstraHtml}`;
+      }
+
+      function dosyayiOkumakIcinYukle(dosya) {
+          return new Promise((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () => resolve(reader.result);
+              reader.onerror = () => reject(new Error("Dosya okunamadı."));
+              reader.readAsDataURL(dosya);
+          });
+      }
+
+      function gorseliYukle(dataUrl) {
+          return new Promise((resolve, reject) => {
+              const img = new Image();
+              img.onload = () => resolve(img);
+              img.onerror = () => reject(new Error("Görsel yüklenemedi."));
+              img.src = dataUrl;
+          });
+      }
+
+      async function gorseliSikistir(dosya) {
+          if (!dosya.type.startsWith("image/")) {
+              throw new Error("Lütfen geçerli bir görsel dosyası seçin.");
+          }
+
+          const hamDataUrl = await dosyayiOkumakIcinYukle(dosya);
+          const img = await gorseliYukle(hamDataUrl);
+
+          let maxGenislik = 960;
+          let kalite = 0.78;
+          let sonucDataUrl = "";
+
+          for (let deneme = 0; deneme < 6; deneme++) {
+              let hedefGenislik = img.width || maxGenislik;
+              let hedefYukseklik = img.height || Math.round((hedefGenislik * 9) / 16);
+
+              if (hedefGenislik > maxGenislik) {
+                  hedefYukseklik = Math.round((hedefYukseklik * maxGenislik) / hedefGenislik);
+                  hedefGenislik = maxGenislik;
+              }
+
+              const canvas = document.createElement("canvas");
+              canvas.width = hedefGenislik;
+              canvas.height = hedefYukseklik;
+              const ctx = canvas.getContext("2d");
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(0, 0, hedefGenislik, hedefYukseklik);
+              ctx.drawImage(img, 0, 0, hedefGenislik, hedefYukseklik);
+
+              sonucDataUrl = canvas.toDataURL("image/jpeg", kalite);
+
+              if (sonucDataUrl.length <= MAX_FIRESTORE_GORSEL_KARAKTER) {
+                  const yaklasikKb = Math.round((sonucDataUrl.length * 0.75) / 1024);
+                  return {
+                      dataUrl: sonucDataUrl,
+                      bilgi: `Sıkıştırıldı: ${hedefGenislik}x${hedefYukseklik}px (~${yaklasikKb} KB, JPEG)`
+                  };
+              }
+
+              if (kalite > 0.45) {
+                  kalite = Number((kalite - 0.12).toFixed(2));
+              } else {
+                  maxGenislik = Math.max(540, Math.round(maxGenislik * 0.78));
+                  kalite = 0.65;
+              }
+          }
+
+          throw new Error("Görsel boyutu çok büyük; lütfen daha küçük bir görsel seçin.");
+      }
+
+      document.getElementById("duyuruDosyaInput").addEventListener("change", async (e) => {
+          const dosya = e.target.files && e.target.files[0];
+          const fotoInput = document.getElementById("duyuruFotoInput");
+          if (!dosya) {
+              onizlemeyiGuncelle(fotoInput.value);
+              return;
+          }
+
+          try {
+              onizlemeyiGuncelle("", "Görsel sıkıştırılıyor...");
+              const sikistirilmis = await gorseliSikistir(dosya);
+              fotoInput.value = sikistirilmis.dataUrl;
+              onizlemeyiGuncelle(sikistirilmis.dataUrl, sikistirilmis.bilgi);
+          } catch (err) {
+              alert(err.message);
+              e.target.value = "";
+              onizlemeyiGuncelle(fotoInput.value);
+          }
+      });
+
+      document.getElementById("duyuruFotoInput").addEventListener("input", (e) => {
+          onizlemeyiGuncelle(e.target.value);
+      });
+
+      function vergiDilimleriAl() {
+          const r1 = (parseFloat(document.getElementById("gvOran1").value) || 0) / 100;
+          const r2 = (parseFloat(document.getElementById("gvOran2").value) || 0) / 100;
+          const r3 = (parseFloat(document.getElementById("gvOran3").value) || 0) / 100;
+          const r4 = (parseFloat(document.getElementById("gvOran4").value) || 0) / 100;
+
+          const l1 = Math.max(0, parseFloat(document.getElementById("gvSinir1").value) || 0);
+          const l2 = Math.max(l1, parseFloat(document.getElementById("gvSinir2").value) || 0);
+          const l3 = Math.max(l2, parseFloat(document.getElementById("gvSinir3").value) || 0);
+          const l4 = Math.max(l3, parseFloat(document.getElementById("gvSinir4").value) || 0);
+
+          return [
+              { ustSinir: l1, oran: r1 },
+              { ustSinir: l2, oran: r2 },
+              { ustSinir: l3, oran: r3 },
+              { ustSinir: l4, oran: r4 },
+              { ustSinir: Infinity, oran: r4 }
+          ];
+      }
+
+      function dilimVergisiHesapla(kumulatifBaslangic, aylikMatrah, dilimler) {
+          let kalanMatrah = Math.max(0, aylikMatrah);
+          let mevcutKumulatif = Math.max(0, kumulatifBaslangic);
+          let toplamVergi = 0;
+
+          for (const dilim of dilimler) {
+              if (kalanMatrah <= 0) break;
+              if (mevcutKumulatif >= dilim.ustSinir) continue;
+
+              const dilimdeKullanilabilir = dilim.ustSinir === Infinity
+                  ? kalanMatrah
+                  : Math.max(0, dilim.ustSinir - mevcutKumulatif);
+
+              const buDilimdekiMatrah = Math.min(kalanMatrah, dilimdeKullanilabilir);
+              toplamVergi += buDilimdekiMatrah * dilim.oran;
+              mevcutKumulatif += buDilimdekiMatrah;
+              kalanMatrah -= buDilimdekiMatrah;
+          }
+
+          return Number(toplamVergi.toFixed(2));
+      }
+
+      function ayToplaminiGuncelle(ayIdx) {
+          const tbody = document.getElementById("formulIstisnaBody");
+          if (!tbody) return;
+
+          const gvInp = tbody.querySelector(`input[data-formul-ay="${ayIdx}"][data-formul-alan="gelirVergisiIstisnasi"]`);
+          const dvInp = tbody.querySelector(`input[data-formul-ay="${ayIdx}"][data-formul-alan="damgaVergisiIstisnasi"]`);
+          const topEl = tbody.querySelector(`[data-formul-toplam="${ayIdx}"]`);
+          if (!gvInp || !dvInp || !topEl) return;
+
+          const gvHas = gvInp.value !== "";
+          const dvHas = dvInp.value !== "";
+          if (!gvHas && !dvHas) {
+              topEl.innerText = "-";
+              return;
+          }
+
+          const gv = parseFloat(gvInp.value) || 0;
+          const dv = parseFloat(dvInp.value) || 0;
+          const toplam = Number((gv + dv).toFixed(2));
+          topEl.innerText = toplam.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function tumAyToplamlariniGuncelle() {
+          for (let i = 0; i < 12; i++) {
+              ayToplaminiGuncelle(i);
+          }
+      }
+
+      function istisnaTablosunuOlustur(kayitliAylar = {}) {
+          const tbody = document.getElementById("formulIstisnaBody");
+          tbody.innerHTML = "";
+
+          yilAylari.forEach((ayAdi, idx) => {
+              const kayit = kayitliAylar[idx] || {};
+              const gvVal = kayit.gelirVergisiIstisnasi !== undefined ? kayit.gelirVergisiIstisnasi : "";
+              const dvVal = kayit.damgaVergisiIstisnasi !== undefined ? kayit.damgaVergisiIstisnasi : "";
+
+              tbody.innerHTML += `
+                  <tr>
+                      <td><strong>${ayAdi}</strong></td>
+                      <td>
+                          <input type="number" step="0.01" class="table-num-input" data-formul-ay="${idx}" data-formul-alan="gelirVergisiIstisnasi" value="${gvVal}" oninput="istisnaHucreDegisti(${idx})">
+                      </td>
+                      <td>
+                          <input type="number" step="0.01" class="table-num-input" data-formul-ay="${idx}" data-formul-alan="damgaVergisiIstisnasi" value="${dvVal}" oninput="istisnaHucreDegisti(${idx})">
+                      </td>
+                      <td class="total-cell" data-formul-toplam="${idx}">-</td>
+                  </tr>
+              `;
+          });
+
+          tumAyToplamlariniGuncelle();
+      }
+
+      function istisnalariAsgariUcrettenHesapla(asgariUcret) {
+          const brut = parseFloat(asgariUcret);
+          const tbody = document.getElementById("formulIstisnaBody");
+          if (!tbody) return;
+
+          if (!brut || brut <= 0) {
+              for (let i = 0; i < 12; i++) {
+                  const gvInp = tbody.querySelector(`input[data-formul-ay="${i}"][data-formul-alan="gelirVergisiIstisnasi"]`);
+                  const dvInp = tbody.querySelector(`input[data-formul-ay="${i}"][data-formul-alan="damgaVergisiIstisnasi"]`);
+                  if (gvInp) gvInp.value = "";
+                  if (dvInp) dvInp.value = "";
+              }
+              tumAyToplamlariniGuncelle();
+              return;
+          }
+
+          const aylikMatrah = brut * 0.85;
+          const dilimler = vergiDilimleriAl();
+          let kumulatifMatrah = 0;
+
+          for (let i = 0; i < 12; i++) {
+              const gvIstisna = dilimVergisiHesapla(kumulatifMatrah, aylikMatrah, dilimler);
+              const dvIstisna = Number((brut * DAMGA_VERGISI_ORANI).toFixed(2));
+              kumulatifMatrah += aylikMatrah;
+
+              const gvInp = tbody.querySelector(`input[data-formul-ay="${i}"][data-formul-alan="gelirVergisiIstisnasi"]`);
+              const dvInp = tbody.querySelector(`input[data-formul-ay="${i}"][data-formul-alan="damgaVergisiIstisnasi"]`);
+              if (gvInp) gvInp.value = gvIstisna;
+              if (dvInp) dvInp.value = dvIstisna;
+          }
+
+          tumAyToplamlariniGuncelle();
+      }
+
+      window.istisnaHucreDegisti = function(ayIdx) {
+          manuelIstisnaBayragi = true;
+          ayToplaminiGuncelle(ayIdx);
+      };
+
+      window.vergiOranlariDegisti = function() {
+          if (manuelIstisnaBayragi) return;
+          const val = document.getElementById("asgariUcretInput").value;
+          istisnalariAsgariUcrettenHesapla(val);
+      };
+
+      window.asgariUcretHesapla = function() {
+          if (manuelIstisnaBayragi) return;
+          const val = document.getElementById("asgariUcretInput").value;
+          istisnalariAsgariUcrettenHesapla(val);
+      };
+
+      window.asgariUcrettenYenidenHesapla = function() {
+          manuelIstisnaBayragi = false;
+          const val = document.getElementById("asgariUcretInput").value;
+          istisnalariAsgariUcrettenHesapla(val);
+      };
+
+      window.bolumGecis = async function(secId, btn) {
+          document.querySelectorAll('.panel-section').forEach(el => el.classList.remove('active'));
+          document.getElementById(secId).classList.add('active');
+          document.querySelectorAll('.bottom-btn').forEach(el => el.classList.remove('active'));
+          btn.classList.add('active');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+
+          if (secId === 'secKullanicilar') {
+              await vardiyaKullanicilariniYukle();
+          }
+      };
+
+      window.vardiyaKullanicilariniYukle = async function() {
+          const listeEl = document.getElementById("kullanicilarListesi");
+          const durumEl = document.getElementById("kullanicilarDurum");
+          listeEl.innerHTML = "";
+          durumEl.style.color = "#4a5568";
+          durumEl.innerText = "Kullanıcı hesapları getiriliyor...";
+
+          try {
+              const snap = await getDocs(collection(db, "vardiya_kullanicilar"));
+              if (snap.empty) {
+                  durumEl.innerText = "Kayıtlı vardiya kullanıcısı bulunamadı.";
+                  return;
+              }
+
+              let toplam = 0;
+              snap.forEach((docSnap) => {
+                  const d = docSnap.data() || {};
+                  const ad = d.adSoyad || d.kullaniciAdi || docSnap.id;
+                  const mail = d.email || "-";
+                  toplam++;
+
+                  const row = document.createElement("div");
+                  row.className = "user-card-row";
+                  row.innerHTML = `
+                      <div>
+                          <span class="user-name-text">${ad}</span>
+                          <span class="user-mail-text"> — ${mail}</span>
+                      </div>
+                  `;
+                  listeEl.appendChild(row);
+              });
+
+              durumEl.style.color = "#047857";
+              durumEl.innerText = `Toplam ${toplam} kullanıcı listelendi.`;
+          } catch (error) {
+              console.error("Kullanıcılar yüklenemedi:", error);
+              durumEl.style.color = "#dc2626";
+              durumEl.innerText = "Kullanıcılar yüklenirken hata oluştu: " + error.message;
+          }
+      };
+
+      document.getElementById("loginForm").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const kAdi = document.getElementById("kullaniciAdi").value.trim();
+          const sifre = document.getElementById("parola").value.trim();
+
+          try {
+              const q = query(collection(db, "admins"), where("kullaniciAdi", "==", kAdi));
+              const querySnapshot = await getDocs(q);
+
+              let girisBasarili = false;
+              querySnapshot.forEach((docSnap) => {
+                  if (docSnap.data().sifre === sifre) {
+                      girisBasarili = true;
+                  }
+              });
+
+              if (girisBasarili) {
+                  document.getElementById("loginSection").style.display = "none";
+                  document.getElementById("panelSection").style.display = "block";
+                  document.getElementById("bottomNav").style.display = "flex";
+                  verileriYukle();
+              } else {
+                  alert("Kullanıcı adı veya parola hatalı!");
+              }
+          } catch (error) {
+              console.error("Giriş hatası:", error);
+              alert("Bağlantı hatası: " + error.message);
+          }
+      });
+
+      async function verileriYukle() {
+          const sosyalBody = document.getElementById("sosyalYardimlarBody");
+          const enfBody = document.getElementById("enflasyonBody");
+          const duyuru1 = document.getElementById("duyuru1");
+          const duyuru2 = document.getElementById("duyuru2");
+          const duyuru3 = document.getElementById("duyuru3");
+          const duyuruFotoInput = document.getElementById("duyuruFotoInput");
+          const yil1Input = document.getElementById("yil1Input");
+          const yil2Input = document.getElementById("yil2Input");
+          const asgariUcretInput = document.getElementById("asgariUcretInput");
+          const geceSaatUcretiInput = document.getElementById("geceSaatUcretiInput");
+
+          const docRef = doc(db, "ayarlar", "veriler");
+          const docSnap = await getDoc(docRef);
+          let data = docSnap.exists() ? docSnap.data() : {};
+
+          duyuru1.value = data.duyuru1 || "";
+          duyuru2.value = data.duyuru2 || "";
+          duyuru3.value = data.duyuru3 || "";
+          duyuruFotoInput.value = data.duyuruFoto || "";
+          onizlemeyiGuncelle(duyuruFotoInput.value);
+
+          yil1Input.value = data.yil1 || "2025";
+          yil2Input.value = data.yil2 || "2026";
+
+          let sosyalData = data.sosyal || {};
+          let enfData = data.enflasyon || {};
+          let formulData = data.formuller || {};
+
+          sosyalBody.innerHTML = "";
+          sosyalKeys.forEach(item => {
+              let val1 = sosyalData[item.id] ? sosyalData[item.id]._yil1 || "" : "";
+              let val2 = sosyalData[item.id] ? sosyalData[item.id]._yil2 || "" : "";
+
+              sosyalBody.innerHTML += `
+                  <tr>
+                      <td>${item.adi}</td>
+                      <td><input type="text" data-type="sosyal" data-id="${item.id}" data-yil="yil1" value="${val1}"></td>
+                      <td><input type="text" data-type="sosyal" data-id="${item.id}" data-yil="yil2" value="${val2}"></td>
+                  </tr>
+              `;
+          });
+
+          enfBody.innerHTML = "";
+          aylar.forEach((ay, index) => {
+              let ayVal = enfData[index] !== undefined ? enfData[index] : "";
+              enfBody.innerHTML += `
+                  <tr>
+                      <td>${ay}</td>
+                      <td><input type="text" data-type="enf" data-index="${index}" value="${ayVal}"></td>
+                  </tr>
+              `;
+          });
+
+          const oranlar = formulData.gelirVergisiOranlari || {};
+          const sinirlar = formulData.gelirVergisiSinirlari || {};
+          document.getElementById("gvOran1").value = oranlar.d1 !== undefined ? oranlar.d1 : 15;
+          document.getElementById("gvOran2").value = oranlar.d2 !== undefined ? oranlar.d2 : 20;
+          document.getElementById("gvOran3").value = oranlar.d3 !== undefined ? oranlar.d3 : 27;
+          document.getElementById("gvOran4").value = oranlar.d4 !== undefined ? oranlar.d4 : 35;
+
+          document.getElementById("gvSinir1").value = sinirlar.s1 !== undefined ? sinirlar.s1 : 190000;
+          document.getElementById("gvSinir2").value = sinirlar.s2 !== undefined ? sinirlar.s2 : 400000;
+          document.getElementById("gvSinir3").value = sinirlar.s3 !== undefined ? sinirlar.s3 : 1500000;
+          document.getElementById("gvSinir4").value = sinirlar.s4 !== undefined ? sinirlar.s4 : 5300000;
+
+          asgariUcretInput.value = formulData.asgariUcret !== undefined ? formulData.asgariUcret : "";
+          geceSaatUcretiInput.value = formulData.geceCalismaSaatUcreti !== undefined ? formulData.geceCalismaSaatUcreti : "";
+          istisnaTablosunuOlustur(formulData.aylikIstisnalar || {});
+
+          const mevcutAyKaydi = formulData.aylikIstisnalar && formulData.aylikIstisnalar[0];
+          const tabloDoluMu = mevcutAyKaydi && (
+              (mevcutAyKaydi.gelirVergisiIstisnasi !== undefined && mevcutAyKaydi.gelirVergisiIstisnasi !== "") ||
+              (mevcutAyKaydi.damgaVergisiIstisnasi !== undefined && mevcutAyKaydi.damgaVergisiIstisnasi !== "")
+          );
+
+          manuelIstisnaBayragi = Boolean(formulData.manuelIstisnaDegistirildi);
+          if (!tabloDoluMu && asgariUcretInput.value !== "") {
+              istisnalariAsgariUcrettenHesapla(asgariUcretInput.value);
+          }
+      }
+
+      document.getElementById("yonetimForm").addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const kaydetBtn = document.getElementById("kaydetBtn");
+          if (kaydetBtn) kaydetBtn.disabled = true;
+
+          try {
+              let d1 = document.getElementById("duyuru1").value;
+              let d2 = document.getElementById("duyuru2").value;
+              let d3 = document.getElementById("duyuru3").value;
+              const dosyaInput = document.getElementById("duyuruDosyaInput");
+              const secilenDosya = dosyaInput && dosyaInput.files ? dosyaInput.files[0] : null;
+              let duyuruFoto = document.getElementById("duyuruFotoInput").value.trim();
+
+              if (secilenDosya) {
+                  const sikistirilmis = await gorseliSikistir(secilenDosya);
+                  duyuruFoto = sikistirilmis.dataUrl;
+                  document.getElementById("duyuruFotoInput").value = duyuruFoto;
+              }
+
+              let yil1 = document.getElementById("yil1Input").value;
+              let yil2 = document.getElementById("yil2Input").value;
+              let asgariUcret = document.getElementById("asgariUcretInput").value;
+              let geceSaatUcreti = document.getElementById("geceSaatUcretiInput").value;
+
+              const gelirVergisiOranlari = {
+                  d1: document.getElementById("gvOran1").value,
+                  d2: document.getElementById("gvOran2").value,
+                  d3: document.getElementById("gvOran3").value,
+                  d4: document.getElementById("gvOran4").value
+              };
+
+              const gelirVergisiSinirlari = {
+                  s1: document.getElementById("gvSinir1").value,
+                  s2: document.getElementById("gvSinir2").value,
+                  s3: document.getElementById("gvSinir3").value,
+                  s4: document.getElementById("gvSinir4").value
+              };
+
+              let sosyalObj = {};
+              let enfObj = {};
+              let aylikIstisnalarObj = {};
+
+              document.querySelectorAll("#panelSection input[data-type]").forEach(input => {
+                  let type = input.getAttribute("data-type");
+                  if (type === "sosyal") {
+                      let id = input.getAttribute("data-id");
+                      let yil = input.getAttribute("data-yil");
+                      if (!sosyalObj[id]) sosyalObj[id] = {};
+                      sosyalObj[id]["_" + yil] = input.value;
+                  } else if (type === "enf") {
+                      let index = input.getAttribute("data-index");
+                      enfObj[index] = input.value;
+                  }
+              });
+
+              document.querySelectorAll("#formulIstisnaBody input[data-formul-ay]").forEach(input => {
+                  const ayIdx = parseInt(input.getAttribute("data-formul-ay"), 10);
+                  const alan = input.getAttribute("data-formul-alan");
+                  if (!aylikIstisnalarObj[ayIdx]) aylikIstisnalarObj[ayIdx] = {};
+                  aylikIstisnalarObj[ayIdx][alan] = input.value;
+              });
+
+              await setDoc(doc(db, "ayarlar", "veriler"), {
+                  duyuru1: d1,
+                  duyuru2: d2,
+                  duyuru3: d3,
+                  duyuruFoto: duyuruFoto,
+                  yil1: yil1,
+                  yil2: yil2,
+                  sosyal: sosyalObj,
+                  enflasyon: enfObj,
+                  formuller: {
+                      asgariUcret: asgariUcret,
+                      geceCalismaSaatUcreti: geceSaatUcreti,
+                      gelirVergisiOranlari: gelirVergisiOranlari,
+                      gelirVergisiSinirlari: gelirVergisiSinirlari,
+                      aylikIstisnalar: aylikIstisnalarObj,
+                      manuelIstisnaDegistirildi: manuelIstisnaBayragi
+                  }
+              }, { merge: true });
+
+              if (dosyaInput) dosyaInput.value = "";
+              onizlemeyiGuncelle(duyuruFoto);
+
+              alert("Değişiklikler başarıyla kaydedildi!");
+          } catch (error) {
+              console.error("Kayıt hatası:", error);
+              alert("Hata oluştu: " + error.message);
+          } finally {
+              if (kaydetBtn) kaydetBtn.disabled = false;
+          }
+      });
+    </script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+name: Build BordroApp TWA
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      CI: "true"
+      TERM: "dumb"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Set Android SDK path
+        run: |
+          echo "ANDROID_HOME=/usr/local/lib/android/sdk" >> $GITHUB_ENV
+          echo "ANDROID_SDK_ROOT=/usr/local/lib/android/sdk" >> $GITHUB_ENV
+
+      - name: Accept Android SDK Licenses
+        run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
+
+      - name: Prepare TWA manifest, keystore, and Bubblewrap config
+        run: |
+          mkdir -p twa-build ~/.bubblewrap
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > twa-build/bordroapp.keystore
+          cat > ~/.bubblewrap/config.json <<CONFIG_EOF
+          {
+            "jdkPath": "$JAVA_HOME",
+            "androidSdk": "/usr/local/lib/android/sdk"
+          }
+          CONFIG_EOF
+          node -e '
+            const fs = require("fs");
+            const manifest = {
+              packageId: "app.web.bordroapp.twa",
+              host: "bordroapp.web.app",
+              name: "BordroApp",
+              launcherName: "BordroApp",
+              display: "standalone",
+              themeColor: "#0f172a",
+              navigationColor: "#0f172a",
+              navigationColorDark: "#0f172a",
+              navigationDividerColor: "#0f172a",
+              navigationDividerColorDark: "#0f172a",
+              backgroundColor: "#ffffff",
+              enableNotifications: false,
+              startUrl: "/",
+              iconUrl: "https://bordroapp.web.app/icon-512.png",
+              maskableIconUrl: "https://bordroapp.web.app/icon-512.png",
+              monochromeIconUrl: null,
+              splashScreenFadeOutDuration: 300,
+              signingKey: {
+                path: "./bordroapp.keystore",
+                alias: process.env.KEY_ALIAS
+              },
+              appVersionName: "1.0.0",
+              appVersionCode: 1,
+              shortcuts: [],
+              generatorApp: "bubblewrap-cli",
+              webManifestUrl: "https://bordroapp.web.app/manifest.json",
+              fallbackType: "customtabs",
+              features: {},
+              alphaDependencies: {
+                enabled: false
+              },
+              enableSiteSettingsShortcut: true,
+              isChromeOSOnly: false,
+              isMetaQuest: false,
+              fullScopeUrl: null,
+              minSdkVersion: 24,
+              orientation: "default",
+              fingerprints: [],
+              additionalTrustedOrigins: [],
+              retainedHashes: [],
+              protocolHandlers: [],
+              fileHandlers: [],
+              launchHandlerClientMode: [],
+              displayOverride: [],
+              appVersion: "1.0.0"
+            };
+            fs.writeFileSync("twa-build/twa-manifest.json", JSON.stringify(manifest, null, 2));
+          '
+        env:
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+
+      - name: Generate Android project and build AAB
+        run: |
+          cd twa-build
+          # Unset ANDROID_SDK_ROOT to avoid Gradle conflict with Bubblewrap's ANDROID_HOME
+          unset ANDROID_SDK_ROOT
+          yes "y" | npx --yes @bubblewrap/cli update --skipPwaValidation --appVersionName "1.0.0" --appVersionCode 1
+          yes "y" | npx --yes @bubblewrap/cli build --skipPwaValidation
+        env:
+          BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+
+      - name: Upload AAB artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: bordroapp-aab
+          path: twa-build/app/build/outputs/bundle/release/app-release.aab
+
+      - name: Upload Signed APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: bordroapp-apk
+          path: "twa-build/app-release-signed.apk"

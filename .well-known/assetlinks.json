@@ -1,0 +1,12 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "app.web.bordroapp.twa",
+    "sha256_cert_fingerprints": [
+      "F1:A1:0C:BC:6D:56:47:6A:BE:DD:C1:D5:D6:F8:AA:BA:03:5F:B0:DC:1F:AD:99:48:D2:15:96:B6:2E:51:56:DD",
+      "4A:94:56:AC:9D:4F:87:A7:F2:03:B9:7F:BB:4F:C3:55:39:B9:1A:57:40:71:99:E9:1E:C0:C7:0C:5A:B1:E7:CF",
+      "3A:B1:62:C5:54:74:53:A9:89:D8:7D:18:2C:52:AC:03:C8:F8:B3:B6:F7:0A:6F:E9:0A:AA:AD:7B:5B:46:C3:A6"
+    ]
+  }
+}]
