@@ -1,13 +1,15 @@
-const CACHE_NAME = "bordroapp-v2";
+const CACHE_NAME = "bordroapp-v3";
 const STATIC_ASSETS = [
   "/",
   "/index.html",
-  "/manifest.json",
+  "/site.webmanifest",
   "/Logo.png",
-  "/icon-192.png",
-  "/icon-512.png",
-  "/privacy.html",
-  "/delete-account.html"
+  "/android-chrome-192x192.png",
+  "/android-chrome-512x512.png",
+  "/maskable-512x512.png",
+  "/apple-touch-icon.png",
+  "/favicon-32x32.png",
+  "/privacy.html"
 ];
 
 self.addEventListener("install", (event) => {
@@ -34,8 +36,10 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     fetch(event.request)
       .then((res) => {
-        const clone = res.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});
+        if (res && res.status === 200 && res.type === "basic") {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});
+        }
         return res;
       })
       .catch(() => caches.match(event.request).then((cached) => cached || caches.match("/")))

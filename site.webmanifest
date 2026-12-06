@@ -1,0 +1,33 @@
+{
+  "id": "/",
+  "name": "BordroApp",
+  "short_name": "BordroApp",
+  "description": "Maaş, fark, sosyal hak, enflasyon ve vardiya çizelgesi uygulaması",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#2e1b87",
+  "background_color": "#2e1b87",
+  "lang": "tr-TR",
+  "icons": [
+    {
+      "src": "/android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

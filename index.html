@@ -11,10 +11,14 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="BordroApp">
-    <link rel="manifest" href="/manifest.json">
-    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
-    <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
-    <link rel="apple-touch-icon" href="/icon-192.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/android-chrome-192x192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="/android-chrome-512x512.png">
     <title>BordroApp Mobil</title>
     <style>
         :root {
@@ -2734,6 +2738,21 @@
                 <button type="button" class="primary-action-btn" onclick="logoMenuKapat();verileriGetir(true);">↻ Verileri Yenile</button>
                 <button type="button" id="pwaInstallBtn" class="primary-action-btn" style="background:#047857;display:none;" onclick="logoMenuKapat();uygulamayiYukle();">📲 Uygulamayı Yükle</button>
                 <button type="button" class="secondary-action-btn" style="padding:10px;font-size:13px;" onclick="logoMenuKapat();yonetimEkraninaGit();">⚙ Yönetim Paneli</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="pwaInstallHelpModal" class="info-modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target===this)this.classList.remove('open')">
+        <div class="info-modal-card" style="max-width:380px;">
+            <div class="info-modal-header">
+                <h3 class="info-modal-title">📲 Uygulamayı Yükle</h3>
+                <button type="button" class="info-modal-close" onclick="document.getElementById('pwaInstallHelpModal').classList.remove('open')">✕</button>
+            </div>
+            <div class="info-modal-body" id="pwaInstallHelpBody">
+                <p>Tarayıcınızın menüsünden <strong>"Uygulamayı Yükle"</strong> veya <strong>"Ana Ekrana Ekle"</strong> seçeneğini kullanarak BordroApp'i telefonunuza kurabilirsiniz.</p>
+            </div>
+            <div class="info-modal-footer">
+                <button type="button" class="primary-action-btn" onclick="document.getElementById('pwaInstallHelpModal').classList.remove('open')">Tamam</button>
             </div>
         </div>
     </div>
@@ -5719,23 +5738,52 @@
         };
 
         let deferredPrompt = null;
+        const pwaStandaloneMi = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        const pwaIOSMu = () => /iphone|ipad|ipod/i.test(window.navigator.userAgent || '');
+
+        function pwaYukleButonuGuncelle() {
+            const btn = document.getElementById('pwaInstallBtn');
+            if (!btn) return;
+            if (pwaStandaloneMi()) {
+                btn.style.display = 'none';
+                return;
+            }
+            if (deferredPrompt || pwaIOSMu()) {
+                btn.style.display = 'block';
+            }
+        }
+
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredPrompt = e;
-            const btn = document.getElementById('pwaInstallBtn');
-            if (btn) btn.style.display = 'block';
+            pwaYukleButonuGuncelle();
         });
+
+        window.addEventListener('appinstalled', () => {
+            deferredPrompt = null;
+            const btn = document.getElementById('pwaInstallBtn');
+            if (btn) btn.style.display = 'none';
+        });
+
+        pwaYukleButonuGuncelle();
 
         window.uygulamayiYukle = async function() {
             if (deferredPrompt) {
                 deferredPrompt.prompt();
                 const { outcome } = await deferredPrompt.userChoice;
                 if (outcome === 'accepted') {
-                    console.log('PWA installation accepted');
+                    const btn = document.getElementById('pwaInstallBtn');
+                    if (btn) btn.style.display = 'none';
                 }
                 deferredPrompt = null;
             } else {
-                alert("Uygulama zaten kurulu veya tarayıcınız otomatik kurulumu desteklemiyor. Tarayıcı menüsünden 'Uygulamayı Yükle' veya 'Ana Ekrana Ekle' seçeneğini kullanabilirsiniz.");
+                const body = document.getElementById('pwaInstallHelpBody');
+                if (body) {
+                    body.innerHTML = pwaIOSMu()
+                        ? '<p>iPhone / iPad cihazınıza yüklemek için:</p><ul><li>Safari alt çubuğundaki <strong>Paylaş</strong> simgesine dokunun.</li><li>Aşağı kaydırıp <strong>Ana Ekrana Ekle</strong> seçeneğine dokunun.</li></ul>'
+                        : '<p>Uygulamayı yüklemek için tarayıcı menüsünden <strong>"Uygulamayı Yükle"</strong> veya <strong>"Ana Ekrana Ekle"</strong> seçeneğini kullanabilirsiniz.</p>';
+                }
+                document.getElementById('pwaInstallHelpModal')?.classList.add('open');
             }
         };
 
