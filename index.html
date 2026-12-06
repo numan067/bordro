@@ -1761,6 +1761,10 @@
                 </div>
                 <span class="quick-shift-cta">Aç →</span>
             </button>
+
+            <div style="text-align:center; margin:16px 0 10px;">
+                <button type="button" class="link-btn" style="font-size:12px; color:var(--muted); font-weight:700;" onclick="gizlilikModalAc()">🔒 Gizlilik Politikası</button>
+            </div>
         </section>
 
         <!-- 2. MAAŞ HESAPLAMA -->
@@ -2733,21 +2737,31 @@
             <div class="info-modal-body" style="display:flex;flex-direction:column;gap:8px;">
                 <button type="button" class="primary-action-btn" onclick="logoMenuKapat();verileriGetir(true);">↻ Verileri Yenile</button>
                 <button type="button" class="secondary-action-btn" style="padding:10px;font-size:13px;" onclick="logoMenuKapat();yonetimEkraninaGit();">⚙ Yönetim Paneli</button>
-                <a href="/privacy.html" class="secondary-action-btn" style="padding:10px;font-size:13px;text-align:center;text-decoration:none;">🔒 Gizlilik Politikası</a>
-                <a href="/delete-account.html" class="secondary-action-btn" style="padding:10px;font-size:13px;text-align:center;text-decoration:none;">🗑 Hesap ve Veri Silme</a>
             </div>
         </div>
     </div>
 
-    <div id="duyuruPopupModal" class="info-modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target===this)duyuruPopupKapat()">
-        <div class="info-modal-card" style="max-width:440px;">
+    <div id="gizlilikModal" class="info-modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target===this)gizlilikModalKapat()">
+        <div class="info-modal-card" style="max-width:540px;">
             <div class="info-modal-header">
-                <h3 id="duyuruPopupBaslik" class="info-modal-title">Önemli Duyuru</h3>
-                <button type="button" class="info-modal-close" onclick="duyuruPopupKapat()">✕</button>
+                <h3 class="info-modal-title">🔒 Gizlilik Politikası</h3>
+                <button type="button" class="info-modal-close" onclick="gizlilikModalKapat()">✕</button>
             </div>
-            <div id="duyuruPopupIcerik" class="info-modal-body" style="white-space:pre-wrap;font-size:13.5px;line-height:1.5;"></div>
+            <div class="info-modal-body" style="font-size:12.5px;line-height:1.55;">
+                <p><strong>Son Güncelleme:</strong> Aralık 2026</p>
+                <p>BordroApp ("Uygulama"), maaş, fark, sosyal hak, enflasyon ve kişisel vardiya çizelgesi hesaplamaları sunan bir mobil web yardımcı aracıdır.</p>
+                
+                <p><strong>1. Toplanan Bilgiler:</strong><br>
+                Yalnızca kişisel vardiya çizelgenizi bulutta saklamak ve cihazlar arası senkronize etmek amacıyla e-posta adresiniz ve üyelik bilgileriniz işlenir. Maaş, saat ücreti ve mesai hesaplama girdileriniz tamamen tarayıcınızda/cihazınızda işlenir; üçüncü taraflarla paylaşılmaz.</p>
+
+                <p><strong>2. Veri Güvenliği ve Hesap Silme:</strong><br>
+                Verileriniz şifreli güvenli bağlantı (HTTPS) üzerinden korunmaktadır. Hesabınızı ve buluttaki tüm vardiya kayıtlarınızı silmek için Vardiya Çizelgesi ekranından <strong>"Hesabım"</strong> bölümüne gidip <strong>"Hesabımı Sil"</strong> seçeneğini kullanabilirsiniz.</p>
+
+                <p><strong>3. İletişim:</strong><br>
+                Gizlilik Politikamız veya hesap silme işlemleriyle ilgili her türlü talebiniz için uygulama içi mesaj panosunu kullanabilirsiniz.</p>
+            </div>
             <div class="info-modal-footer">
-                <button type="button" class="primary-action-btn" style="width:auto;padding:8px 16px;" onclick="duyuruPopupKapat()">Anladım</button>
+                <button type="button" class="primary-action-btn" style="width:auto;padding:8px 16px;" onclick="gizlilikModalKapat()">Anladım</button>
             </div>
         </div>
     </div>
@@ -5928,3 +5942,10 @@
 </body>
 </html>
 
+
+        window.gizlilikModalAc = function() {
+            document.getElementById("gizlilikModal").classList.add("open");
+        };
+        window.gizlilikModalKapat = function() {
+            document.getElementById("gizlilikModal").classList.remove("open");
+        };
