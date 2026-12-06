@@ -2732,6 +2732,7 @@
             <div class="info-modal-header"><h3 class="info-modal-title">BordroApp Menü</h3><button type="button" class="info-modal-close" onclick="logoMenuKapat()">✕</button></div>
             <div class="info-modal-body" style="display:flex;flex-direction:column;gap:8px;">
                 <button type="button" class="primary-action-btn" onclick="logoMenuKapat();verileriGetir(true);">↻ Verileri Yenile</button>
+                <button type="button" id="pwaInstallBtn" class="primary-action-btn" style="background:#047857;display:none;" onclick="logoMenuKapat();uygulamayiYukle();">📲 Uygulamayı Yükle</button>
                 <button type="button" class="secondary-action-btn" style="padding:10px;font-size:13px;" onclick="logoMenuKapat();yonetimEkraninaGit();">⚙ Yönetim Paneli</button>
             </div>
         </div>
@@ -5714,6 +5715,27 @@
                 });
             } catch (err) {
                 el.innerHTML = `<div class="banner-placeholder">Mesajlar alınamadı: ${err.code || err.message}</div>`;
+            }
+        };
+
+        let deferredPrompt = null;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            const btn = document.getElementById('pwaInstallBtn');
+            if (btn) btn.style.display = 'block';
+        });
+
+        window.uygulamayiYukle = async function() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    console.log('PWA installation accepted');
+                }
+                deferredPrompt = null;
+            } else {
+                alert("Uygulama zaten kurulu veya tarayıcınız otomatik kurulumu desteklemiyor. Tarayıcı menüsünden 'Uygulamayı Yükle' veya 'Ana Ekrana Ekle' seçeneğini kullanabilirsiniz.");
             }
         };
 
