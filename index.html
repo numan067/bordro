@@ -2761,6 +2761,19 @@
         </div>
     </div>
 
+    <div id="duyuruPopupModal" class="info-modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target===this)duyuruPopupKapat()">
+        <div class="info-modal-card" style="max-width:420px;">
+            <div class="info-modal-header">
+                <h3 class="info-modal-title" id="duyuruPopupBaslik">Önemli Duyuru</h3>
+                <button type="button" class="info-modal-close" onclick="duyuruPopupKapat()">✕</button>
+            </div>
+            <div class="info-modal-body" id="duyuruPopupIcerik" style="white-space:pre-wrap;"></div>
+            <div class="info-modal-footer">
+                <button type="button" class="primary-action-btn" onclick="duyuruPopupKapat()">Tamam</button>
+            </div>
+        </div>
+    </div>
+
     <div id="gizlilikModal" class="info-modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target===this)gizlilikModalKapat()">
         <div class="info-modal-card" style="max-width:540px;">
             <div class="info-modal-header">
@@ -4118,11 +4131,15 @@
             document.getElementById("hesapSilOnayKutusu").style.display = "none";
             document.getElementById("vAktifAdSoyad").innerText = normalObj.adSoyad;
             vardiyaAyVerisiniYukle();
-            if (typeof kontrolEtVeGosterPopupBildirim === "function") {
-                kontrolEtVeGosterPopupBildirim();
+            try {
+                if (typeof kontrolEtVeGosterPopupBildirim === "function") {
+                    kontrolEtVeGosterPopupBildirim();
+                }
+            } catch (popupErr) {
+                console.warn("Duyuru popup gösterilemedi:", popupErr);
             }
             if (yeniUyeMi) {
-                bilgilendirmeModalAc();
+                try { bilgilendirmeModalAc(); } catch (_) {}
             }
         }
 
@@ -4144,10 +4161,14 @@
             btn.disabled = true;
 
             try {
+                let oturumObj = null;
                 try {
                     const cred = await signInWithEmailAndPassword(auth, email, sifre);
-                    const mevcutDoc = await eskiFirestoreKullaniciBul(email);
-                    const oturumObj = {
+                    let mevcutDoc = null;
+                    try {
+                        mevcutDoc = await eskiFirestoreKullaniciBul(email);
+                    } catch (_) {}
+                    oturumObj = {
                         uid: (mevcutDoc && mevcutDoc.uid) || cred.user.uid,
                         authUid: cred.user.uid,
                         email: email,
@@ -4162,23 +4183,26 @@
                             sonGirisTarihi: new Date().toISOString()
                         }, { merge: true });
                     } catch (_) {}
-                    vardiyaOturumAktiflestir(oturumObj, false);
-                    return;
                 } catch (authErr) {
                     const eskiUser = await eskiFirestoreKullaniciBul(email);
                     if (eskiUser && eskiKayitSifreEslesiyorMu(eskiUser, sifre)) {
                         try {
                             await createUserWithEmailAndPassword(auth, email, sifre);
                         } catch (_) {}
-                        vardiyaOturumAktiflestir({
+                        oturumObj = {
                             uid: eskiUser.uid,
                             email: email,
                             adSoyad: eskiUser.adSoyad || email.split("@")[0],
                             kayitTarihi: eskiUser.olusturulmaTarihi || ""
-                        }, false);
+                        };
+                    } else {
+                        alert("E-posta veya parola hatalı!");
                         return;
                     }
-                    alert("E-posta veya parola hatalı!");
+                }
+
+                if (oturumObj) {
+                    vardiyaOturumAktiflestir(oturumObj, false);
                 }
             } finally {
                 butonKilidiniAc(btn);
@@ -5985,7 +6009,8 @@
         };
 
         window.duyuruPopupKapat = function() {
-            document.getElementById("duyuruPopupModal").classList.remove("open");
+            const modal = document.getElementById("duyuruPopupModal");
+            if (modal) modal.classList.remove("open");
         };
 
         window.kontrolEtVeGosterPopupBildirim = function() {
@@ -5994,11 +6019,15 @@
             if (String(d.popAktif) === "1" && d.popMetin) {
                 const baslik = d.popBaslik || "Önemli Duyuru";
                 const metin = d.popMetin || "";
+                const modal = document.getElementById("duyuruPopupModal");
+                const baslikEl = document.getElementById("duyuruPopupBaslik");
+                const icerikEl = document.getElementById("duyuruPopupIcerik");
+                if (!modal || !baslikEl || !icerikEl) return;
                 const key = "bordroapp_pop_gosterildi_" + btoa(encodeURIComponent(metin)).slice(0, 16);
                 if (localStorage.getItem(key) === "1") return;
-                document.getElementById("duyuruPopupBaslik").textContent = baslik;
-                document.getElementById("duyuruPopupIcerik").textContent = metin;
-                document.getElementById("duyuruPopupModal").classList.add("open");
+                baslikEl.textContent = baslik;
+                icerikEl.textContent = metin;
+                modal.classList.add("open");
                 localStorage.setItem(key, "1");
             }
         };
