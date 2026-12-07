@@ -1693,6 +1693,18 @@
 .tatil-tamgun-chk.resmi{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}
 .tatil-tamgun-chk.dini{background:#dcfce7;color:#166534;border:1px solid #86efac}
 .tatil-tamgun-chk input{width:10px;height:10px;margin:0;cursor:pointer}
+</style><style id="vardiya-eposta-css">
+.ve-row-grid{display:grid;grid-template-columns:110px 1fr;gap:8px;align-items:end;margin-bottom:10px}
+.ve-seg-group{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#eef2ff;padding:4px;border-radius:12px;border:1px solid #c7d2fe}
+.ve-seg-btn{border:none;background:transparent;color:#475569;font-size:12px;font-weight:700;padding:8px 6px;border-radius:9px;cursor:pointer;transition:all .15s ease}
+.ve-seg-btn.active{background:linear-gradient(135deg,#2e1b87,#4c2fd0);color:#ffffff;box-shadow:0 3px 10px rgba(76,47,208,.24)}
+.ve-preview-box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;font-size:12px;color:#1e293b;margin-top:8px}
+.ve-preview-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.ve-stat-cell{background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;padding:6px 4px;text-align:center}
+.ve-stat-lbl{font-size:9.5px;font-weight:700;color:#64748b;text-transform:uppercase}
+.ve-stat-val{font-size:13px;font-weight:800;color:#1e1b4b;margin-top:2px}
+.ve-status-msg{margin-top:8px;font-size:11.5px;font-weight:600;min-height:16px;color:#047857}
+.ve-status-msg.err{color:#dc2626}
 </style></head>
 <body>
 
@@ -2141,6 +2153,13 @@
                 <button type="button" id="vKaydetBtn" class="primary-action-btn" onclick="vardiyaAyVerisiniKaydet()">Çizelgeyi Kaydet</button>
                 <button type="button" id="vExcelBtn" class="excel-action-btn" onclick="vardiyaExceleAktar()">Çizelgeyi Excel'e Aktar</button>
                 <button type="button" id="vMaasAktarBtn" class="secondary-action-btn" style="width:100%; margin-top:8px; padding:9px 12px;" onclick="vardiyaMaasAktar()">Maaş Hesaplamaya Aktar</button>
+                <button type="button" id="vEpostaCard" class="quick-entry-card" style="margin-top:8px;margin-bottom:0;" onclick="vardiyaEpostaModalAc()">
+                    <div>
+                        <p class="quick-shift-title">✉️ E-posta Olarak Gönder</p>
+                        <p class="quick-shift-desc">Aylık veya yıllık vardiya çizelgesini e-posta ile gönder</p>
+                    </div>
+                    <span class="quick-shift-cta">Gönder →</span>
+                </button>
 <button type="button" class="quick-entry-card" style="margin-top:8px;margin-bottom:0;" onclick="vardiyaBilgileriAc()">
                     <div>
                         <p class="quick-shift-title">📊 Vardiya Bilgileri</p>
@@ -2825,6 +2844,57 @@
             </div>
             <div class="info-modal-footer">
                 <button type="button" class="secondary-action-btn" onclick="vardiyaBilgileriKapat()">Kapat</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="vardiyaEpostaModal" class="info-modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target===this)vardiyaEpostaModalKapat()">
+        <div class="info-modal-card" style="max-width:420px;">
+            <div class="info-modal-header">
+                <h3 class="info-modal-title">✉️ E-posta Olarak Gönder</h3>
+                <button type="button" class="info-modal-close" onclick="vardiyaEpostaModalKapat()">✕</button>
+            </div>
+            <div class="info-modal-body">
+                <div class="field-group" style="margin-bottom:10px;">
+                    <label class="field-label" for="veEmail">Alıcı E-posta Adresi</label>
+                    <input type="email" id="veEmail" class="input-control" placeholder="ornek@eposta.com" autocomplete="email">
+                </div>
+                <div class="ve-row-grid">
+                    <div class="field-group" style="margin-bottom:0;">
+                        <label class="field-label" for="veYilSec">Yıl</label>
+                        <select id="veYilSec" class="select-control" onchange="vardiyaEpostaOnizlemeGuncelle()"></select>
+                    </div>
+                    <div class="field-group" style="margin-bottom:0;">
+                        <label class="field-label">Gönderim Dönemi</label>
+                        <div class="ve-seg-group" role="tablist" aria-label="Gönderim dönemi">
+                            <button type="button" id="veTipAylik" class="ve-seg-btn active" onclick="vardiyaEpostaTipSec('aylik')">Aylık</button>
+                            <button type="button" id="veTipYillik" class="ve-seg-btn" onclick="vardiyaEpostaTipSec('yillik')">Yıllık</button>
+                        </div>
+                    </div>
+                </div>
+                <div id="veAySatir" class="field-group" style="margin-bottom:10px;">
+                    <label class="field-label" for="veAySec">Ay Seçin</label>
+                    <select id="veAySec" class="select-control" onchange="vardiyaEpostaOnizlemeGuncelle()">
+                        <option value="1">Ocak</option>
+                        <option value="2">Şubat</option>
+                        <option value="3">Mart</option>
+                        <option value="4">Nisan</option>
+                        <option value="5">Mayıs</option>
+                        <option value="6">Haziran</option>
+                        <option value="7">Temmuz</option>
+                        <option value="8">Ağustos</option>
+                        <option value="9">Eylül</option>
+                        <option value="10">Ekim</option>
+                        <option value="11">Kasım</option>
+                        <option value="12">Aralık</option>
+                    </select>
+                </div>
+                <div id="veOnizleme" class="ve-preview-box">Özet hazırlanıyor...</div>
+                <div id="veDurum" class="ve-status-msg"></div>
+            </div>
+            <div class="info-modal-footer" style="flex-direction:column;gap:8px;align-items:stretch;">
+                <button type="button" id="veGonderBtn" class="primary-action-btn" onclick="vardiyaEpostaGonder()">✉️ E-posta Olarak Gönder</button>
+                <button type="button" id="veExcelPaylasBtn" class="secondary-action-btn" style="padding:10px 12px;font-size:12.5px;" onclick="vardiyaEpostaExcelPaylas()">📎 Excel Dosyası ile Paylaş / İndir</button>
             </div>
         </div>
     </div>
@@ -5943,6 +6013,439 @@
             } catch (err) {
                 listeEl.innerHTML = `<div class="banner-placeholder">Veriler alınamadı: ${err.code || err.message}</div>`;
             }
+        };
+
+        let vardiyaEpostaTip = "aylik";
+        let vardiyaEpostaSonVeri = null;
+
+        async function vardiyaTekAyOzetiGetir(yil, ay) {
+            const gunSayisi = new Date(yil, ay, 0).getDate();
+            const gunAdlari = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
+            const secimAdlari = { v1: "1.Vardiya", v2: "2.Vardiya", v3: "3.Vardiya", izin: "S.İzin", sendika: "Sendika İzni", tatil: "H.Tatili" };
+            const ayAdi = (ayVerileri[ay] && ayVerileri[ay].ad) || `${ay}. Ay`;
+
+            const aktifYil = parseInt(document.getElementById("vYil")?.value || "0", 10);
+            const aktifAy = parseInt(document.getElementById("vAy")?.value || "0", 10);
+
+            let belge = null;
+            let gunlerMap = null;
+            let kayitliMi = false;
+
+            if (aktifYil === yil && aktifAy === ay && document.getElementById("vGunlerListesi")?.children.length) {
+                const mevcut = mevcutCizelgeVerisiniTopla();
+                belge = mevcut;
+                gunlerMap = mevcut.gunler;
+                kayitliMi = true;
+            } else {
+                const uid = aktifVardiyaKullanici?.uid || "";
+                const em = String(aktifVardiyaKullanici?.email || "").trim().toLowerCase();
+                const safeEm = em.replace(/[^a-zA-Z0-9._-]/g, "_");
+                const encEm = encodeURIComponent(aktifVardiyaKullanici?.email || "");
+                const ayHam = String(ay);
+                const ayPad = ayHam.padStart(2, "0");
+                const adaylar = [];
+                if (uid) {
+                    adaylar.push(`${uid}_${yil}_${ayPad}`, `${encodeURIComponent(uid)}_${yil}_${ayPad}`, `${uid}_${yil}_${ayHam}`);
+                }
+                if (em) {
+                    adaylar.push(`${em}_${yil}_${ayPad}`, `${safeEm}_${yil}_${ayPad}`, `${em}_${yil}_${ayHam}`, `${safeEm}_${yil}_${ayHam}`, `${encEm}_${yil}_${ayPad}`);
+                }
+                const uniq = [...new Set(adaylar)];
+                for (const id of uniq) {
+                    try {
+                        const snap = await getDoc(doc(db, "vardiya_kayitlari", id));
+                        if (snap.exists()) {
+                            const raw = snap.data();
+                            const extracted = belgeGunMapCikar(raw);
+                            if (extracted) {
+                                belge = raw;
+                                gunlerMap = extracted;
+                                kayitliMi = true;
+                                break;
+                            }
+                        }
+                    } catch (_) {}
+                }
+                if (!gunlerMap && typeof yerelVardiyaBelgeOku === "function") {
+                    const loc = yerelVardiyaBelgeOku(uniq);
+                    if (loc) {
+                        const extracted = belgeGunMapCikar(loc);
+                        if (extracted) {
+                            belge = loc;
+                            gunlerMap = extracted;
+                            kayitliMi = true;
+                        }
+                    }
+                }
+            }
+
+            if (!gunlerMap) {
+                return {
+                    yil, ay, ayAdi, kayitliMi: false,
+                    sicil: document.getElementById("vSicil")?.value || "",
+                    saatUcreti: 0,
+                    topCalisma: 0, topGece: 0, topMesai: 0, topEksik: 0, topIzin: 0, topSendika: 0,
+                    satirlar: []
+                };
+            }
+
+            const tatilIdx = belge && belge.haftaTatili !== undefined ? String(belge.haftaTatili) : "6";
+            let topCalisma = 0, topGece = 0, topMesai = 0, topEksik = 0, topIzin = 0, topSendika = 0;
+            const satirlar = [];
+
+            for (let g = 1; g <= gunSayisi; g++) {
+                const gPad = String(g).padStart(2, "0");
+                const d = gunlerMap[g] || gunlerMap[String(g)] || gunlerMap[gPad] || {};
+                const secim = d.secim || "v1";
+                const fMesai = parseFloat(d.hamMesai ?? d.mesai) || 0;
+                const eksik = parseFloat(d.eksik) || 0;
+                const gunIdx = new Date(yil, ay - 1, g).getDay();
+                const haftaTatiliMi = (secim === "tatil" || haftaTatiliMiKontrol(gunIdx, tatilIdx));
+                const saatler = gunSaatleriniHesapla(secim, fMesai, eksik, haftaTatiliMi);
+
+                topCalisma += saatler.calisma;
+                topGece += saatler.gece;
+                topMesai += saatler.mesai;
+                topEksik += saatler.eksik;
+                if (secim === "izin") topIzin++;
+                if (secim === "sendika") topSendika++;
+
+                const tarihStr = `${gPad}.${String(ay).padStart(2, "0")}.${yil}`;
+                const durumEtiketi = (haftaTatiliMi && secim === "tatil") ? "H.Tatili" : (secimAdlari[secim] || secim);
+                satirlar.push({
+                    gun: g,
+                    tarih: tarihStr,
+                    gunAdi: gunAdlari[gunIdx],
+                    secim,
+                    durum: durumEtiketi,
+                    haftaTatiliMi,
+                    calisma: saatler.calisma,
+                    gece: saatler.gece,
+                    mesai: saatler.mesai,
+                    eksik: saatler.eksik
+                });
+            }
+
+            const r1 = (n) => Math.round(n * 10) / 10;
+            return {
+                yil, ay, ayAdi, kayitliMi,
+                sicil: (belge && belge.sicil) || document.getElementById("vSicil")?.value || "",
+                saatUcreti: parseFloat((belge && belge.saatUcreti) || document.getElementById("vSaatUcreti")?.value || "0") || 0,
+                topCalisma: r1(topCalisma),
+                topGece: r1(topGece),
+                topMesai: r1(topMesai),
+                topEksik: r1(topEksik),
+                topIzin,
+                topSendika,
+                satirlar
+            };
+        }
+
+        function vardiyaEpostaMetniOlustur(paket) {
+            const ad = aktifVardiyaKullanici?.adSoyad || aktifVardiyaKullanici?.email || "Kullanıcı";
+            const sicil = paket.sicil || document.getElementById("vSicil")?.value || "-";
+            if (paket.tip === "aylik") {
+                const m = paket.ayVerisi;
+                const konu = `BordroApp - ${m.ayAdi} ${paket.yil} Aylık Vardiya Çizelgesi`;
+                const baslikSatirlari = [
+                    `BORDROAPP AYLIK VARDİYA ÇİZELGESİ`,
+                    `Dönem: ${m.ayAdi} ${paket.yil}`,
+                    `Ad Soyad: ${ad}`,
+                    `Sicil No: ${sicil}`,
+                    `----------------------------------------`,
+                    `Toplam Çalışma: ${m.topCalisma} Sa`,
+                    `Toplam Gece: ${m.topGece} Sa`,
+                    `Toplam Mesai: ${m.topMesai} Sa`,
+                    `Toplam Eksik: ${m.topEksik} Sa`,
+                    `Senelik İzin: ${m.topIzin} Gün | Sendika İzni: ${m.topSendika} Gün`,
+                    `----------------------------------------`,
+                    `GÜNLÜK DÖKÜM:`
+                ];
+                const gunSatirlari = m.satirlar.map(s => {
+                    const ekler = [];
+                    if (s.gece > 0) ekler.push(`G:${s.gece}`);
+                    if (s.mesai > 0) ekler.push(`M:${s.mesai}`);
+                    if (s.eksik > 0) ekler.push(`E:${s.eksik}`);
+                    return `${s.tarih} ${s.gunAdi.slice(0, 3)} | ${s.durum} | Ç:${s.calisma}${ekler.length ? " " + ekler.join(" ") : ""}`;
+                });
+                return { konu, govde: [...baslikSatirlari, ...gunSatirlari, "", "BordroApp (bordroapp.web.app) üzerinden oluşturuldu."].join("\n") };
+            } else {
+                const t = paket.yillikToplam;
+                const konu = `BordroApp - ${paket.yil} Yıllık Vardiya Çizelgesi`;
+                const baslikSatirlari = [
+                    `BORDROAPP YILLIK VARDİYA ÇİZELGESİ (${paket.yil})`,
+                    `Ad Soyad: ${ad}`,
+                    `Sicil No: ${sicil}`,
+                    `Kayıtlı Ay Sayısı: ${t.kayitliAySayisi} / 12`,
+                    `----------------------------------------`,
+                    `YILLIK GENEL TOPLAM:`,
+                    `Toplam Çalışma: ${t.calisma} Sa`,
+                    `Toplam Gece: ${t.gece} Sa`,
+                    `Toplam Mesai: ${t.mesai} Sa`,
+                    `Toplam Eksik: ${t.eksik} Sa`,
+                    `Senelik İzin: ${t.izin} Gün | Sendika İzni: ${t.sendika} Gün`,
+                    `----------------------------------------`,
+                    `AYLIK ÖZET DÖKÜM:`
+                ];
+                const aySatirlari = paket.aylar.map(m => {
+                    if (!m.kayitliMi) return `${m.ayAdi}: Kayıt yok`;
+                    return `${m.ayAdi}: Ç:${m.topCalisma} Sa | G:${m.topGece} Sa | M:${m.topMesai} Sa | E:${m.topEksik} Sa | S.İzin:${m.topIzin} | Sendika:${m.topSendika}`;
+                });
+                return { konu, govde: [...baslikSatirlari, ...aySatirlari, "", "BordroApp (bordroapp.web.app) üzerinden oluşturuldu."].join("\n") };
+            }
+        }
+
+        function vardiyaEpostaExcelHtmlOlustur(paket) {
+            const ad = aktifVardiyaKullanici?.adSoyad || "-";
+            const sicil = paket.sicil || document.getElementById("vSicil")?.value || "-";
+            if (paket.tip === "aylik") {
+                const m = paket.ayVerisi;
+                const satirHtml = m.satirlar.map(s => {
+                    let bg = "#ffffff";
+                    if (s.secim === "tatil" || s.haftaTatiliMi) bg = "#fecdd3";
+                    else if (s.secim === "izin") bg = "#fef08a";
+                    else if (s.secim === "sendika") bg = "#fed7aa";
+                    return `<tr style="background:${bg};">
+                        <td style="border:1px solid #cbd5e1;padding:5px;text-align:center;">${s.gun}.gün</td>
+                        <td style="border:1px solid #cbd5e1;padding:5px;text-align:center;">${s.tarih}</td>
+                        <td style="border:1px solid #cbd5e1;padding:5px;text-align:center;">${s.gunAdi}</td>
+                        <td style="border:1px solid #cbd5e1;padding:5px;text-align:center;">${s.durum}</td>
+                        <td style="border:1px solid #cbd5e1;padding:5px;text-align:right;">${s.calisma}</td>
+                        <td style="border:1px solid #cbd5e1;padding:5px;text-align:right;">${s.gece}</td>
+                        <td style="border:1px solid #cbd5e1;padding:5px;text-align:right;">${s.mesai}</td>
+                        <td style="border:1px solid #cbd5e1;padding:5px;text-align:right;">${s.eksik}</td>
+                    </tr>`;
+                }).join("");
+                return {
+                    dosyaAdi: `vardiya_${paket.yil}_${String(m.ay).padStart(2, "0")}.xls`,
+                    html: `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body style="font-family:Calibri,Arial,sans-serif;">
+                        <table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;">
+                            <tr><th colspan="8" style="background:#2e1b87;color:#fff;font-size:15px;padding:10px;">VARDİYA ÇİZELGESİ (${m.ayAdi.toLocaleUpperCase("tr")} ${paket.yil})</th></tr>
+                            <tr><td colspan="4" style="background:#f1f5f9;"><strong>Ad Soyad:</strong> ${ad}</td><td colspan="4" style="background:#f1f5f9;"><strong>Sicil:</strong> ${sicil}</td></tr>
+                            <tr style="background:#4c2fd0;color:#fff;"><th>Gün</th><th>Tarih</th><th>Haftanın Günü</th><th>Durum</th><th>Çalışma</th><th>Gece</th><th>Mesai</th><th>Eksik</th></tr>
+                            ${satirHtml}
+                            <tr style="background:#e0e7ff;font-weight:bold;"><td colspan="4" style="text-align:right;">AYLIK TOPLAM</td><td style="text-align:right;">${m.topCalisma}</td><td style="text-align:right;">${m.topGece}</td><td style="text-align:right;">${m.topMesai}</td><td style="text-align:right;">${m.topEksik}</td></tr>
+                        </table></body></html>`
+                };
+            } else {
+                const t = paket.yillikToplam;
+                const ozetSatirHtml = paket.aylar.map(m => `
+                    <tr>
+                        <td style="border:1px solid #cbd5e1;padding:6px;font-weight:bold;">${m.ayAdi}</td>
+                        <td style="border:1px solid #cbd5e1;padding:6px;text-align:center;">${m.kayitliMi ? "Kayıtlı" : "Kayıt Yok"}</td>
+                        <td style="border:1px solid #cbd5e1;padding:6px;text-align:right;">${m.topCalisma}</td>
+                        <td style="border:1px solid #cbd5e1;padding:6px;text-align:right;">${m.topGece}</td>
+                        <td style="border:1px solid #cbd5e1;padding:6px;text-align:right;">${m.topMesai}</td>
+                        <td style="border:1px solid #cbd5e1;padding:6px;text-align:right;">${m.topEksik}</td>
+                        <td style="border:1px solid #cbd5e1;padding:6px;text-align:center;">${m.topIzin}</td>
+                        <td style="border:1px solid #cbd5e1;padding:6px;text-align:center;">${m.topSendika}</td>
+                    </tr>`).join("");
+                const detayHtml = paket.aylar.filter(m => m.kayitliMi).map(m => {
+                    const rows = m.satirlar.map(s => `<tr>
+                        <td style="border:1px solid #cbd5e1;padding:4px;text-align:center;">${s.tarih}</td>
+                        <td style="border:1px solid #cbd5e1;padding:4px;text-align:center;">${s.gunAdi}</td>
+                        <td style="border:1px solid #cbd5e1;padding:4px;text-align:center;">${s.durum}</td>
+                        <td style="border:1px solid #cbd5e1;padding:4px;text-align:right;">${s.calisma}</td>
+                        <td style="border:1px solid #cbd5e1;padding:4px;text-align:right;">${s.gece}</td>
+                        <td style="border:1px solid #cbd5e1;padding:4px;text-align:right;">${s.mesai}</td>
+                        <td style="border:1px solid #cbd5e1;padding:4px;text-align:right;">${s.eksik}</td>
+                        <td style="border:1px solid #cbd5e1;padding:4px;text-align:center;">${m.ayAdi}</td>
+                    </tr>`).join("");
+                    return `<tr><th colspan="8" style="background:#eef2ff;color:#1e1b4b;padding:7px;text-align:left;">${m.ayAdi.toLocaleUpperCase("tr")} ${paket.yil} DETAYI</th></tr>${rows}`;
+                }).join("");
+                return {
+                    dosyaAdi: `vardiya_${paket.yil}_yillik.xls`,
+                    html: `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body style="font-family:Calibri,Arial,sans-serif;">
+                        <table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;">
+                            <tr><th colspan="8" style="background:#2e1b87;color:#fff;font-size:15px;padding:10px;">${paket.yil} YILLIK VARDİYA ÇİZELGESİ</th></tr>
+                            <tr><td colspan="4" style="background:#f1f5f9;"><strong>Ad Soyad:</strong> ${ad}</td><td colspan="4" style="background:#f1f5f9;"><strong>Sicil:</strong> ${sicil}</td></tr>
+                            <tr style="background:#4c2fd0;color:#fff;"><th>Ay</th><th>Durum</th><th>Çalışma</th><th>Gece</th><th>Mesai</th><th>Eksik</th><th>S.İzin</th><th>Sendika</th></tr>
+                            ${ozetSatirHtml}
+                            <tr style="background:#e0e7ff;font-weight:bold;"><td colspan="2" style="text-align:right;">YILLIK TOPLAM</td><td style="text-align:right;">${t.calisma}</td><td style="text-align:right;">${t.gece}</td><td style="text-align:right;">${t.mesai}</td><td style="text-align:right;">${t.eksik}</td><td style="text-align:center;">${t.izin}</td><td style="text-align:center;">${t.sendika}</td></tr>
+                            ${detayHtml}
+                        </table></body></html>`
+                };
+            }
+        }
+
+        window.vardiyaEpostaModalAc = function() {
+            if (!aktifVardiyaKullanici) {
+                document.getElementById("vardiyaGirisKart")?.scrollIntoView({ behavior: "smooth" });
+                return;
+            }
+            const yilSel = document.getElementById("veYilSec");
+            if (yilSel && !yilSel.options.length) {
+                const cur = new Date().getFullYear();
+                for (let y = cur + 1; y >= 2024; y--) {
+                    const opt = document.createElement("option");
+                    opt.value = String(y);
+                    opt.textContent = String(y);
+                    yilSel.appendChild(opt);
+                }
+            }
+            const aktifYil = document.getElementById("vYil")?.value || String(new Date().getFullYear());
+            const aktifAy = document.getElementById("vAy")?.value || String(new Date().getMonth() + 1);
+            if (yilSel) yilSel.value = aktifYil;
+            const aySel = document.getElementById("veAySec");
+            if (aySel) aySel.value = aktifAy;
+            const emailInp = document.getElementById("veEmail");
+            if (emailInp) emailInp.value = aktifVardiyaKullanici.email || "";
+            const durumEl = document.getElementById("veDurum");
+            if (durumEl) { durumEl.textContent = ""; durumEl.className = "ve-status-msg"; }
+
+            document.getElementById("vardiyaEpostaModal").classList.add("open");
+            vardiyaEpostaTipSec("aylik");
+        };
+
+        window.vardiyaEpostaModalKapat = function() {
+            document.getElementById("vardiyaEpostaModal")?.classList.remove("open");
+        };
+
+        window.vardiyaEpostaTipSec = function(tip) {
+            vardiyaEpostaTip = (tip === "yillik") ? "yillik" : "aylik";
+            document.getElementById("veTipAylik")?.classList.toggle("active", vardiyaEpostaTip === "aylik");
+            document.getElementById("veTipYillik")?.classList.toggle("active", vardiyaEpostaTip === "yillik");
+            const aySatir = document.getElementById("veAySatir");
+            if (aySatir) aySatir.style.display = vardiyaEpostaTip === "aylik" ? "block" : "none";
+            vardiyaEpostaOnizlemeGuncelle();
+        };
+
+        window.vardiyaEpostaOnizlemeGuncelle = async function() {
+            const box = document.getElementById("veOnizleme");
+            const durumEl = document.getElementById("veDurum");
+            if (durumEl) { durumEl.textContent = ""; durumEl.className = "ve-status-msg"; }
+            const yil = parseInt(document.getElementById("veYilSec")?.value || String(new Date().getFullYear()), 10);
+            const ay = parseInt(document.getElementById("veAySec")?.value || "1", 10);
+            vardiyaEpostaSonVeri = null;
+            if (box) box.innerHTML = `<div style="text-align:center;color:#64748b;font-weight:600;">${vardiyaEpostaTip === "yillik" ? `${yil} yılı tüm ayları taranıyor...` : "Aylık çizelge hazırlanıyor..."}</div>`;
+
+            try {
+                const r1 = (n) => Math.round(n * 10) / 10;
+                if (vardiyaEpostaTip === "aylik") {
+                    const m = await vardiyaTekAyOzetiGetir(yil, ay);
+                    vardiyaEpostaSonVeri = { tip: "aylik", yil, ay, sicil: m.sicil, ayVerisi: m };
+                    if (box) {
+                        box.innerHTML = `
+                            <div style="display:flex;justify-content:space-between;align-items:center;">
+                                <strong>${m.ayAdi} ${yil} (Aylık)</strong>
+                                <span style="font-size:11px;font-weight:700;color:${m.kayitliMi ? "#047857" : "#d97706"};">${m.kayitliMi ? "Kayıt Hazır" : "Kayıt Bulunamadı"}</span>
+                            </div>
+                            <div class="ve-preview-grid">
+                                <div class="ve-stat-cell"><div class="ve-stat-lbl">Çalışma</div><div class="ve-stat-val">${m.topCalisma} Sa</div></div>
+                                <div class="ve-stat-cell"><div class="ve-stat-lbl">Gece</div><div class="ve-stat-val">${m.topGece} Sa</div></div>
+                                <div class="ve-stat-cell"><div class="ve-stat-lbl">Mesai</div><div class="ve-stat-val">${m.topMesai} Sa</div></div>
+                                <div class="ve-stat-cell"><div class="ve-stat-lbl">Eksik</div><div class="ve-stat-val">${m.topEksik} Sa</div></div>
+                                <div class="ve-stat-cell"><div class="ve-stat-lbl">S.İzin</div><div class="ve-stat-val">${m.topIzin} Gün</div></div>
+                                <div class="ve-stat-cell"><div class="ve-stat-lbl">Sendika</div><div class="ve-stat-val">${m.topSendika} Gün</div></div>
+                            </div>`;
+                    }
+                } else {
+                    const aylar = await Promise.all(Array.from({ length: 12 }, (_, i) => vardiyaTekAyOzetiGetir(yil, i + 1)));
+                    const yillikToplam = aylar.reduce((acc, m) => {
+                        if (m.kayitliMi) acc.kayitliAySayisi++;
+                        acc.calisma = r1(acc.calisma + m.topCalisma);
+                        acc.gece = r1(acc.gece + m.topGece);
+                        acc.mesai = r1(acc.mesai + m.topMesai);
+                        acc.eksik = r1(acc.eksik + m.topEksik);
+                        acc.izin += m.topIzin;
+                        acc.sendika += m.topSendika;
+                        return acc;
+                    }, { kayitliAySayisi: 0, calisma: 0, gece: 0, mesai: 0, eksik: 0, izin: 0, sendika: 0 });
+                    const sicil = aylar.find(m => m.sicil)?.sicil || document.getElementById("vSicil")?.value || "";
+                    vardiyaEpostaSonVeri = { tip: "yillik", yil, sicil, aylar, yillikToplam };
+                    if (box) {
+                        box.innerHTML = `
+                            <div style="display:flex;justify-content:space-between;align-items:center;">
+                                <strong>${yil} Yıllık Özet</strong>
+                                <span style="font-size:11px;font-weight:700;color:${yillikToplam.kayitliAySayisi > 0 ? "#047857" : "#d97706"};">${yillikToplam.kayitliAySayisi} / 12 Ay Kayıtlı</span>
+                            </div>
+                            <div class="ve-preview-grid">
+                                <div class="ve-stat-cell"><div class="ve-stat-lbl">Çalışma</div><div class="ve-stat-val">${yillikToplam.calisma} Sa</div></div>
+                                <div class="ve-stat-cell"><div class="ve-stat-lbl">Gece</div><div class="ve-stat-val">${yillikToplam.gece} Sa</div></div>
+                                <div class="ve-stat-cell"><div class="ve-stat-lbl">Mesai</div><div class="ve-stat-val">${yillikToplam.mesai} Sa</div></div>
+                                <div class="ve-stat-cell"><div class="ve-stat-lbl">Eksik</div><div class="ve-stat-val">${yillikToplam.eksik} Sa</div></div>
+                                <div class="ve-stat-cell"><div class="ve-stat-lbl">S.İzin</div><div class="ve-stat-val">${yillikToplam.izin} Gün</div></div>
+                                <div class="ve-stat-cell"><div class="ve-stat-lbl">Sendika</div><div class="ve-stat-val">${yillikToplam.sendika} Gün</div></div>
+                            </div>`;
+                    }
+                }
+            } catch (err) {
+                if (box) box.innerHTML = `<div style="color:#dc2626;font-weight:600;">Veriler alınamadı: ${err.message || err.code || "Hata"}</div>`;
+            }
+        };
+
+        window.vardiyaEpostaGonder = async function() {
+            const emailInp = document.getElementById("veEmail");
+            const durumEl = document.getElementById("veDurum");
+            const alici = String(emailInp?.value || "").trim();
+            if (!alici || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(alici)) {
+                if (durumEl) { durumEl.textContent = "Lütfen geçerli bir e-posta adresi girin."; durumEl.className = "ve-status-msg err"; }
+                emailInp?.focus();
+                return;
+            }
+            if (!vardiyaEpostaSonVeri) {
+                await vardiyaEpostaOnizlemeGuncelle();
+            }
+            if (!vardiyaEpostaSonVeri) return;
+
+            if (vardiyaEpostaSonVeri.tip === "aylik" && !vardiyaEpostaSonVeri.ayVerisi.kayitliMi) {
+                if (durumEl) { durumEl.textContent = "Seçilen ay için kayıtlı vardiya bulunamadı."; durumEl.className = "ve-status-msg err"; }
+                return;
+            }
+            if (vardiyaEpostaSonVeri.tip === "yillik" && vardiyaEpostaSonVeri.yillikToplam.kayitliAySayisi === 0) {
+                if (durumEl) { durumEl.textContent = `${vardiyaEpostaSonVeri.yil} yılı için kayıtlı vardiya bulunamadı.`; durumEl.className = "ve-status-msg err"; }
+                return;
+            }
+
+            const { konu, govde } = vardiyaEpostaMetniOlustur(vardiyaEpostaSonVeri);
+            const mailtoUrl = `mailto:${encodeURIComponent(alici)}?subject=${encodeURIComponent(konu)}&body=${encodeURIComponent(govde)}`;
+            const link = document.createElement("a");
+            link.href = mailtoUrl;
+            link.style.display = "none";
+            document.body.appendChild(link);
+            link.click();
+            setTimeout(() => { if (link.parentNode) link.parentNode.removeChild(link); }, 500);
+
+            if (durumEl) {
+                durumEl.textContent = `E-posta uygulaması "${alici}" için hazırlandı.`;
+                durumEl.className = "ve-status-msg";
+            }
+        };
+
+        window.vardiyaEpostaExcelPaylas = async function() {
+            const durumEl = document.getElementById("veDurum");
+            if (!vardiyaEpostaSonVeri) {
+                await vardiyaEpostaOnizlemeGuncelle();
+            }
+            if (!vardiyaEpostaSonVeri) return;
+
+            const { konu, govde } = vardiyaEpostaMetniOlustur(vardiyaEpostaSonVeri);
+            const { dosyaAdi, html } = vardiyaEpostaExcelHtmlOlustur(vardiyaEpostaSonVeri);
+            const blob = new Blob(["\ufeff" + html], { type: "application/vnd.ms-excel;charset=utf-8;" });
+
+            try {
+                const file = new File([blob], dosyaAdi, { type: "application/vnd.ms-excel" });
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    await navigator.share({ title: konu, text: govde, files: [file] });
+                    if (durumEl) { durumEl.textContent = `${dosyaAdi} paylaşıma hazırlandı.`; durumEl.className = "ve-status-msg"; }
+                    return;
+                }
+            } catch (shareErr) {
+                if (shareErr && shareErr.name === "AbortError") return;
+            }
+
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = dosyaAdi;
+            a.style.display = "none";
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => {
+                if (a.parentNode) a.parentNode.removeChild(a);
+                URL.revokeObjectURL(url);
+            }, 1500);
+            if (durumEl) { durumEl.textContent = `${dosyaAdi} indirildi; e-postanıza ekleyebilirsiniz.`; durumEl.className = "ve-status-msg"; }
         };
 
         window.adminTatilListesi = window.adminTatilListesi || {};
