@@ -7,20 +7,20 @@
     <meta property="og:title" content="BordroApp Mobil">
     <meta property="og:description" content="Maaş, fark, sosyal hak, enflasyon ve kişisel vardiya çizelgesi hesaplama uygulaması.">
     <meta name="theme-color" content="#2e1b87">
-    <meta name="msapplication-TileColor" content="#2e1b87">
+    <meta name="msapplication-TileColor" content="#ffffff">
     <meta name="msapplication-TileImage" content="/mstile-150x150.png">
+    <meta name="msapplication-config" content="/browserconfig.xml">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="BordroApp">
-    <link rel="manifest" href="/site.webmanifest">
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
-    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-    <link rel="icon" type="image/png" sizes="192x192" href="/android-chrome-192x192.png">
-    <link rel="icon" type="image/png" sizes="512x512" href="/android-chrome-512x512.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="manifest" href="/site.webmanifest">
     <title>BordroApp Mobil</title>
     <style>
         :root {
@@ -79,15 +79,18 @@
         }
 
         .brand-logo {
-            width: 52px;
-            height: 52px;
-            background: transparent;
+            width: 46px;
+            height: 46px;
+            border-radius: 13px;
+            background: #ffffff;
+            padding: 4px;
             display: flex;
             align-items: center;
             justify-content: center;
-            overflow: visible;
+            border: 1.5px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.24);
+            overflow: hidden;
             flex-shrink: 0;
-            margin-left: -4px;
         }
 
         .brand-logo img {
@@ -95,7 +98,6 @@
             height: 100%;
             object-fit: contain;
             display: block;
-            filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.4));
         }
 
         .brand-title {

@@ -8,7 +8,7 @@
   "display": "standalone",
   "orientation": "portrait-primary",
   "theme_color": "#2e1b87",
-  "background_color": "#2e1b87",
+  "background_color": "#ffffff",
   "lang": "tr-TR",
   "icons": [
     {
@@ -24,7 +24,7 @@
       "purpose": "any"
     },
     {
-      "src": "/maskable-512x512.png",
+      "src": "/android-chrome-maskable-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

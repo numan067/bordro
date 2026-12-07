@@ -1,17 +1,19 @@
-const CACHE_NAME = "bordroapp-v4";
+const CACHE_NAME = "bordroapp-v5";
 const STATIC_ASSETS = [
   "/",
   "/index.html",
   "/site.webmanifest",
+  "/browserconfig.xml",
   "/Logo.png",
-  "/android-chrome-192x192.png",
-  "/android-chrome-512x512.png",
-  "/maskable-512x512.png",
-  "/apple-touch-icon.png",
+  "/favicon.ico",
   "/favicon-16x16.png",
   "/favicon-32x32.png",
   "/favicon-48x48.png",
   "/favicon-96x96.png",
+  "/apple-touch-icon.png",
+  "/android-chrome-192x192.png",
+  "/android-chrome-512x512.png",
+  "/android-chrome-maskable-512x512.png",
   "/mstile-150x150.png",
   "/privacy.html"
 ];
