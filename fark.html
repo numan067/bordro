@@ -381,16 +381,19 @@
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
     import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-    import { loadFirebaseConfig } from "./firebase-config.js";
 
-    let db = null;
-    const firebaseHazir = (async () => {
-        const cfg = await loadFirebaseConfig();
-        if (!cfg) return false;
-        const app = initializeApp(cfg);
-        db = getFirestore(app);
-        return true;
-    })();
+    const firebaseConfig = {
+        apiKey: "AIzaSyCo4jvLP_6kSD0RS8tE5_qjNTveTQJGMDI",
+        authDomain: "bordroapp.firebaseapp.com",
+        projectId: "bordroapp",
+        storageBucket: "bordroapp.firebasestorage.app",
+        messagingSenderId: "495208822576",
+        appId: "1:495208822576:web:1c5b9a8e803ef5fcc7baf5",
+        measurementId: "G-6ZRKG9HG9J"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
 
     // hesapla.html ile birebir aynı aylık gün, GV ve DV istisnaları
     const ayVerileri = {
@@ -731,12 +734,6 @@
     async function sosyalVerileriYukle() {
         const durumEl = document.getElementById("sosyalDurumNotu");
         try {
-            await firebaseHazir;
-            if (!db) {
-                durumEl.innerText = "Çevrimdışı modda çalışıyor (varsayılan değerler kullanılır).";
-                yillikOrtalamaHesapla();
-                return;
-            }
             const docRef = doc(db, "ayarlar", "veriler");
             const docSnap = await getDoc(docRef);
             if (docSnap.exists() && docSnap.data().sosyal) {

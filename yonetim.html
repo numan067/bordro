@@ -531,32 +531,19 @@
     <script type="module">
       import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
       import { getFirestore, collection, query, where, getDocs, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-      import { loadFirebaseConfig } from "./firebase-config.js";
 
-      let db = null;
-      let adminOturumAcik = false;
-      const firebaseHazir = (async () => {
-          const cfg = await loadFirebaseConfig();
-          if (!cfg) return false;
-          const app = initializeApp(cfg);
-          db = getFirestore(app);
-          return true;
-      })();
+      const firebaseConfig = {
+        apiKey: "AIzaSyCo4jvLP_6kSD0RS8tE5_qjNTveTQJGMDI",
+        authDomain: "bordroapp.firebaseapp.com",
+        projectId: "bordroapp",
+        storageBucket: "bordroapp.firebasestorage.app",
+        messagingSenderId: "495208822576",
+        appId: "1:495208822576:web:1c5b9a8e803ef5fcc7baf5",
+        measurementId: "G-6ZRKG9HG9J"
+      };
 
-      function guvenliGorselUrl(rawUrl) {
-          const val = String(rawUrl || "").trim();
-          if (!val) return "";
-          if (/^data:image\/(png|jpe?g|gif|webp|avif);base64,[A-Za-z0-9+/=]+$/i.test(val)) {
-              return val;
-          }
-          try {
-              const parsed = new URL(val, window.location.origin);
-              if (parsed.protocol === "https:" || parsed.protocol === "http:") {
-                  return parsed.href;
-              }
-          } catch (_) {}
-          return "";
-      }
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
 
       const sosyalKeys = [
           { id: "servis", adi: "Servis Ücreti" },
@@ -593,33 +580,15 @@
       function onizlemeyiGuncelle(src, bilgiMetni = "") {
           const box = document.getElementById("duyuruOnizleme");
           if (!box) return;
-          box.textContent = "";
           const temizSrc = (src || "").trim();
           if (!temizSrc) {
-              const span = document.createElement("span");
-              span.className = "photo-preview-empty";
-              span.textContent = bilgiMetni || "Henüz duyuru görseli seçilmemiş.";
-              box.appendChild(span);
+              box.innerHTML = `<span class="photo-preview-empty">Henüz duyuru görseli seçilmemiş.</span>`;
               return;
           }
-          const guvenliSrc = guvenliGorselUrl(temizSrc);
-          if (!guvenliSrc) {
-              const span = document.createElement("span");
-              span.className = "photo-preview-empty";
-              span.textContent = "Geçersiz veya güvensiz görsel adresi.";
-              box.appendChild(span);
-              return;
-          }
-          const img = document.createElement("img");
-          img.src = guvenliSrc;
-          img.alt = "Duyuru Görseli Önizleme";
-          box.appendChild(img);
-          if (bilgiMetni) {
-              const meta = document.createElement("div");
-              meta.className = "photo-meta-text";
-              meta.textContent = String(bilgiMetni);
-              box.appendChild(meta);
-          }
+          const ekstraHtml = bilgiMetni
+              ? `<div class="photo-meta-text">${bilgiMetni}</div>`
+              : "";
+          box.innerHTML = `<img src="${temizSrc}" alt="Duyuru Görseli Önizleme">${ekstraHtml}`;
       }
 
       function dosyayiOkumakIcinYukle(dosya) {
@@ -786,49 +755,25 @@
 
       function istisnaTablosunuOlustur(kayitliAylar = {}) {
           const tbody = document.getElementById("formulIstisnaBody");
-          tbody.textContent = "";
+          tbody.innerHTML = "";
 
           yilAylari.forEach((ayAdi, idx) => {
               const kayit = kayitliAylar[idx] || {};
               const gvVal = kayit.gelirVergisiIstisnasi !== undefined ? kayit.gelirVergisiIstisnasi : "";
               const dvVal = kayit.damgaVergisiIstisnasi !== undefined ? kayit.damgaVergisiIstisnasi : "";
 
-              const tr = document.createElement("tr");
-
-              const tdAy = document.createElement("td");
-              const strong = document.createElement("strong");
-              strong.textContent = ayAdi;
-              tdAy.appendChild(strong);
-
-              const tdGv = document.createElement("td");
-              const inpGv = document.createElement("input");
-              inpGv.type = "number";
-              inpGv.step = "0.01";
-              inpGv.className = "table-num-input";
-              inpGv.setAttribute("data-formul-ay", String(idx));
-              inpGv.setAttribute("data-formul-alan", "gelirVergisiIstisnasi");
-              inpGv.value = String(gvVal);
-              inpGv.addEventListener("input", () => istisnaHucreDegisti(idx));
-              tdGv.appendChild(inpGv);
-
-              const tdDv = document.createElement("td");
-              const inpDv = document.createElement("input");
-              inpDv.type = "number";
-              inpDv.step = "0.01";
-              inpDv.className = "table-num-input";
-              inpDv.setAttribute("data-formul-ay", String(idx));
-              inpDv.setAttribute("data-formul-alan", "damgaVergisiIstisnasi");
-              inpDv.value = String(dvVal);
-              inpDv.addEventListener("input", () => istisnaHucreDegisti(idx));
-              tdDv.appendChild(inpDv);
-
-              const tdTop = document.createElement("td");
-              tdTop.className = "total-cell";
-              tdTop.setAttribute("data-formul-toplam", String(idx));
-              tdTop.textContent = "-";
-
-              tr.append(tdAy, tdGv, tdDv, tdTop);
-              tbody.appendChild(tr);
+              tbody.innerHTML += `
+                  <tr>
+                      <td><strong>${ayAdi}</strong></td>
+                      <td>
+                          <input type="number" step="0.01" class="table-num-input" data-formul-ay="${idx}" data-formul-alan="gelirVergisiIstisnasi" value="${gvVal}" oninput="istisnaHucreDegisti(${idx})">
+                      </td>
+                      <td>
+                          <input type="number" step="0.01" class="table-num-input" data-formul-ay="${idx}" data-formul-alan="damgaVergisiIstisnasi" value="${dvVal}" oninput="istisnaHucreDegisti(${idx})">
+                      </td>
+                      <td class="total-cell" data-formul-toplam="${idx}">-</td>
+                  </tr>
+              `;
           });
 
           tumAyToplamlariniGuncelle();
@@ -892,7 +837,6 @@
       };
 
       window.bolumGecis = async function(secId, btn) {
-          if (!adminOturumAcik) return;
           document.querySelectorAll('.panel-section').forEach(el => el.classList.remove('active'));
           document.getElementById(secId).classList.add('active');
           document.querySelectorAll('.bottom-btn').forEach(el => el.classList.remove('active'));
@@ -905,20 +849,13 @@
       };
 
       window.vardiyaKullanicilariniYukle = async function() {
-          if (!adminOturumAcik) return;
           const listeEl = document.getElementById("kullanicilarListesi");
           const durumEl = document.getElementById("kullanicilarDurum");
-          listeEl.textContent = "";
+          listeEl.innerHTML = "";
           durumEl.style.color = "#4a5568";
           durumEl.innerText = "Kullanıcı hesapları getiriliyor...";
 
           try {
-              await firebaseHazir;
-              if (!db) {
-                  durumEl.style.color = "#dc2626";
-                  durumEl.innerText = "Bağlantı şu anda kullanılamıyor.";
-                  return;
-              }
               const snap = await getDocs(collection(db, "vardiya_kullanicilar"));
               if (snap.empty) {
                   durumEl.innerText = "Kayıtlı vardiya kullanıcısı bulunamadı.";
@@ -934,15 +871,12 @@
 
                   const row = document.createElement("div");
                   row.className = "user-card-row";
-                  const inner = document.createElement("div");
-                  const nameSpan = document.createElement("span");
-                  nameSpan.className = "user-name-text";
-                  nameSpan.textContent = String(ad);
-                  const mailSpan = document.createElement("span");
-                  mailSpan.className = "user-mail-text";
-                  mailSpan.textContent = " — " + String(mail);
-                  inner.append(nameSpan, mailSpan);
-                  row.appendChild(inner);
+                  row.innerHTML = `
+                      <div>
+                          <span class="user-name-text">${ad}</span>
+                          <span class="user-mail-text"> — ${mail}</span>
+                      </div>
+                  `;
                   listeEl.appendChild(row);
               });
 
@@ -951,7 +885,7 @@
           } catch (error) {
               console.error("Kullanıcılar yüklenemedi:", error);
               durumEl.style.color = "#dc2626";
-              durumEl.innerText = "Kullanıcılar yüklenirken bir hata oluştu.";
+              durumEl.innerText = "Kullanıcılar yüklenirken hata oluştu: " + error.message;
           }
       };
 
@@ -961,11 +895,6 @@
           const sifre = document.getElementById("parola").value.trim();
 
           try {
-              await firebaseHazir;
-              if (!db) {
-                  alert("Sunucu bağlantısı şu anda kullanılamıyor.");
-                  return;
-              }
               const q = query(collection(db, "admins"), where("kullaniciAdi", "==", kAdi));
               const querySnapshot = await getDocs(q);
 
@@ -977,7 +906,6 @@
               });
 
               if (girisBasarili) {
-                  adminOturumAcik = true;
                   document.getElementById("loginSection").style.display = "none";
                   document.getElementById("panelSection").style.display = "block";
                   document.getElementById("bottomNav").style.display = "flex";
@@ -987,14 +915,11 @@
               }
           } catch (error) {
               console.error("Giriş hatası:", error);
-              alert("Giriş sırasında bir bağlantı hatası oluştu.");
+              alert("Bağlantı hatası: " + error.message);
           }
       });
 
       async function verileriYukle() {
-          if (!adminOturumAcik) return;
-          await firebaseHazir;
-          if (!db) return;
           const sosyalBody = document.getElementById("sosyalYardimlarBody");
           const enfBody = document.getElementById("enflasyonBody");
           const duyuru1 = document.getElementById("duyuru1");
@@ -1023,52 +948,29 @@
           let enfData = data.enflasyon || {};
           let formulData = data.formuller || {};
 
-          sosyalBody.textContent = "";
+          sosyalBody.innerHTML = "";
           sosyalKeys.forEach(item => {
               let val1 = sosyalData[item.id] ? sosyalData[item.id]._yil1 || "" : "";
               let val2 = sosyalData[item.id] ? sosyalData[item.id]._yil2 || "" : "";
 
-              const tr = document.createElement("tr");
-              const tdAd = document.createElement("td");
-              tdAd.textContent = item.adi;
-
-              const td1 = document.createElement("td");
-              const inp1 = document.createElement("input");
-              inp1.type = "text";
-              inp1.setAttribute("data-type", "sosyal");
-              inp1.setAttribute("data-id", item.id);
-              inp1.setAttribute("data-yil", "yil1");
-              inp1.value = String(val1);
-              td1.appendChild(inp1);
-
-              const td2 = document.createElement("td");
-              const inp2 = document.createElement("input");
-              inp2.type = "text";
-              inp2.setAttribute("data-type", "sosyal");
-              inp2.setAttribute("data-id", item.id);
-              inp2.setAttribute("data-yil", "yil2");
-              inp2.value = String(val2);
-              td2.appendChild(inp2);
-
-              tr.append(tdAd, td1, td2);
-              sosyalBody.appendChild(tr);
+              sosyalBody.innerHTML += `
+                  <tr>
+                      <td>${item.adi}</td>
+                      <td><input type="text" data-type="sosyal" data-id="${item.id}" data-yil="yil1" value="${val1}"></td>
+                      <td><input type="text" data-type="sosyal" data-id="${item.id}" data-yil="yil2" value="${val2}"></td>
+                  </tr>
+              `;
           });
 
-          enfBody.textContent = "";
+          enfBody.innerHTML = "";
           aylar.forEach((ay, index) => {
               let ayVal = enfData[index] !== undefined ? enfData[index] : "";
-              const tr = document.createElement("tr");
-              const tdAy = document.createElement("td");
-              tdAy.textContent = ay;
-              const tdInp = document.createElement("td");
-              const inp = document.createElement("input");
-              inp.type = "text";
-              inp.setAttribute("data-type", "enf");
-              inp.setAttribute("data-index", String(index));
-              inp.value = String(ayVal);
-              tdInp.appendChild(inp);
-              tr.append(tdAy, tdInp);
-              enfBody.appendChild(tr);
+              enfBody.innerHTML += `
+                  <tr>
+                      <td>${ay}</td>
+                      <td><input type="text" data-type="enf" data-index="${index}" value="${ayVal}"></td>
+                  </tr>
+              `;
           });
 
           const oranlar = formulData.gelirVergisiOranlari || {};
@@ -1101,20 +1003,11 @@
 
       document.getElementById("yonetimForm").addEventListener("submit", async (e) => {
           e.preventDefault();
-          if (!adminOturumAcik) {
-              alert("Önce yönetim paneline giriş yapmalısınız.");
-              return;
-          }
 
           const kaydetBtn = document.getElementById("kaydetBtn");
           if (kaydetBtn) kaydetBtn.disabled = true;
 
           try {
-              await firebaseHazir;
-              if (!db) {
-                  alert("Sunucu bağlantısı şu anda kullanılamıyor.");
-                  return;
-              }
               let d1 = document.getElementById("duyuru1").value;
               let d2 = document.getElementById("duyuru2").value;
               let d3 = document.getElementById("duyuru3").value;
@@ -1126,14 +1019,6 @@
                   const sikistirilmis = await gorseliSikistir(secilenDosya);
                   duyuruFoto = sikistirilmis.dataUrl;
                   document.getElementById("duyuruFotoInput").value = duyuruFoto;
-              }
-              if (duyuruFoto) {
-                  const guvenliFoto = guvenliGorselUrl(duyuruFoto);
-                  if (!guvenliFoto) {
-                      alert("Lütfen geçerli bir görsel bağlantısı (https://...) girin veya dosya seçin.");
-                      return;
-                  }
-                  duyuruFoto = guvenliFoto;
               }
 
               let yil1 = document.getElementById("yil1Input").value;

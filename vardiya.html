@@ -599,19 +599,20 @@
             onAuthStateChanged
         } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
         import { getFirestore, doc, getDoc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-        import { loadFirebaseConfig } from "./firebase-config.js";
 
-        let app = null;
-        let auth = null;
-        let db = null;
-        const firebaseHazir = (async () => {
-            const cfg = await loadFirebaseConfig();
-            if (!cfg) return false;
-            app = initializeApp(cfg);
-            auth = getAuth(app);
-            db = getFirestore(app);
-            return true;
-        })();
+        const firebaseConfig = {
+            apiKey: "AIzaSyCo4jvLP_6kSD0RS8tE5_qjNTveTQJGMDI",
+            authDomain: "bordroapp.firebaseapp.com",
+            projectId: "bordroapp",
+            storageBucket: "bordroapp.firebasestorage.app",
+            messagingSenderId: "495208822576",
+            appId: "1:495208822576:web:1c5b9a8e803ef5fcc7baf5",
+            measurementId: "G-6ZRKG9HG9J"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
 
         const gunAdlariTam = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
         let aktifKullanici = null;
@@ -686,12 +687,6 @@
             }
 
             try {
-                await firebaseHazir;
-                if (!auth) {
-                    resetMsg.style.color = "#dc2626";
-                    resetMsg.innerText = "Bağlantı şu anda kullanılamıyor.";
-                    return;
-                }
                 resetMsg.style.color = "#475569";
                 resetMsg.innerText = "Şifre sıfırlama bağlantısı gönderiliyor...";
                 await sendPasswordResetEmail(auth, email);
@@ -744,12 +739,6 @@
             }
 
             try {
-                await firebaseHazir;
-                if (!auth || !db) {
-                    msg.style.color = "#dc2626";
-                    msg.innerText = "Bağlantı şu anda kullanılamıyor.";
-                    return;
-                }
                 msg.style.color = "#475569";
                 msg.innerText = "Hesap oluşturuluyor...";
                 const cred = await createUserWithEmailAndPassword(auth, email, sifre);
@@ -794,12 +783,6 @@
             }
 
             try {
-                await firebaseHazir;
-                if (!auth) {
-                    msg.style.color = "#dc2626";
-                    msg.innerText = "Bağlantı şu anda kullanılamıyor.";
-                    return;
-                }
                 msg.style.color = "#475569";
                 msg.innerText = "Giriş yapılıyor...";
                 await signInWithEmailAndPassword(auth, email, sifre);
@@ -867,8 +850,7 @@
 
         window.cikisYap = async function() {
             try {
-                await firebaseHazir;
-                if (auth) await signOut(auth);
+                await signOut(auth);
             } catch (e) {
                 console.error(e);
             }
@@ -892,8 +874,7 @@
         };
 
         window.epostaDegistir = async function() {
-            await firebaseHazir;
-            const user = auth ? auth.currentUser : null;
+            const user = auth.currentUser;
             const yeniEmail = document.getElementById("yeniEpostaInput").value.trim();
             const mevcutSifre = document.getElementById("epostaMevcutSifre").value;
             const accMsg = document.getElementById("accountMsg");
@@ -929,8 +910,7 @@
         };
 
         window.sifreDegistir = async function() {
-            await firebaseHazir;
-            const user = auth ? auth.currentUser : null;
+            const user = auth.currentUser;
             const eskiSifre = document.getElementById("eskiSifreInput").value;
             const yeniSifre = document.getElementById("yeniSifreInput").value;
             const accMsg = document.getElementById("accountMsg");
@@ -975,8 +955,7 @@
         };
 
         window.hesabiKaliciSil = async function() {
-            await firebaseHazir;
-            const user = auth ? auth.currentUser : null;
+            const user = auth.currentUser;
             const accMsg = document.getElementById("accountMsg");
             if (!user) return;
 
@@ -1247,12 +1226,6 @@
             msg.innerText = "Kaydediliyor...";
 
             try {
-                await firebaseHazir;
-                if (!db) {
-                    msg.style.color = "#dc2626";
-                    msg.innerText = "Bulut bağlantısı hazır değil.";
-                    return;
-                }
                 ayHaftaTatiliSecimleri[anahtar] = seciliGunStr;
                 aktifKullanici.tumVardiyalar[anahtar] = mevcutAyVerisi;
 
@@ -1273,18 +1246,15 @@
             }
         };
 
-        firebaseHazir.then((ok) => {
-            if (!ok || !auth) return;
-            onAuthStateChanged(auth, async (user) => {
-                if (user) {
-                    await oturumAc(user);
-                } else {
-                    aktifKullanici = null;
-                    document.getElementById("vardiyaPanel").style.display = "none";
-                    document.getElementById("logoutBtn").style.display = "none";
-                    document.getElementById("authPanel").style.display = "block";
-                }
-            });
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                await oturumAc(user);
+            } else {
+                aktifKullanici = null;
+                document.getElementById("vardiyaPanel").style.display = "none";
+                document.getElementById("logoutBtn").style.display = "none";
+                document.getElementById("authPanel").style.display = "block";
+            }
         });
     </script>
 </body>
