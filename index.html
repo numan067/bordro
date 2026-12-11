@@ -1046,31 +1046,39 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 8px;
+            gap: 6px;
             margin-bottom: 10px;
+            flex-wrap: nowrap;
         }
 
         .shift-main-title {
             margin: 0;
-            font-size: 19px;
+            font-size: clamp(13px, 3.6vw, 17px);
             font-weight: 800;
             color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            flex: 1;
+            min-width: 0;
         }
 
         .shift-year-box {
             display: flex;
             align-items: center;
-            gap: 6px;
-            font-size: 13px;
+            gap: 4px;
+            font-size: 11.5px;
             font-weight: 800;
             color: var(--text);
+            flex-shrink: 0;
+            white-space: nowrap;
         }
 
         .shift-year-select {
-            padding: 6px 10px;
-            border-radius: 9px;
+            padding: 5px 6px;
+            border-radius: 8px;
             border: 1.4px solid #cbd5e1;
-            font-size: 13px;
+            font-size: 12px;
             font-weight: 800;
             background: #fff;
             color: var(--text);
@@ -1705,6 +1713,68 @@
 .ve-stat-val{font-size:13px;font-weight:800;color:#1e1b4b;margin-top:2px}
 .ve-status-msg{margin-top:8px;font-size:11.5px;font-weight:600;min-height:16px;color:#047857}
 .ve-status-msg.err{color:#dc2626}
+</style>
+<style id="vardiya-takvim-ve-mesaj-css">
+.shift-meta-4col{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.25fr) minmax(0,.85fr) minmax(0,.9fr);gap:4px;align-items:end;margin-bottom:4px}
+.shift-meta-4col .field-group{margin-bottom:0;min-width:0}
+.shift-meta-4col .field-label{font-size:9.5px;color:#1e293b;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shift-meta-4col .select-control,.shift-meta-4col .input-control{padding:6px 4px;font-size:11.5px;border-radius:8px;height:31px}
+.shift-view-toggle{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#eef2ff;padding:4px;border-radius:12px;border:1px solid #c7d2fe;margin-bottom:10px}
+.shift-view-btn{border:none;background:transparent;color:#475569;font-size:12px;font-weight:800;padding:7px 6px;border-radius:9px;cursor:pointer;transition:all .15s ease;display:flex;align-items:center;justify-content:center;gap:5px}
+.shift-view-btn.active{background:linear-gradient(135deg,#2e1b87,#4c2fd0);color:#ffffff;box-shadow:0 3px 10px rgba(76,47,208,.24)}
+.cal-wrap{margin-bottom:12px}
+.cal-weekdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:4px;text-align:center}
+.cal-weekday{font-size:10px;font-weight:800;color:#475569;padding:4px 0;background:#f1f5f9;border-radius:6px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal-cell-empty{min-height:62px;border-radius:9px;background:#f8fafc;border:1px dashed #e2e8f0}
+.cal-cell{min-height:62px;border-radius:9px;border:1.5px solid #cbd5e1;background:#ffffff;padding:3px 2px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;transition:transform .1s ease,box-shadow .15s ease;min-width:0}
+.cal-cell:active{transform:scale(.97)}
+.cal-cell.v1{background:#f8fafc;border-color:#cbd5e1}
+.cal-cell.v2{background:#eff6ff;border-color:#93c5fd}
+.cal-cell.v3{background:#f5f3ff;border-color:#c4b5fd}
+.cal-cell.izin-aktif{background:#fef08a;border-color:#eab308}
+.cal-cell.tatil-aktif{background:#fecdd3;border-color:#e11d48}
+.cal-cell.sendika-aktif{background:#fed7aa;border-color:#f97316}
+.cal-cell.secili-gun{outline:2.5px solid var(--primary);outline-offset:-1px;box-shadow:0 4px 10px rgba(76,47,208,.24)}
+.cal-cell-top{width:100%;display:flex;align-items:center;justify-content:space-between;padding:0 2px;gap:2px}
+.cal-day-num{font-size:11px;font-weight:900;color:#0f172a;line-height:1}
+.cal-cell.tatil-aktif .cal-day-num{color:#9f1239}
+.cal-cell.sendika-aktif .cal-day-num{color:#9a3412}
+.cal-hol-dot{font-size:7.5px;font-weight:900;padding:1px 3px;border-radius:4px;line-height:1}
+.cal-hol-dot.resmi{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}
+.cal-hol-dot.dini{background:#dcfce7;color:#166534;border:1px solid #86efac}
+.cal-shift-tag{font-size:8.5px;font-weight:800;padding:1.5px 3px;border-radius:5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.15;color:#1e293b;background:rgba(255,255,255,.72)}
+.cal-cell.tatil-aktif .cal-shift-tag{color:#9f1239;background:rgba(255,255,255,.65)}
+.cal-cell.sendika-aktif .cal-shift-tag{color:#9a3412;background:rgba(255,255,255,.65)}
+.cal-cell.izin-aktif .cal-shift-tag{color:#713f12;background:rgba(255,255,255,.65)}
+.cal-extra-row{display:flex;gap:2px;flex-wrap:wrap;justify-content:center;align-items:center;min-height:17px;width:100%}
+.cal-extra-pill{font-size:9px;font-weight:800;padding:1px 3px;border-radius:4px;line-height:1.15}
+.cal-extra-pill.mesai{background:#15803d;color:#ffffff;font-size:clamp(11.5px,3.1vw,14px);font-weight:900;padding:1px 5px;border-radius:6px;line-height:1.15;letter-spacing:-0.2px;box-shadow:0 1px 3px rgba(21,128,61,.3);white-space:nowrap}
+.cal-extra-pill.eksik{background:#fee2e2;color:#991b1b}
+.cal-editor-card{margin-top:8px;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:14px;padding:10px}
+.cal-editor-hdr{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}
+.cal-editor-nav{background:#ffffff;border:1px solid #cbd5e1;color:#1e293b;border-radius:8px;padding:4px 9px;font-size:12px;font-weight:800;cursor:pointer}
+.cal-editor-title{text-align:center;flex:1;min-width:0}
+.cal-editor-title strong{display:block;font-size:13px;color:#0f172a}
+.cal-editor-title span{display:block;font-size:10.5px;font-weight:700;color:#64748b}
+.cal-editor-shifts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:8px}
+.cal-shift-choice{border:1.5px solid #cbd5e1;background:#ffffff;color:#1e293b;border-radius:9px;padding:7px 4px;font-size:11px;font-weight:800;cursor:pointer;text-align:center;transition:all .12s ease}
+.cal-shift-choice.secili{background:#1e293b;color:#ffffff;border-color:#0f172a}
+.cal-shift-choice.izin-c{background:#fef9c3;border-color:#eab308;color:#713f12}
+.cal-shift-choice.izin-c.secili{background:#facc15;border-color:#a16207;color:#422006}
+.cal-shift-choice.tatil-c{background:#ffe4e6;border-color:#fb7185;color:#9f1239}
+.cal-shift-choice.tatil-c.secili{background:#f43f5e;border-color:#9f1239;color:#ffffff}
+.cal-shift-choice.sendika-c{background:#ffedd5;border-color:#fdba74;color:#9a3412}
+.cal-shift-choice.sendika-c.secili{background:#f97316;border-color:#9a3412;color:#ffffff}
+.cal-editor-inputs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cal-legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;justify-content:center;font-size:10px;font-weight:700;color:#475569}
+.cal-legend-item{display:inline-flex;align-items:center;gap:4px}
+.cal-legend-dot{width:10px;height:10px;border-radius:3px;border:1px solid rgba(0,0,0,.18);display:inline-block}
+.bordro-msg-header{background:linear-gradient(135deg,var(--primary-dark) 0%,var(--primary) 100%);color:#ffffff;padding:11px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bordro-msg-brand{display:flex;align-items:center;gap:9px;min-width:0}
+.bordro-msg-logo{width:34px;height:34px;border-radius:9px;background:#ffffff;padding:3px;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;box-shadow:0 3px 8px rgba(15,23,42,.24);font-weight:900;color:var(--primary)}
+.bordro-msg-logo img{width:100%;height:100%;object-fit:contain;display:block}
+.bordro-msg-title{margin:0;font-size:14.5px;font-weight:800;color:#ffffff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style></head>
 <body>
 
@@ -2089,7 +2159,7 @@
                     <div class="shift-year-box">
                         <span>Yıl:</span>
                         <select id="vYil" class="shift-year-select" onchange="vardiyaAyVerisiniYukle()"></select>
-                        <button type="button" class="danger-action-btn" onclick="vardiyaCikisYap()">Çıkış</button>
+                        <button type="button" class="danger-action-btn" style="padding:5px 7px; font-size:11px;" onclick="vardiyaCikisYap()">Çıkış</button>
                     </div>
                 </div>
 
@@ -2100,10 +2170,10 @@
                     <span class="loaded-badge" id="vKayitDurumu">Yükleniyor...</span>
                 </div>
 
-                <div class="two-col" style="gap:6px;">
+                <div class="shift-meta-4col">
                     <div class="field-group">
-                        <label class="field-label" for="vAy" style="font-size:11px; color:#1e293b;">Ay Seçin (12 Ay)</label>
-                        <select id="vAy" class="select-control" style="padding:7px 5px; font-size:12px;" onchange="vardiyaAyVerisiniYukle()">
+                        <label class="field-label" for="vAy">Ay</label>
+                        <select id="vAy" class="select-control" onchange="vardiyaAyVerisiniYukle()">
                             <option value="1">Ocak</option><option value="2">Şubat</option><option value="3">Mart</option>
                             <option value="4">Nisan</option><option value="5">Mayıs</option><option value="6">Haziran</option>
                             <option value="7">Temmuz</option><option value="8">Ağustos</option><option value="9">Eylül</option>
@@ -2111,8 +2181,8 @@
                         </select>
                     </div>
                     <div class="field-group">
-                        <label class="field-label" for="vHaftaTatili" style="font-size:11px; color:#1e293b;">Hafta Tatili</label>
-                        <select id="vHaftaTatili" class="select-control" style="padding:7px 5px; font-size:12px;" onchange="vardiyaHaftaTatiliUygula()">
+                        <label class="field-label" for="vHaftaTatili">Hafta Tatili</label>
+                        <select id="vHaftaTatili" class="select-control" onchange="vardiyaHaftaTatiliUygula()">
                             <option value="1">Pazartesi</option>
                             <option value="2">Salı</option>
                             <option value="3">Çarşamba</option>
@@ -2124,12 +2194,12 @@
                         </select>
                     </div>
                     <div class="field-group">
-                        <label class="field-label" for="vSicil" style="font-size:11px; color:#1e293b;">Sicil No</label>
-                        <input type="text" id="vSicil" class="input-control" style="padding:7px 6px; font-size:12px;" placeholder="Sicil No" oninput="vardiyaAyMetaYerelKaydet()">
+                        <label class="field-label" for="vSicil">Sicil No</label>
+                        <input type="text" id="vSicil" class="input-control" placeholder="Sicil" oninput="vardiyaAyMetaYerelKaydet()">
                     </div>
                     <div class="field-group">
-                        <label class="field-label" for="vSaatUcreti" style="font-size:11px; color:#1e293b;">Saat Ücreti (TL)</label>
-                        <input type="number" step="0.01" min="0" id="vSaatUcreti" class="input-control" style="padding:7px 6px; font-size:12px;" placeholder="0.00" oninput="vardiyaAyMetaYerelKaydet()">
+                        <label class="field-label" for="vSaatUcreti">Saat Ücreti</label>
+                        <input type="number" step="0.01" min="0" id="vSaatUcreti" class="input-control" placeholder="0.00" oninput="vardiyaAyMetaYerelKaydet()">
                     </div>
                 </div>
 
@@ -2148,6 +2218,12 @@
                     </div>
                 </div>
 
+                <div class="shift-view-toggle" role="tablist" aria-label="Vardiya görünümü">
+                    <button type="button" id="vBtnListeGorunumu" class="shift-view-btn active" onclick="vardiyaGorunumDegistir('liste')">📋 Liste Görünümü</button>
+                    <button type="button" id="vBtnTakvimGorunumu" class="shift-view-btn" onclick="vardiyaGorunumDegistir('takvim')">📅 Takvim Görünümü</button>
+                </div>
+
+                <div id="vTakvimGorunumu" class="cal-wrap" style="display:none;"></div>
                 <div class="shift-days-list" id="vGunlerListesi"></div>
 
                 <button type="button" id="vKaydetBtn" class="primary-action-btn" onclick="vardiyaAyVerisiniKaydet()">Çizelgeyi Kaydet</button>
@@ -2895,6 +2971,28 @@
             <div class="info-modal-footer" style="flex-direction:column;gap:8px;align-items:stretch;">
                 <button type="button" id="veGonderBtn" class="primary-action-btn" onclick="vardiyaEpostaGonder()">✉️ E-posta Olarak Gönder</button>
                 <button type="button" id="veExcelPaylasBtn" class="secondary-action-btn" style="padding:10px 12px;font-size:12.5px;" onclick="vardiyaEpostaExcelPaylas()">📎 Excel Dosyası ile Paylaş / İndir</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- BORDROAPP MESAJ POP-UP MODAL -->
+    <div id="bordroMesajModal" class="info-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="bordroMesajBaslik" onclick="if(event.target===this)bordroMesajKapat()">
+        <div class="info-modal-card" style="max-width:370px;">
+            <div class="bordro-msg-header">
+                <div class="bordro-msg-brand">
+                    <div class="bordro-msg-logo" id="mesajLogoBox">
+                        <img src="Logo.png" alt="BordroApp Logo" onload="this.dataset.loaded='1'" onerror="if(!this.dataset.fb1){this.dataset.fb1='1';this.src='logo.png';}else if(!this.dataset.fb2){this.dataset.fb2='1';this.src='logo.jpg';}else{this.remove();document.getElementById('mesajLogoBox').textContent='B';}">
+                    </div>
+                    <h3 id="bordroMesajBaslik" class="bordro-msg-title">BordroApp'nin mesajı</h3>
+                </div>
+                <button type="button" class="info-modal-close" onclick="bordroMesajKapat()">✕</button>
+            </div>
+            <div class="info-modal-body" style="text-align:center; padding:18px 16px;">
+                <div id="bordroMesajIkon" style="font-size:28px; margin-bottom:6px;">✅</div>
+                <div id="bordroMesajMetin" style="font-size:13.5px; font-weight:700; color:#0f172a; line-height:1.45;"></div>
+            </div>
+            <div class="info-modal-footer">
+                <button type="button" class="primary-action-btn" style="width:auto; padding:8px 22px;" onclick="bordroMesajKapat()">Tamam</button>
             </div>
         </div>
     </div>
@@ -4555,7 +4653,219 @@
                 gunKartRenkleriniGuncelle(g);
             }
             vardiyaOzetiHesapla();
+            vardiyaGorunumSenkronizeEt();
         }
+
+        const VARDIYA_GORUNUM_KEY = "bordroapp_vardiya_gorunum_v1";
+        let vardiyaGorunumModu = localStorage.getItem(VARDIYA_GORUNUM_KEY) || "liste";
+        let vardiyaSeciliTakvimGun = 1;
+
+        function vardiyaGorunumSenkronizeEt() {
+            const listeEl = document.getElementById("vGunlerListesi");
+            const takvimEl = document.getElementById("vTakvimGorunumu");
+            const btnListe = document.getElementById("vBtnListeGorunumu");
+            const btnTakvim = document.getElementById("vBtnTakvimGorunumu");
+            if (!listeEl || !takvimEl) return;
+
+            if (vardiyaGorunumModu === "takvim") {
+                listeEl.style.display = "none";
+                takvimEl.style.display = "block";
+                btnListe?.classList.remove("active");
+                btnTakvim?.classList.add("active");
+                vardiyaTakvimCiz();
+            } else {
+                listeEl.style.display = "flex";
+                takvimEl.style.display = "none";
+                btnTakvim?.classList.remove("active");
+                btnListe?.classList.add("active");
+            }
+        }
+
+        window.vardiyaGorunumDegistir = function(mod) {
+            vardiyaGorunumModu = mod === "takvim" ? "takvim" : "liste";
+            try { localStorage.setItem(VARDIYA_GORUNUM_KEY, vardiyaGorunumModu); } catch (_) {}
+            vardiyaGorunumSenkronizeEt();
+        };
+
+        function vardiyaTakvimGunDurumuOku(g) {
+            const secili = document.querySelector(`input[name="v_secim_${g}"]:checked`);
+            const secim = secili ? secili.value : "v1";
+            const mesaiInp = document.querySelector(`input[data-v-gun="${g}"][data-v-alan="mesai"]`);
+            const eksikInp = document.querySelector(`input[data-v-gun="${g}"][data-v-alan="eksik"]`);
+            const tamGunInp = document.querySelector(`input[data-v-gun="${g}"][data-v-alan="tamGun"]`);
+            const mesai = mesaiInp ? mesaiInp.value : "";
+            const eksik = eksikInp ? eksikInp.value : "";
+            const tamGun = tamGunInp ? tamGunInp.checked : false;
+            return { secim, mesai, eksik, tamGun };
+        }
+
+        function vardiyaTakvimHucreSinifi(secim) {
+            if (secim === "izin") return "izin-aktif";
+            if (secim === "tatil") return "tatil-aktif";
+            if (secim === "sendika") return "sendika-aktif";
+            if (secim === "v2") return "v2";
+            if (secim === "v3") return "v3";
+            return "v1";
+        }
+
+        function vardiyaTakvimHucreGuncelle(gun) {
+            const cell = document.getElementById(`cal_cell_${gun}`);
+            if (!cell) return;
+            const d = vardiyaTakvimGunDurumuOku(gun);
+            const kisaEtiket = { v1: "1.V", v2: "2.V", v3: "3.V", izin: "S.İzin", tatil: "H.Tatil", sendika: "Sendika" };
+            cell.className = `cal-cell ${vardiyaTakvimHucreSinifi(d.secim)}${gun === vardiyaSeciliTakvimGun ? " secili-gun" : ""}`;
+            const tagEl = cell.querySelector(".cal-shift-tag");
+            if (tagEl) tagEl.textContent = kisaEtiket[d.secim] || "1.V";
+            const extraRow = cell.querySelector(".cal-extra-row");
+            if (extraRow) {
+                const mVal = parseFloat(d.mesai) || 0;
+                const eVal = parseFloat(d.eksik) || 0;
+                extraRow.innerHTML =
+                    (mVal > 0 ? `<span class="cal-extra-pill mesai">+${mVal}</span>` : "") +
+                    (eVal > 0 ? `<span class="cal-extra-pill eksik">-${eVal}</span>` : "");
+            }
+        }
+
+        window.vardiyaTakvimCiz = function() {
+            const takvimEl = document.getElementById("vTakvimGorunumu");
+            if (!takvimEl) return;
+            const yil = parseInt(document.getElementById("vYil").value, 10);
+            const ay = parseInt(document.getElementById("vAy").value, 10);
+            const gunSayisi = new Date(yil, ay, 0).getDate();
+            if (vardiyaSeciliTakvimGun < 1 || vardiyaSeciliTakvimGun > gunSayisi) {
+                vardiyaSeciliTakvimGun = 1;
+            }
+
+            const ayPadded = String(ay).padStart(2, "0");
+            const gunAdlari = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
+            const kisaEtiket = { v1: "1.V", v2: "2.V", v3: "3.V", izin: "S.İzin", tatil: "H.Tatil", sendika: "Sendika" };
+            const ilkGunIdx = new Date(yil, ay - 1, 1).getDay();
+            const boslukSayisi = ilkGunIdx === 0 ? 6 : ilkGunIdx - 1;
+
+            let gridHtml = "";
+            for (let i = 0; i < boslukSayisi; i++) {
+                gridHtml += `<div class="cal-cell-empty"></div>`;
+            }
+
+            for (let g = 1; g <= gunSayisi; g++) {
+                const gunPadded = String(g).padStart(2, "0");
+                const iso = `${yil}-${ayPadded}-${gunPadded}`;
+                const tb = (aktifVeri && aktifVeri.resmiTatiller && aktifVeri.resmiTatiller[iso]) || null;
+                const d = vardiyaTakvimGunDurumuOku(g);
+                const mVal = parseFloat(d.mesai) || 0;
+                const eVal = parseFloat(d.eksik) || 0;
+                const holBadge = tb
+                    ? `<span class="cal-hol-dot ${tb.tur === "dini" ? "dini" : "resmi"}" title="${tb.tur === "dini" ? "Dini Tatil" : "Resmi Tatil"}">${tb.tur === "dini" ? "D" : "R"}</span>`
+                    : "";
+
+                gridHtml += `
+                    <div id="cal_cell_${g}" class="cal-cell ${vardiyaTakvimHucreSinifi(d.secim)}${g === vardiyaSeciliTakvimGun ? " secili-gun" : ""}" onclick="vardiyaTakvimGunSec(${g})">
+                        <div class="cal-cell-top">
+                            <span class="cal-day-num">${g}</span>
+                            ${holBadge}
+                        </div>
+                        <span class="cal-shift-tag">${kisaEtiket[d.secim] || "1.V"}</span>
+                        <div class="cal-extra-row">
+                            ${mVal > 0 ? `<span class="cal-extra-pill mesai">+${mVal}</span>` : ""}
+                            ${eVal > 0 ? `<span class="cal-extra-pill eksik">-${eVal}</span>` : ""}
+                        </div>
+                    </div>
+                `;
+            }
+
+            const sg = vardiyaSeciliTakvimGun;
+            const sgPad = String(sg).padStart(2, "0");
+            const sgTarih = new Date(yil, ay - 1, sg);
+            const sgAd = gunAdlari[sgTarih.getDay()];
+            const sgIso = `${yil}-${ayPadded}-${sgPad}`;
+            const sgTb = (aktifVeri && aktifVeri.resmiTatiller && aktifVeri.resmiTatiller[sgIso]) || null;
+            const sd = vardiyaTakvimGunDurumuOku(sg);
+
+            const tamGunHtml = sgTb
+                ? `<div style="margin-bottom:8px;display:flex;justify-content:center;">
+                        <label class="tatil-tamgun-chk ${sgTb.tur === "dini" ? "dini" : "resmi"}" style="font-size:11px;padding:4px 8px;gap:5px;">
+                            <input type="checkbox" style="width:13px;height:13px;" ${sd.tamGun ? "checked" : ""} onchange="vardiyaTakvimAlanDegisti(${sg}, 'tamGun', this.checked)">
+                            <span>${sgTb.tur === "dini" ? "Dini Tatil" : "Resmi Tatil"} — Tam Gün Çalışma</span>
+                        </label>
+                   </div>`
+                : "";
+
+            takvimEl.innerHTML = `
+                <div class="cal-weekdays">
+                    <div class="cal-weekday">Pzt</div>
+                    <div class="cal-weekday">Sal</div>
+                    <div class="cal-weekday">Çar</div>
+                    <div class="cal-weekday">Per</div>
+                    <div class="cal-weekday">Cum</div>
+                    <div class="cal-weekday">Cmt</div>
+                    <div class="cal-weekday">Paz</div>
+                </div>
+                <div class="cal-grid">${gridHtml}</div>
+                <div class="cal-legend">
+                    <span class="cal-legend-item"><span class="cal-legend-dot" style="background:#f8fafc;"></span>1.Vardiya</span>
+                    <span class="cal-legend-item"><span class="cal-legend-dot" style="background:#eff6ff;border-color:#93c5fd;"></span>2.Vardiya</span>
+                    <span class="cal-legend-item"><span class="cal-legend-dot" style="background:#f5f3ff;border-color:#c4b5fd;"></span>3.Vardiya</span>
+                    <span class="cal-legend-item"><span class="cal-legend-dot" style="background:#fef08a;border-color:#eab308;"></span>S.İzin</span>
+                    <span class="cal-legend-item"><span class="cal-legend-dot" style="background:#fecdd3;border-color:#e11d48;"></span>H.Tatili</span>
+                    <span class="cal-legend-item"><span class="cal-legend-dot" style="background:#fed7aa;border-color:#f97316;"></span>Sendika</span>
+                </div>
+                <div class="cal-editor-card">
+                    <div class="cal-editor-hdr">
+                        <button type="button" class="cal-editor-nav" onclick="vardiyaTakvimGunSec(${sg > 1 ? sg - 1 : gunSayisi})">◀</button>
+                        <div class="cal-editor-title">
+                            <strong>${sg}. Gün — ${sgPad}.${ayPadded}.${yil}</strong>
+                            <span>${sgAd}</span>
+                        </div>
+                        <button type="button" class="cal-editor-nav" onclick="vardiyaTakvimGunSec(${sg < gunSayisi ? sg + 1 : 1})">▶</button>
+                    </div>
+                    ${tamGunHtml}
+                    <div class="cal-editor-shifts">
+                        <button type="button" class="cal-shift-choice${sd.secim === "v1" ? " secili" : ""}" onclick="vardiyaTakvimAlanDegisti(${sg}, 'secim', 'v1')">1.Vardiya</button>
+                        <button type="button" class="cal-shift-choice${sd.secim === "v2" ? " secili" : ""}" onclick="vardiyaTakvimAlanDegisti(${sg}, 'secim', 'v2')">2.Vardiya</button>
+                        <button type="button" class="cal-shift-choice${sd.secim === "v3" ? " secili" : ""}" onclick="vardiyaTakvimAlanDegisti(${sg}, 'secim', 'v3')">3.Vardiya</button>
+                        <button type="button" class="cal-shift-choice izin-c${sd.secim === "izin" ? " secili" : ""}" onclick="vardiyaTakvimAlanDegisti(${sg}, 'secim', 'izin')">S.İzin</button>
+                        <button type="button" class="cal-shift-choice tatil-c${sd.secim === "tatil" ? " secili" : ""}" onclick="vardiyaTakvimAlanDegisti(${sg}, 'secim', 'tatil')">H.Tatili</button>
+                        <button type="button" class="cal-shift-choice sendika-c${sd.secim === "sendika" ? " secili" : ""}" onclick="vardiyaTakvimAlanDegisti(${sg}, 'secim', 'sendika')">Sendika İzni</button>
+                    </div>
+                    <div class="cal-editor-inputs">
+                        <label class="extra-field" style="flex-direction:column;align-items:stretch;gap:3px;">
+                            <span>Eksik Saat</span>
+                            <input type="number" step="0.5" min="0" class="extra-input" style="height:28px;font-size:12px;" value="${sd.eksik}" placeholder="0" oninput="vardiyaTakvimAlanDegisti(${sg}, 'eksik', this.value)">
+                        </label>
+                        <label class="extra-field" style="flex-direction:column;align-items:stretch;gap:3px;">
+                            <span>Mesai (Saat)</span>
+                            <input type="number" step="0.5" min="0" class="extra-input" style="height:28px;font-size:12px;" value="${sd.mesai}" placeholder="0" oninput="vardiyaTakvimAlanDegisti(${sg}, 'mesai', this.value)">
+                        </label>
+                    </div>
+                </div>
+            `;
+        };
+
+        window.vardiyaTakvimGunSec = function(gun) {
+            vardiyaSeciliTakvimGun = gun;
+            vardiyaTakvimCiz();
+        };
+
+        window.vardiyaTakvimAlanDegisti = function(gun, alan, deger) {
+            if (alan === "secim") {
+                const radio = document.querySelector(`input[name="v_secim_${gun}"][value="${deger}"]`);
+                if (radio) radio.checked = true;
+                vardiyaGunDegisti(gun);
+                return;
+            }
+            if (alan === "mesai" || alan === "eksik") {
+                const inp = document.querySelector(`input[data-v-gun="${gun}"][data-v-alan="${alan}"]`);
+                if (inp) inp.value = deger;
+                vardiyaOzetiHesapla();
+                vardiyaTakvimHucreGuncelle(gun);
+                return;
+            }
+            if (alan === "tamGun") {
+                const chk = document.querySelector(`input[data-v-gun="${gun}"][data-v-alan="tamGun"]`);
+                if (chk) chk.checked = !!deger;
+                vardiyaOzetiHesapla();
+            }
+        };
 
         window.vardiyaGunDegisti = function(gun) {
             gunKartRenkleriniGuncelle(gun);
@@ -4579,6 +4889,7 @@
                 }
             }
             vardiyaOzetiHesapla();
+            if (vardiyaGorunumModu === "takvim") vardiyaTakvimCiz();
         };
 
         window.vardiyaHaftaTatiliUygula = function() {
@@ -4603,6 +4914,7 @@
             }
             vardiyaOzetiHesapla();
             vardiyaAyMetaYerelKaydet();
+            if (vardiyaGorunumModu === "takvim") vardiyaTakvimCiz();
         };
 
         window.vardiyaOzetiHesapla = function() {
@@ -4630,6 +4942,9 @@
                 toplamCalisma += saatler.calisma;
                 toplamGece += saatler.gece;
                 toplamMesai += saatler.mesai;
+                if (vardiyaGorunumModu === "takvim") {
+                    vardiyaTakvimHucreGuncelle(g);
+                }
             }
 
             document.getElementById("vToplamGece").innerText = (Math.round(toplamGece * 10) / 10) + " Sa";
@@ -4811,9 +5126,26 @@
             };
         }
 
+        window.bordroMesajGoster = function(mesaj, tip = "ok") {
+            const modal = document.getElementById("bordroMesajModal");
+            const metinEl = document.getElementById("bordroMesajMetin");
+            const ikonEl = document.getElementById("bordroMesajIkon");
+            if (!modal || !metinEl) return;
+            metinEl.textContent = mesaj || "";
+            if (ikonEl) {
+                ikonEl.textContent = tip === "warn" ? "⚠️" : "✅";
+            }
+            modal.classList.add("open");
+        };
+
+        window.bordroMesajKapat = function() {
+            const modal = document.getElementById("bordroMesajModal");
+            if (modal) modal.classList.remove("open");
+        };
+
         window.vardiyaAyVerisiniKaydet = async function() {
             if (!aktifVardiyaKullanici) {
-                alert("Önce vardiya ekranına giriş yapmalısınız.");
+                bordroMesajGoster("Önce vardiya ekranına giriş yapmalısınız.", "warn");
                 return;
             }
             const btn = document.getElementById("vKaydetBtn");
@@ -4854,11 +5186,11 @@
                 await Promise.race([yazmaPromise, zamanAsimiPromise]);
 
                 if (durumEl) durumEl.innerText = `${ayEtiket} kaydedildi`;
-                alert("Vardiya çizelgesi kaydedildi.");
+                bordroMesajGoster("Vardiya çizelgesi kaydedildi.", "ok");
             } catch (err) {
                 console.error("Vardiya kayıt hatası:", err);
                 if (durumEl) durumEl.innerText = "Cihazda kaydedildi";
-                alert("Bulut kaydı tamamlanamadı, veriler cihazınıza kaydedildi: " + (err && (err.message || err.code) ? (err.message || err.code) : "Bilinmeyen hata"));
+                bordroMesajGoster("Bulut kaydı tamamlanamadı, veriler cihazınıza kaydedildi: " + (err && (err.message || err.code) ? (err.message || err.code) : "Bilinmeyen hata"), "warn");
             } finally {
                 butonKilidiniAc(btn);
             }
