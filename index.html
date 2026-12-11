@@ -3233,19 +3233,6 @@
             return escapeHtml(s);
         }
 
-        function guvenliRenk(rawColor, fallback) {
-            const val = String(rawColor || "").trim();
-            return /^#[0-9a-fA-F]{6}$/.test(val) ? val : fallback;
-        }
-
-        function excelMetinGuvenli(val) {
-            let s = String(val ?? "");
-            if (/^[=+\-@\t\r]/.test(s)) {
-                s = "'" + s;
-            }
-            return escapeHtml(s);
-        }
-
         function ayGunSayisiAl(ayNum, yil) {
             const a = parseInt(ayNum, 10);
             const y = parseInt(yil, 10) || new Date().getFullYear();
@@ -5231,10 +5218,6 @@
                 yerelVardiyaYaz(anaBelgeId, kayitObj);
                 vardiyaOzetiHesapla();
 
-                await firebaseHazir;
-                if (!db) {
-                    throw new Error("Bulut bağlantısı şu anda kullanılamıyor.");
-                }
                 await firebaseHazir;
                 if (!db) {
                     throw new Error("Bulut bağlantısı şu anda kullanılamıyor.");
