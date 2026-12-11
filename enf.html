@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Maaş Hesaplama Portalı</title>
-    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="icon" type="image/png" href="Logo.png">
     <style>
         :root {
             --primary: #5d3ebc;
@@ -153,7 +153,7 @@
 
     <header class="top-navbar">
         <a href="index.html" class="top-brand">
-            <img src="logo.png" alt="Logo" class="top-logo" onerror="this.src='logo.jpg'">
+            <img src="Logo.png" alt="Logo" class="top-logo">
             <span class="top-title">Maaş Hesaplama Portalı</span>
         </a>
     </header>
@@ -198,19 +198,15 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+        import { loadFirebaseConfig } from "./firebase-config.js";
 
-        const firebaseConfig = {
-          apiKey: "AIzaSyCo4jvLP_6kSD0RS8tE5_qjNTveTQJGMDI",
-          authDomain: "bordroapp.firebaseapp.com",
-          projectId: "bordroapp",
-          storageBucket: "bordroapp.firebasestorage.app",
-          messagingSenderId: "495208822576",
-          appId: "1:495208822576:web:1c5b9a8e803ef5fcc7baf5",
-          measurementId: "G-6ZRKG9HG9J"
-        };
-
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
+        let db = null;
+        const firebaseHazir = loadFirebaseConfig().then((cfg) => {
+            if (!cfg) return null;
+            const app = initializeApp(cfg);
+            db = getFirestore(app);
+            return db;
+        }).catch(() => null);
 
         const aylar = [
             "Ocak 2026", "Şubat 2026", "Mart 2026", "Nisan 2026", 
@@ -223,11 +219,23 @@
         async function enfVerileriniCek() {
             const tbody = document.getElementById("enfBody");
             try {
+                await firebaseHazir;
+                if (!db) {
+                    tbody.textContent = "";
+                    const tr = document.createElement("tr");
+                    const td = document.createElement("td");
+                    td.colSpan = 3;
+                    td.style.textAlign = "center";
+                    td.textContent = "Veritabanı bağlantısı yapılandırılmadı.";
+                    tr.appendChild(td);
+                    tbody.appendChild(tr);
+                    return;
+                }
                 const docRef = doc(db, "ayarlar", "veriler");
                 const docSnap = await getDoc(docRef);
                 let enfData = docSnap.exists() ? docSnap.data().enflasyon || {} : {};
 
-                tbody.innerHTML = "";
+                tbody.textContent = "";
                 let birikimli = 1;
                 let basladi = false;
                 let ikinci6AyBirikimli = 1;
@@ -261,13 +269,15 @@
                         }
                     }
 
-                    tbody.innerHTML += `
-                        <tr>
-                            <td>${ay}</td>
-                            <td>${aylikGosterim}</td>
-                            <td>${birikimliGosterim}</td>
-                        </tr>
-                    `;
+                    const tr = document.createElement("tr");
+                    const tdAy = document.createElement("td");
+                    tdAy.textContent = ay;
+                    const tdAylik = document.createElement("td");
+                    tdAylik.textContent = aylikGosterim;
+                    const tdBirikimli = document.createElement("td");
+                    tdBirikimli.textContent = birikimliGosterim;
+                    tr.append(tdAy, tdAylik, tdBirikimli);
+                    tbody.appendChild(tr);
                 });
 
                 globalIkinci6AyOran = basladi6 ? (ikinci6AyBirikimli - 1) * 100 : 0;

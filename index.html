@@ -2926,6 +2926,7 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import { getFirestore, collection, query, where, getDocs, doc, getDoc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
         import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, updatePassword, deleteUser, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+        import { loadFirebaseConfig } from "./firebase-config.js";
 
         window.addEventListener("error", (event) => {
             console.error("Global Hata:", event.message, event.filename, event.lineno);
@@ -2935,19 +2936,15 @@
             console.error("Yakalanmayan Promise Hatası:", event.reason);
         });
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyCo4jvLP_6kSD0RS8tE5_qjNTveTQJGMDI",
-            authDomain: "bordroapp.firebaseapp.com",
-            projectId: "bordroapp",
-            storageBucket: "bordroapp.firebasestorage.app",
-            messagingSenderId: "495208822576",
-            appId: "1:495208822576:web:1c5b9a8e803ef5fcc7baf5",
-            measurementId: "G-6ZRKG9HG9J"
-        };
-
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
-        const auth = getAuth(app);
+        let db = null;
+        let auth = null;
+        const firebaseHazir = loadFirebaseConfig().then((cfg) => {
+            if (!cfg) return null;
+            const app = initializeApp(cfg);
+            db = getFirestore(app);
+            auth = getAuth(app);
+            return { db, auth };
+        }).catch(() => null);
 
         const CACHE_KEY = "bordroapp_mobil_v16";
         const VARDIYA_OTURUM_KEY = "bordroapp_vardiya_oturum_v1";
@@ -3042,7 +3039,6 @@
             }
             return sonuc;
         }
-        const ADMIN_OTURUM_KEY = "bordroapp_admin_oturum_v2";
         const DAMGA_VERGISI_ORANI = 0.00759;
         const MAX_FIRESTORE_GORSEL_KARAKTER = 700000;
 
@@ -3122,6 +3118,17 @@
                 }
             } catch (_) {}
             return "";
+        }
+
+        function guvenliRenk(rawColor, fallback = "#4f46e5") {
+            const val = String(rawColor || "").trim();
+            return /^#[0-9a-fA-F]{6}$/.test(val) ? val : fallback;
+        }
+
+        function excelMetinGuvenli(val) {
+            const s = String(val ?? "");
+            const neutralized = /^[=+\-@\t\r]/.test(s) ? "'" + s : s;
+            return escapeHtml(neutralized);
         }
 
         function ayGunSayisiAl(ayNum, yil) {
@@ -4051,7 +4058,8 @@
                 alert("Girilen yeni şifreler birbiriyle uyuşmuyor.");
                 return;
             }
-            if (!auth.currentUser) {
+            await firebaseHazir;
+            if (!auth || !auth.currentUser) {
                 alert("Şifre güncellemek için lütfen çıkış yapıp tekrar giriş yapın.");
                 return;
             }
@@ -4060,7 +4068,7 @@
             try {
                 await updatePassword(auth.currentUser, yeniSifre);
                 const docId = aktifVardiyaKullanici.uid || String(aktifVardiyaKullanici.email || "").replace(/[^a-zA-Z0-9._-]/g, "_");
-                if (docId) {
+                if (docId && db) {
                     try {
                         await setDoc(doc(db, "vardiya_kullanicilar", docId), {
                             sifreGuncellemeTarihi: new Date().toISOString()
@@ -4120,6 +4128,12 @@
             durumEl.innerText = "E-posta gönderiliyor...";
 
             try {
+                await firebaseHazir;
+                if (!auth) {
+                    durumEl.style.color = "var(--danger)";
+                    durumEl.innerText = "Veritabanı bağlantısı yapılandırılmadı.";
+                    return;
+                }
                 await sendPasswordResetEmail(auth, email);
                 durumEl.style.color = "#047857";
                 durumEl.innerText = "Şifre sıfırlama bağlantısı e-postanıza gönderildi.";
@@ -4153,31 +4167,33 @@
         async function eskiFirestoreKullaniciBul(email) {
             const kucuk = String(email || "").trim().toLowerCase();
             if (!kucuk) return null;
-            try {
-                const snap = await getDocs(query(collection(db, "vardiya_kullanicilar"), where("email", "==", kucuk)));
-                if (!snap.empty) {
-                    const d = snap.docs[0];
-                    const raw = d.data() || {};
-                    return { uid: d.id, email: kullaniciEpostaCikar(d.id, raw) || kucuk, adSoyad: kullaniciAdSoyadCikar(raw), ...raw };
-                }
-            } catch (_) {}
+            await firebaseHazir;
+            if (!db) return null;
 
-            try {
-                const tum = await getDocs(collection(db, "vardiya_kullanicilar"));
-                let bulunan = null;
-                tum.forEach(docSnap => {
-                    if (bulunan) return;
-                    const data = docSnap.data() || {};
-                    const ep = kullaniciEpostaCikar(docSnap.id, data).toLowerCase();
-                    if (ep === kucuk || String(docSnap.id).toLowerCase() === kucuk) {
-                        bulunan = { uid: docSnap.id, email: ep || kucuk, adSoyad: kullaniciAdSoyadCikar(data), ...data };
+            const alanlar = ["email", "eposta", "mail", "userEmail", "kullaniciEmail"];
+            for (const alan of alanlar) {
+                try {
+                    const snap = await getDocs(query(collection(db, "vardiya_kullanicilar"), where(alan, "==", kucuk)));
+                    if (!snap.empty) {
+                        const d = snap.docs[0];
+                        const raw = d.data() || {};
+                        return { uid: d.id, email: kullaniciEpostaCikar(d.id, raw) || kucuk, adSoyad: kullaniciAdSoyadCikar(raw), ...raw };
                     }
-                });
-                return bulunan;
-            } catch (err) {
-                console.warn("vardiya_kullanicilar okunamadı:", err);
-                return null;
+                } catch (_) {}
             }
+
+            const safeId = kucuk.replace(/[^a-zA-Z0-9._-]/g, "_");
+            const adayIdler = [...new Set([kucuk, safeId, auth && auth.currentUser ? auth.currentUser.uid : ""].filter(Boolean))];
+            for (const docId of adayIdler) {
+                try {
+                    const docSnap = await getDoc(doc(db, "vardiya_kullanicilar", docId));
+                    if (docSnap.exists()) {
+                        const raw = docSnap.data() || {};
+                        return { uid: docSnap.id, email: kullaniciEpostaCikar(docSnap.id, raw) || kucuk, adSoyad: kullaniciAdSoyadCikar(raw), ...raw };
+                    }
+                } catch (_) {}
+            }
+            return null;
         }
 
         function vardiyaOturumAktiflestir(kullaniciObj, yeniUyeMi = false) {
@@ -4214,7 +4230,7 @@
         }
 
         window.vardiyaCikisYap = async function() {
-            try { await signOut(auth); } catch (_) {}
+            try { if (auth) await signOut(auth); } catch (_) {}
             aktifVardiyaKullanici = null;
             localStorage.removeItem(VARDIYA_OTURUM_KEY);
             document.getElementById("hesapSilOnayKutusu").style.display = "none";
@@ -4231,6 +4247,11 @@
             btn.disabled = true;
 
             try {
+                await firebaseHazir;
+                if (!auth || !db) {
+                    alert("Veritabanı bağlantısı yapılandırılmadı.");
+                    return;
+                }
                 let oturumObj = null;
                 try {
                     const cred = await signInWithEmailAndPassword(auth, email, sifre);
@@ -4299,6 +4320,11 @@
             btn.disabled = true;
 
             try {
+                await firebaseHazir;
+                if (!auth || !db) {
+                    alert("Veritabanı bağlantısı yapılandırılmadı.");
+                    return;
+                }
                 const cred = await createUserWithEmailAndPassword(auth, email, sifre);
                 const docId = email.replace(/[^a-zA-Z0-9._-]/g, "_");
                 const yeniKayit = {
@@ -4339,49 +4365,50 @@
             evetBtn.disabled = true;
 
             try {
+                await firebaseHazir;
                 const hedefEmail = String(aktifVardiyaKullanici.email || "").trim().toLowerCase();
-                const hedefUid = String(aktifVardiyaKullanici.uid || "").trim().toLowerCase();
+                const hedefUid = String(aktifVardiyaKullanici.uid || "").trim();
 
-                try {
-                    const kayitlarSnap = await getDocs(collection(db, "vardiya_kayitlari"));
-                    const silmeIslemleri = [];
-                    kayitlarSnap.forEach(docSnap => {
-                        const d = docSnap.data() || {};
-                        const kEmail = kullaniciEpostaCikar(docSnap.id, d).toLowerCase();
-                        const kUid = String(d.uid || d.userId || "").trim().toLowerCase();
-                        if ((hedefEmail && (kEmail === hedefEmail || docSnap.id.toLowerCase().includes(hedefEmail))) ||
-                            (hedefUid && (kUid === hedefUid || docSnap.id.toLowerCase().includes(hedefUid)))) {
-                            silmeIslemleri.push(deleteDoc(doc(db, "vardiya_kayitlari", docSnap.id)));
+                if (db) {
+                    try {
+                        const silinecekKayitIdler = new Set();
+                        if (hedefEmail) {
+                            const s1 = await getDocs(query(collection(db, "vardiya_kayitlari"), where("email", "==", hedefEmail)));
+                            s1.forEach(d => silinecekKayitIdler.add(d.id));
                         }
-                    });
-                    await Promise.allSettled(silmeIslemleri);
-                } catch (_) {}
+                        if (hedefUid) {
+                            const s2 = await getDocs(query(collection(db, "vardiya_kayitlari"), where("uid", "==", hedefUid)));
+                            s2.forEach(d => silinecekKayitIdler.add(d.id));
+                        }
+                        await Promise.allSettled([...silinecekKayitIdler].map(id => deleteDoc(doc(db, "vardiya_kayitlari", id))));
+                    } catch (_) {}
 
-                try {
-                    const userSnap = await getDocs(collection(db, "vardiya_kullanicilar"));
-                    const userSilmeleri = [];
-                    userSnap.forEach(docSnap => {
-                        const d = docSnap.data() || {};
-                        const uEmail = kullaniciEpostaCikar(docSnap.id, d).toLowerCase();
-                        if ((hedefEmail && uEmail === hedefEmail) || (hedefUid && docSnap.id.toLowerCase() === hedefUid)) {
-                            userSilmeleri.push(deleteDoc(doc(db, "vardiya_kullanicilar", docSnap.id)));
+                    try {
+                        const silinecekUserIdler = new Set();
+                        if (hedefEmail) {
+                            const s1 = await getDocs(query(collection(db, "vardiya_kullanicilar"), where("email", "==", hedefEmail)));
+                            s1.forEach(d => silinecekUserIdler.add(d.id));
+                            silinecekUserIdler.add(hedefEmail.replace(/[^a-zA-Z0-9._-]/g, "_"));
                         }
-                    });
-                    await Promise.allSettled(userSilmeleri);
-                } catch (_) {}
+                        if (hedefUid) silinecekUserIdler.add(hedefUid);
+                        if (auth && auth.currentUser && auth.currentUser.uid) silinecekUserIdler.add(auth.currentUser.uid);
+                        await Promise.allSettled([...silinecekUserIdler].map(id => deleteDoc(doc(db, "vardiya_kullanicilar", id))));
+                    } catch (_) {}
+                }
 
                 try {
                     const yerelRaw = JSON.parse(localStorage.getItem(VARDIYA_YEREL_KAYIT_KEY) || "{}");
+                    const hedefUidLower = hedefUid.toLowerCase();
                     Object.keys(yerelRaw).forEach(anahtar => {
                         if ((hedefEmail && anahtar.toLowerCase().includes(hedefEmail)) ||
-                            (hedefUid && anahtar.toLowerCase().includes(hedefUid))) {
+                            (hedefUidLower && anahtar.toLowerCase().includes(hedefUidLower))) {
                             delete yerelRaw[anahtar];
                         }
                     });
                     localStorage.setItem(VARDIYA_YEREL_KAYIT_KEY, JSON.stringify(yerelRaw));
                 } catch (_) {}
 
-                if (auth.currentUser) {
+                if (auth && auth.currentUser) {
                     try {
                         await deleteUser(auth.currentUser);
                     } catch (_) {
@@ -4660,6 +4687,11 @@
             durumEl.innerText = yerelGunler ? `${ayEtiket} yüklendi` : "Yükleniyor...";
 
             try {
+                await firebaseHazir;
+                if (!db) {
+                    if (!yerelGunler) durumEl.innerText = `${ayEtiket} hazır`;
+                    return;
+                }
                 let bulunanBelge = null;
                 let bulunanGunler = null;
 
@@ -4678,33 +4710,30 @@
                 }
 
                 if (!bulunanGunler) {
-                    const tumKayitlarSnap = await getDocs(collection(db, "vardiya_kayitlari"));
                     const hedefEmail = String(aktifVardiyaKullanici.email || "").trim().toLowerCase();
-                    const hedefUid = String(aktifVardiyaKullanici.uid || "").trim().toLowerCase();
+                    const hedefUid = String(aktifVardiyaKullanici.uid || "").trim();
+                    const sorgular = [];
+                    if (hedefEmail) sorgular.push(query(collection(db, "vardiya_kayitlari"), where("email", "==", hedefEmail)));
+                    if (hedefUid) sorgular.push(query(collection(db, "vardiya_kayitlari"), where("uid", "==", hedefUid)));
 
-                    tumKayitlarSnap.forEach(docSnap => {
-                        if (bulunanGunler) return;
-                        const d = docSnap.data() || {};
-                        const kayitYil = parseInt(d.yil ?? d.year ?? yil, 10);
-                        const kayitAy = parseInt(d.ay ?? d.month ?? ay, 10);
-                        const kayitEmail = kullaniciEpostaCikar(docSnap.id, d).toLowerCase();
-                        const kayitUid = String(d.uid || d.userId || d.kullaniciId || "").trim().toLowerCase();
-
-                        const kullaniciEslesiyor =
-                            (hedefEmail && kayitEmail === hedefEmail) ||
-                            (hedefUid && kayitUid === hedefUid) ||
-                            (hedefEmail && docSnap.id.toLowerCase().includes(hedefEmail)) ||
-                            (hedefUid && docSnap.id.toLowerCase().includes(hedefUid));
-
-                        if (kullaniciEslesiyor && kayitYil === yil && kayitAy === ay) {
-                            const extracted = belgeGunMapCikar(d);
-                            if (extracted) {
-                                bulunanBelge = d;
-                                bulunanGunler = extracted;
-                                yerelVardiyaYaz(docSnap.id, d);
+                    for (const q of sorgular) {
+                        if (bulunanGunler) break;
+                        const qSnap = await getDocs(q);
+                        qSnap.forEach(docSnap => {
+                            if (bulunanGunler) return;
+                            const d = docSnap.data() || {};
+                            const kayitYil = parseInt(d.yil ?? d.year ?? yil, 10);
+                            const kayitAy = parseInt(d.ay ?? d.month ?? ay, 10);
+                            if (kayitYil === yil && kayitAy === ay) {
+                                const extracted = belgeGunMapCikar(d);
+                                if (extracted) {
+                                    bulunanBelge = d;
+                                    bulunanGunler = extracted;
+                                    yerelVardiyaYaz(docSnap.id, d);
+                                }
                             }
-                        }
-                    });
+                        });
+                    }
                 }
 
                 if (bulunanGunler) {
@@ -4847,6 +4876,10 @@
                 yerelVardiyaYaz(anaBelgeId, kayitObj);
                 vardiyaOzetiHesapla();
 
+                await firebaseHazir;
+                if (!db) {
+                    throw new Error("Veritabanı bağlantısı yapılandırılmadı.");
+                }
                 const yazmaPromise = setDoc(doc(db, "vardiya_kayitlari", anaBelgeId), kayitObj, { merge: true });
                 const zamanAsimiPromise = new Promise((_, reject) =>
                     setTimeout(() => reject(new Error("Bağlantı zaman aşımına uğradı.")), 10000)
@@ -4878,7 +4911,7 @@
                 const saatUcreti = topla.saatUcreti;
                 const gunSayisi = new Date(yil, ay, 0).getDate();
                 const gunAdlari = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
-                const secimAdlari = { v1: "1.Vardiya", v2: "2.Vardiya", v3: "3.Vardiya", izin: "İzin", tatil: "H.tatili" };
+                const secimAdlari = { v1: "1.Vardiya", v2: "2.Vardiya", v3: "3.Vardiya", izin: "İzin", sendika: "Sendika İzni", tatil: "H.tatili" };
 
                 let satirHtml = "";
                 let topGece = 0;
@@ -4909,6 +4942,8 @@
                         satirStil = 'background-color:#fecdd3; color:#881337; font-weight:bold;';
                     } else if (secim === "izin") {
                         satirStil = 'background-color:#fef08a; color:#713f12; font-weight:bold;';
+                    } else if (secim === "sendika") {
+                        satirStil = 'background-color:#fed7aa; color:#9a3412; font-weight:bold;';
                     }
 
                     const mesaiStil = saatler.mesai > 0
@@ -4924,7 +4959,7 @@
                             <td style="text-align:center; padding:6px 8px; border:1px solid #cbd5e1;">${g}.gün</td>
                             <td style="text-align:center; padding:6px 8px; border:1px solid #cbd5e1;">${tarihStr}</td>
                             <td style="text-align:center; padding:6px 8px; border:1px solid #cbd5e1;">${gunAdlari[gunIdx]}</td>
-                            <td style="text-align:center; padding:6px 8px; border:1px solid #cbd5e1;">${durumEtiketi}</td>
+                            <td style="text-align:center; padding:6px 8px; border:1px solid #cbd5e1;">${escapeHtml(durumEtiketi)}</td>
                             <td style="text-align:right; padding:6px 8px; border:1px solid #cbd5e1;">${saatler.calisma}</td>
                             <td style="text-align:right; padding:6px 8px; border:1px solid #cbd5e1;">${saatler.gece}</td>
                             <td style="text-align:right; padding:6px 8px; border:1px solid #cbd5e1; ${mesaiStil}">${saatler.mesai}</td>
@@ -4934,76 +4969,21 @@
                 }
 
                 const ayAdi = (ayVerileri[ay] && ayVerileri[ay].ad) || ay;
+                const safeAdSoyad = excelMetinGuvenli(aktifVardiyaKullanici.adSoyad || "-");
+                const safeSicil = excelMetinGuvenli(topla.sicil || "-");
                 const excelIcerik = `
                     <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
-                    <head><meta charset="UTF-8">
-
-
-
-<style id="bordro-premium-ui">
-  html, body {
-    overscroll-behavior-y: none !important;
-    -webkit-user-select: none;
-    user-select: none;
-    touch-action: manipulation;
-    background: #eef2f9 !important;
-    color: #111827 !important;
-  }
-  input, select, textarea {
-    -webkit-user-select: text;
-    user-select: text;
-    background-color: #f8fafc !important;
-    color: #111827 !important;
-    border: 1.5px solid rgba(148, 163, 184, 0.25) !important;
-    border-radius: 14px !important;
-  }
-  .app-header {
-    background: radial-gradient(circle at 85% 15%, #7c3aed 0%, #4338ca 45%, #1e1b4b 100%) !important;
-    border-bottom-left-radius: 28px !important;
-    border-bottom-right-radius: 28px !important;
-    box-shadow: 0 16px 36px -8px rgba(49, 46, 129, 0.42) !important;
-  }
-  .card, [class*="kart"], [class*="card"] {
-    background: rgba(255, 255, 255, 0.96) !important;
-    color: #111827 !important;
-    border: 1px solid rgba(148, 163, 184, 0.22) !important;
-    border-radius: 22px !important;
-    box-shadow: 0 12px 30px -6px rgba(30, 27, 75, 0.09) !important;
-  }
-  button:active { transform: scale(0.96) !important; }
-  .view.active {
-    animation: premiumViewIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) both !important;
-  }
-  @keyframes premiumViewIn {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  nav, .bottom-nav, .nav-bar {
-    background: rgba(255, 255, 255, 0.88) !important;
-    backdrop-filter: blur(20px) saturate(180%) !important;
-    border-top: 1px solid rgba(148, 163, 184, 0.22) !important;
-    border-top-left-radius: 22px !important;
-    border-top-right-radius: 22px !important;
-  }
-  .nav-btn.active {
-    background: linear-gradient(135deg, rgba(99, 102, 241, 0.16), rgba(124, 58, 237, 0.14)) !important;
-    color: #6366f1 !important;
-    font-weight: 700 !important;
-    border-radius: 14px !important;
-  }
-</style>
-
-<style>img[src*="Logo.png"]{width:100%!important;height:100%!important;object-fit:contain!important;padding:0!important;transform:none!important}</style></head>
+                    <head><meta charset="UTF-8"></head>
                     <body style="font-family:Calibri, Arial, sans-serif; background:#ffffff; color:#0f172a;">
                         <table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse; width:100%;">
                             <tr>
                                 <th colspan="8" style="background-color:#2e1b87; color:#ffffff; font-size:16px; padding:12px; text-align:center; border:1px solid #1e1b4b;">
-                                    VARDİYA ÇİZELGESİ (${ayAdi.toLocaleUpperCase("tr")} ${yil})
+                                    VARDİYA ÇİZELGESİ (${escapeHtml(String(ayAdi).toLocaleUpperCase("tr"))} ${yil})
                                 </th>
                             </tr>
                             <tr>
-                                <td colspan="3" style="background-color:#f1f5f9; padding:7px 10px; border:1px solid #cbd5e1;"><strong>${aktifVardiyaKullanici.adSoyad || "-"}</strong></td>
-                                <td colspan="2" style="background-color:#f1f5f9; padding:7px 10px; border:1px solid #cbd5e1;"><strong>Sicil:</strong> ${topla.sicil || "-"}</td>
+                                <td colspan="3" style="background-color:#f1f5f9; padding:7px 10px; border:1px solid #cbd5e1;"><strong>${safeAdSoyad}</strong></td>
+                                <td colspan="2" style="background-color:#f1f5f9; padding:7px 10px; border:1px solid #cbd5e1;"><strong>Sicil:</strong> ${safeSicil}</td>
                                 <td colspan="3" style="background-color:#f1f5f9; padding:7px 10px; border:1px solid #cbd5e1;"><strong>Saat Ücreti:</strong> ${saatUcreti || 0} TL</td>
                             </tr>
                             <tr>
@@ -5067,6 +5047,7 @@
                 const fmEl = document.getElementById("fm-100");
 
                 if (ayEl) ayEl.value = String(topla.ay);
+                sonAktarilanMaasYili = topla.yil;
                 if (suEl && topla.saatUcreti > 0) suEl.value = topla.saatUcreti;
                 if (csEl) csEl.value = topla.toplamCalisma;
                 if (gzEl) gzEl.value = topla.toplamGece;
@@ -5144,7 +5125,6 @@
 
         window.adminCikisYap = function() {
             adminGirisYapildiMi = false;
-            sessionStorage.removeItem(ADMIN_OTURUM_KEY);
             document.getElementById("admGirisSifre").value = "";
             document.getElementById("admGirisHata").style.display = "none";
             adminGorunumunuSenkronizeEt();
@@ -5176,17 +5156,47 @@
             btn.disabled = true;
             hataEl.style.display = "none";
 
+            await firebaseHazir;
+            if (!db) {
+                butonKilidiniAc(btn);
+                hataEl.style.display = "block";
+                hataEl.textContent = "Veritabanı bağlantısı yapılandırılmamış.";
+                return;
+            }
+
             let yetkiliMi = false;
-            let hataDetayi = "";
+            let baglantiHatasi = false;
 
             try {
-                const adminsSnap = await getDocs(collection(db, "admins"));
-                adminsSnap.forEach(docSnap => {
-                    if (yetkiliMi) return;
-                    if (belgeAdminKimligiEslesiyorMu(docSnap.id, docSnap.data(), girilenKadi, girilenSifre)) {
-                        yetkiliMi = true;
+                const kadiLower = girilenKadi.toLowerCase();
+                const docIdAdaylari = [...new Set([girilenKadi, kadiLower])].filter(Boolean);
+                for (const idAday of docIdAdaylari) {
+                    if (yetkiliMi) break;
+                    try {
+                        const directSnap = await getDoc(doc(db, "admins", idAday));
+                        if (directSnap.exists() && belgeAdminKimligiEslesiyorMu(directSnap.id, directSnap.data(), girilenKadi, girilenSifre)) {
+                            yetkiliMi = true;
+                        }
+                    } catch (_) {}
+                }
+
+                if (!yetkiliMi) {
+                    const alanlar = ["kullaniciAdi", "username", "email", "eposta"];
+                    for (const alan of alanlar) {
+                        if (yetkiliMi) break;
+                        for (const deger of docIdAdaylari) {
+                            if (yetkiliMi) break;
+                            try {
+                                const qSnap = await getDocs(query(collection(db, "admins"), where(alan, "==", deger)));
+                                qSnap.forEach(docSnap => {
+                                    if (!yetkiliMi && belgeAdminKimligiEslesiyorMu(docSnap.id, docSnap.data(), girilenKadi, girilenSifre)) {
+                                        yetkiliMi = true;
+                                    }
+                                });
+                            } catch (_) {}
+                        }
                     }
-                });
+                }
 
                 if (!yetkiliMi) {
                     const yoneticiSnap = await getDoc(doc(db, "ayarlar", "yonetici"));
@@ -5198,18 +5208,19 @@
                 }
             } catch (err) {
                 console.error("Admin koleksiyonu okuma hatası:", err);
-                hataDetayi = ` (Firestore: ${err.code || err.message})`;
+                baglantiHatasi = true;
             }
 
             butonKilidiniAc(btn);
 
             if (yetkiliMi) {
                 adminGirisYapildiMi = true;
-                sessionStorage.setItem(ADMIN_OTURUM_KEY, "1");
                 adminGorunumunuSenkronizeEt();
             } else {
                 hataEl.style.display = "block";
-                hataEl.innerText = "Kullanıcı adı veya şifre hatalı!" + hataDetayi;
+                hataEl.textContent = baglantiHatasi
+                    ? "Giriş doğrulanamadı, lütfen bağlantınızı kontrol edip tekrar deneyin."
+                    : "Kullanıcı adı veya şifre hatalı!";
             }
         });
 
@@ -5313,12 +5324,39 @@
         window.adminGorselOnizlemeGuncelle = function(bilgi = "") {
             const val = (document.getElementById("admDuyuruFoto").value || "").trim();
             const box = document.getElementById("admGorselOnizleme");
+            box.textContent = "";
             if (!val) {
-                box.innerHTML = `<span style="font-size:11.5px; color:var(--muted);">Görsel önizlemesi</span>`;
+                const span = document.createElement("span");
+                span.style.cssText = "font-size:11.5px; color:var(--muted);";
+                span.textContent = "Görsel önizlemesi";
+                box.appendChild(span);
                 return;
             }
-            const metaHtml = bilgi ? `<div class="preview-meta">${bilgi}</div>` : "";
-            box.innerHTML = `<img src="${val}" alt="Önizleme" onerror="this.parentElement.innerHTML='<span style=\\'font-size:11.5px; color:var(--danger);\\'>Görsel yüklenemedi</span>'">${metaHtml}`;
+            const guvenliUrl = guvenliGorselUrl(val);
+            if (!guvenliUrl) {
+                const span = document.createElement("span");
+                span.style.cssText = "font-size:11.5px; color:var(--danger);";
+                span.textContent = "Geçersiz görsel adresi (yalnızca http/https veya görsel veri adresi desteklenir)";
+                box.appendChild(span);
+                return;
+            }
+            const img = document.createElement("img");
+            img.src = guvenliUrl;
+            img.alt = "Önizleme";
+            img.onerror = () => {
+                box.textContent = "";
+                const errSpan = document.createElement("span");
+                errSpan.style.cssText = "font-size:11.5px; color:var(--danger);";
+                errSpan.textContent = "Görsel yüklenemedi";
+                box.appendChild(errSpan);
+            };
+            box.appendChild(img);
+            if (bilgi) {
+                const meta = document.createElement("div");
+                meta.className = "preview-meta";
+                meta.textContent = String(bilgi);
+                box.appendChild(meta);
+            }
         };
 
         window.adminIstisnalariAsgariUcrettenHesapla = function() {
@@ -5373,9 +5411,9 @@
             document.getElementById("admDuyuru1").value = d.duyuru1 || "";
             document.getElementById("admDuyuru2").value = d.duyuru2 || "";
             document.getElementById("admDuyuru3").value = d.duyuru3 || "";
-            if (document.getElementById("admDuyuruRenk1")) document.getElementById("admDuyuruRenk1").value = d.duyuruRenk1 || "#4f46e5";
-            if (document.getElementById("admDuyuruRenk2")) document.getElementById("admDuyuruRenk2").value = d.duyuruRenk2 || "#059669";
-            if (document.getElementById("admDuyuruRenk3")) document.getElementById("admDuyuruRenk3").value = d.duyuruRenk3 || "#d97706";
+            if (document.getElementById("admDuyuruRenk1")) document.getElementById("admDuyuruRenk1").value = guvenliRenk(d.duyuruRenk1, "#4f46e5");
+            if (document.getElementById("admDuyuruRenk2")) document.getElementById("admDuyuruRenk2").value = guvenliRenk(d.duyuruRenk2, "#059669");
+            if (document.getElementById("admDuyuruRenk3")) document.getElementById("admDuyuruRenk3").value = guvenliRenk(d.duyuruRenk3, "#d97706");
             document.getElementById("admDuyuruFoto").value = d.duyuruFoto || "";
             document.getElementById("admPopAktif").value = d.popAktif || "0";
             document.getElementById("admPopBaslik").value = d.popBaslik || "";
@@ -5388,30 +5426,52 @@
             document.getElementById("admYil2").value = d.yil2 || "2027";
 
             const sosyalListe = document.getElementById("admSosyalListe");
-            sosyalListe.innerHTML = "";
+            sosyalListe.textContent = "";
             sosyalTanimlar.forEach(item => {
                 const k = sosyal[item.id] || {};
                 const row = document.createElement("div");
                 row.className = "admin-social-row";
-                row.innerHTML = `
-                    <span style="font-weight:700;">${item.adi}</span>
-                    <input type="text" class="input-control" style="padding:5px 6px; font-size:11.5px;" data-adm-s-id="${item.id}" data-adm-s-col="_yil1" value="${k._yil1 || ""}" placeholder="Yıl 1">
-                    <input type="text" class="input-control" style="padding:5px 6px; font-size:11.5px;" data-adm-s-id="${item.id}" data-adm-s-col="_yil2" value="${k._yil2 || ""}" placeholder="Yıl 2">
-                `;
+                const lbl = document.createElement("span");
+                lbl.style.fontWeight = "700";
+                lbl.textContent = item.adi;
+                const inp1 = document.createElement("input");
+                inp1.type = "text";
+                inp1.className = "input-control";
+                inp1.style.cssText = "padding:5px 6px; font-size:11.5px;";
+                inp1.dataset.admSId = item.id;
+                inp1.dataset.admSCol = "_yil1";
+                inp1.value = k._yil1 || "";
+                inp1.placeholder = "Yıl 1";
+                const inp2 = document.createElement("input");
+                inp2.type = "text";
+                inp2.className = "input-control";
+                inp2.style.cssText = "padding:5px 6px; font-size:11.5px;";
+                inp2.dataset.admSId = item.id;
+                inp2.dataset.admSCol = "_yil2";
+                inp2.value = k._yil2 || "";
+                inp2.placeholder = "Yıl 2";
+                row.append(lbl, inp1, inp2);
                 sosyalListe.appendChild(row);
             });
 
             document.getElementById("admEnfSene").value = d.enflasyonSene || "";
             const enfListe = document.getElementById("admEnfListe");
-            enfListe.innerHTML = "";
+            enfListe.textContent = "";
             enfAylar.forEach((ayAd, idx) => {
                 const row = document.createElement("div");
                 row.className = "admin-social-row";
                 row.style.gridTemplateColumns = "1fr 110px";
-                row.innerHTML = `
-                    <span style="font-weight:700;">${ayAd}</span>
-                    <input type="text" class="input-control" style="padding:5px 6px; font-size:11.5px;" data-adm-enf-idx="${idx}" value="${enf[idx] !== undefined ? enf[idx] : ""}" placeholder="%">
-                `;
+                const lbl = document.createElement("span");
+                lbl.style.fontWeight = "700";
+                lbl.textContent = ayAd;
+                const inp = document.createElement("input");
+                inp.type = "text";
+                inp.className = "input-control";
+                inp.style.cssText = "padding:5px 6px; font-size:11.5px;";
+                inp.dataset.admEnfIdx = String(idx);
+                inp.value = enf[idx] !== undefined ? String(enf[idx]) : "";
+                inp.placeholder = "%";
+                row.append(lbl, inp);
                 enfListe.appendChild(row);
             });
 
@@ -5428,13 +5488,16 @@
             document.getElementById("admSinir3").value = sinirlar.s3 || 1500000;
 
             const istListe = document.getElementById("admIstisnaListe");
-            istListe.innerHTML = `
-                <div class="admin-istisna-row" style="font-weight:800; color:var(--muted);">
-                    <span>Ay</span>
-                    <span>GVİ (TL)</span>
-                    <span>DVİ (TL)</span>
-                </div>
-            `;
+            istListe.textContent = "";
+            const hdrRow = document.createElement("div");
+            hdrRow.className = "admin-istisna-row";
+            hdrRow.style.cssText = "font-weight:800; color:var(--muted);";
+            ["Ay", "GVİ (TL)", "DVİ (TL)"].forEach(txt => {
+                const sp = document.createElement("span");
+                sp.textContent = txt;
+                hdrRow.appendChild(sp);
+            });
+            istListe.appendChild(hdrRow);
             for (let m = 1; m <= 12; m++) {
                 const idxKey = String(m - 1);
                 const kayit = aylikIst[idxKey] || aylikIst[m - 1] || {};
@@ -5442,11 +5505,26 @@
                 const dvVal = kayit.damgaVergisiIstisnasi !== undefined ? kayit.damgaVergisiIstisnasi : ayVerileri[m].dv;
                 const row = document.createElement("div");
                 row.className = "admin-istisna-row";
-                row.innerHTML = `
-                    <span style="font-weight:700;">${ayVerileri[m].ad}</span>
-                    <input type="number" step="0.01" class="input-control" style="padding:5px 6px; font-size:11.5px;" data-adm-ist-ay="${idxKey}" data-adm-ist-tip="gv" value="${gvVal}">
-                    <input type="number" step="0.01" class="input-control" style="padding:5px 6px; font-size:11.5px;" data-adm-ist-ay="${idxKey}" data-adm-ist-tip="dv" value="${dvVal}">
-                `;
+                const lbl = document.createElement("span");
+                lbl.style.fontWeight = "700";
+                lbl.textContent = ayVerileri[m].ad;
+                const gvInp = document.createElement("input");
+                gvInp.type = "number";
+                gvInp.step = "0.01";
+                gvInp.className = "input-control";
+                gvInp.style.cssText = "padding:5px 6px; font-size:11.5px;";
+                gvInp.dataset.admIstAy = idxKey;
+                gvInp.dataset.admIstTip = "gv";
+                gvInp.value = String(gvVal);
+                const dvInp = document.createElement("input");
+                dvInp.type = "number";
+                dvInp.step = "0.01";
+                dvInp.className = "input-control";
+                dvInp.style.cssText = "padding:5px 6px; font-size:11.5px;";
+                dvInp.dataset.admIstAy = idxKey;
+                dvInp.dataset.admIstTip = "dv";
+                dvInp.value = String(dvVal);
+                row.append(lbl, gvInp, dvInp);
                 istListe.appendChild(row);
             }
         }
@@ -5458,6 +5536,13 @@
             }
             const rozet = document.getElementById("adminDurumRozet");
             rozet.innerText = "Kaydediliyor...";
+
+            await firebaseHazir;
+            if (!db) {
+                rozet.innerText = "Bağlantı yok";
+                alert("Veritabanı bağlantısı yapılandırılmamış.");
+                return;
+            }
 
             try {
                 const guncel = JSON.parse(JSON.stringify(aktifVeri || {}));
@@ -5475,10 +5560,21 @@
                     guncel.duyuru1 = document.getElementById("admDuyuru1").value;
                     guncel.duyuru2 = document.getElementById("admDuyuru2").value;
                     guncel.duyuru3 = document.getElementById("admDuyuru3").value;
-                    guncel.duyuruRenk1 = document.getElementById("admDuyuruRenk1")?.value || "#4f46e5";
-                    guncel.duyuruRenk2 = document.getElementById("admDuyuruRenk2")?.value || "#059669";
-                    guncel.duyuruRenk3 = document.getElementById("admDuyuruRenk3")?.value || "#d97706";
-                    guncel.duyuruFoto = document.getElementById("admDuyuruFoto").value;
+                    guncel.duyuruRenk1 = guvenliRenk(document.getElementById("admDuyuruRenk1")?.value, "#4f46e5");
+                    guncel.duyuruRenk2 = guvenliRenk(document.getElementById("admDuyuruRenk2")?.value, "#059669");
+                    guncel.duyuruRenk3 = guvenliRenk(document.getElementById("admDuyuruRenk3")?.value, "#d97706");
+                    const hamFoto = document.getElementById("admDuyuruFoto").value.trim();
+                    if (hamFoto) {
+                        const guvenliFoto = guvenliGorselUrl(hamFoto);
+                        if (!guvenliFoto) {
+                            rozet.innerText = "Geçersiz görsel";
+                            alert("Geçersiz duyuru görsel adresi. Yalnızca http/https veya geçerli görsel verisi kullanın.");
+                            return;
+                        }
+                        guncel.duyuruFoto = guvenliFoto;
+                    } else {
+                        guncel.duyuruFoto = "";
+                    }
                 } else if (bolum === "sosyal") {
                     guncel.yil1 = document.getElementById("admYil1").value.trim() || "2026";
                     guncel.yil2 = document.getElementById("admYil2").value.trim() || "2027";
@@ -5543,7 +5639,21 @@
         window.adminKullanicilariYukle = async function() {
             if (!adminGirisYapildiMi) return;
             const listeEl = document.getElementById("admKullaniciListe");
-            listeEl.innerHTML = `<div class="banner-placeholder">Kullanıcılar listeleniyor...</div>`;
+            listeEl.textContent = "";
+            const loadingDiv = document.createElement("div");
+            loadingDiv.className = "banner-placeholder";
+            loadingDiv.textContent = "Kullanıcılar listeleniyor...";
+            listeEl.appendChild(loadingDiv);
+
+            await firebaseHazir;
+            if (!db) {
+                listeEl.textContent = "";
+                const errDiv = document.createElement("div");
+                errDiv.className = "banner-placeholder";
+                errDiv.textContent = "Veritabanı bağlantısı yapılandırılmamış.";
+                listeEl.appendChild(errDiv);
+                return;
+            }
 
             try {
                 const kullaniciMap = new Map();
@@ -5586,26 +5696,51 @@
                     });
                 } catch (_) {}
 
+                listeEl.textContent = "";
                 if (kullaniciMap.size === 0) {
-                    const ekNot = kullaniciKoleksiyonHatasi ? `<br><small style="color:var(--danger);">Not: ${kullaniciKoleksiyonHatasi}</small>` : "";
-                    listeEl.innerHTML = `<div class="banner-placeholder">Kayıtlı kullanıcı bulunamadı.${ekNot}</div>`;
+                    const emptyDiv = document.createElement("div");
+                    emptyDiv.className = "banner-placeholder";
+                    emptyDiv.append(document.createTextNode("Kayıtlı kullanıcı bulunamadı."));
+                    if (kullaniciKoleksiyonHatasi) {
+                        emptyDiv.appendChild(document.createElement("br"));
+                        const sm = document.createElement("small");
+                        sm.style.color = "var(--danger)";
+                        sm.textContent = "Not: " + String(kullaniciKoleksiyonHatasi);
+                        emptyDiv.appendChild(sm);
+                    }
+                    listeEl.appendChild(emptyDiv);
                     return;
                 }
 
-                listeEl.innerHTML = "";
                 kullaniciMap.forEach(u => {
                     const card = document.createElement("div");
                     card.className = "user-item-card";
-                    card.innerHTML = `
-                        <div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-weight:800;">${u.adSoyad}</span><span class="badge" style="font-size:10px;">Sicil: ${u.sicil || "-"}</span></div>
-                        <div style="font-size:11.5px; font-weight:600;">${u.email}</div>
-                        <div style="color:var(--muted); font-size:11px;">Tarih: ${u.tarih} · ${u.kaynak}</div>
-                    `;
+                    const topRow = document.createElement("div");
+                    topRow.style.cssText = "display:flex;justify-content:space-between;align-items:center;";
+                    const nameSpan = document.createElement("span");
+                    nameSpan.style.fontWeight = "800";
+                    nameSpan.textContent = String(u.adSoyad || "-");
+                    const sicilSpan = document.createElement("span");
+                    sicilSpan.className = "badge";
+                    sicilSpan.style.fontSize = "10px";
+                    sicilSpan.textContent = "Sicil: " + String(u.sicil || "-");
+                    topRow.append(nameSpan, sicilSpan);
+                    const emailDiv = document.createElement("div");
+                    emailDiv.style.cssText = "font-size:11.5px; font-weight:600;";
+                    emailDiv.textContent = String(u.email || "");
+                    const metaDiv = document.createElement("div");
+                    metaDiv.style.cssText = "color:var(--muted); font-size:11px;";
+                    metaDiv.textContent = `Tarih: ${u.tarih} · ${u.kaynak}`;
+                    card.append(topRow, emailDiv, metaDiv);
                     listeEl.appendChild(card);
                 });
             } catch (err) {
                 console.error("Kullanıcı listeleme hatası:", err);
-                listeEl.innerHTML = `<div class="banner-placeholder">Kullanıcılar alınamadı: ${err.code || err.message}</div>`;
+                listeEl.textContent = "";
+                const errDiv = document.createElement("div");
+                errDiv.className = "banner-placeholder";
+                errDiv.textContent = "Kullanıcılar alınamadı: " + (err.code || err.message || "Hata");
+                listeEl.appendChild(errDiv);
             }
         };
 
@@ -5633,7 +5768,7 @@
                 if (!el) return;
                 const t = String(metin || "").trim();
                 if (!t) { el.style.display = "none"; return; }
-                const c = renk || defRenk;
+                const c = guvenliRenk(renk, defRenk);
                 el.style.display = "";
                 el.innerText = t;
                 el.style.setProperty("border-left", "4px solid " + c, "important");
@@ -5642,10 +5777,18 @@
             });
 
             const gorselKutusu = document.getElementById("duyuruGorselKutusu");
-            if (aktifVeri.duyuruFoto && aktifVeri.duyuruFoto.trim() !== "") {
-                gorselKutusu.innerHTML = `<img src="${aktifVeri.duyuruFoto.trim()}" alt="Duyuru Görseli">`;
+            gorselKutusu.textContent = "";
+            const guvenliFoto = guvenliGorselUrl(aktifVeri.duyuruFoto);
+            if (guvenliFoto) {
+                const img = document.createElement("img");
+                img.src = guvenliFoto;
+                img.alt = "Duyuru Görseli";
+                gorselKutusu.appendChild(img);
             } else {
-                gorselKutusu.innerHTML = `<div class="banner-placeholder">Henüz duyuru görseli eklenmemiş.</div>`;
+                const ph = document.createElement("div");
+                ph.className = "banner-placeholder";
+                ph.textContent = "Henüz duyuru görseli eklenmemiş.";
+                gorselKutusu.appendChild(ph);
             }
 
             enfTablosunuCiz();
@@ -5667,6 +5810,12 @@
             }
 
             if (!canli) return;
+
+            await firebaseHazir;
+            if (!db) {
+                guncelleDurumZamani(null, true);
+                return;
+            }
 
             try {
                 const snap = await getDoc(doc(db, "ayarlar", "veriler"));
@@ -5731,6 +5880,8 @@
             durum.style.color = "var(--muted)";
             durum.textContent = "Gönderiliyor...";
             try {
+                await firebaseHazir;
+                if (!db) throw new Error("Veritabanı bağlantısı yapılandırılmamış.");
                 const id = "msg_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
                 await setDoc(doc(db, "mesajlar", id), {
                     adSoyad: ad,
@@ -5753,6 +5904,8 @@
         window.adminMesajSil = async function(id) {
             if (!adminGirisYapildiMi || !confirm("Bu mesaj silinsin mi?")) return;
             try {
+                await firebaseHazir;
+                if (!db) throw new Error("Veritabanı bağlantısı yapılandırılmamış.");
                 await deleteDoc(doc(db, "mesajlar", id));
                 adminMesajlariYukle();
             } catch (err) { alert("Silinemedi: " + err.message); }
@@ -5761,14 +5914,26 @@
         window.adminMesajlariYukle = async function() {
             if (!adminGirisYapildiMi) return;
             const el = document.getElementById("admMesajListe");
-            el.innerHTML = `<div class="banner-placeholder">Mesajlar yükleniyor...</div>`;
+            el.textContent = "";
+            const loading = document.createElement("div");
+            loading.className = "banner-placeholder";
+            loading.textContent = "Mesajlar yükleniyor...";
+            el.appendChild(loading);
             try {
+                await firebaseHazir;
+                if (!db) throw new Error("Veritabanı bağlantısı yapılandırılmamış.");
                 const snap = await getDocs(collection(db, "mesajlar"));
                 const liste = [];
                 snap.forEach(d => liste.push({ id: d.id, ...d.data() }));
                 liste.sort((a, b) => String(b.tarih || "").localeCompare(String(a.tarih || "")));
-                if (!liste.length) { el.innerHTML = `<div class="banner-placeholder">Henüz mesaj yok.</div>`; return; }
-                el.innerHTML = "";
+                el.textContent = "";
+                if (!liste.length) {
+                    const empty = document.createElement("div");
+                    empty.className = "banner-placeholder";
+                    empty.textContent = "Henüz mesaj yok.";
+                    el.appendChild(empty);
+                    return;
+                }
                 liste.forEach(m => {
                     const card = document.createElement("div");
                     card.className = "user-item-card";
@@ -5790,7 +5955,13 @@
                     card.append(top, meta, body);
                     el.appendChild(card);
                 });
-            } catch (err) { el.innerHTML = `<div class="banner-placeholder">Alınamadı: ${err.code || err.message}</div>`; }
+            } catch (err) {
+                el.textContent = "";
+                const errDiv = document.createElement("div");
+                errDiv.className = "banner-placeholder";
+                errDiv.textContent = "Alınamadı: " + (err.code || err.message || "Hata");
+                el.appendChild(errDiv);
+            }
         };
 
         window.mesajModalAc = function() {
@@ -5805,14 +5976,26 @@
         window.genelMesajlariYukle = async function() {
             const el = document.getElementById("genelMesajListe");
             if (!el) return;
-            el.innerHTML = `<div class="banner-placeholder">Mesajlar yükleniyor...</div>`;
+            el.textContent = "";
+            const loading = document.createElement("div");
+            loading.className = "banner-placeholder";
+            loading.textContent = "Mesajlar yükleniyor...";
+            el.appendChild(loading);
             try {
+                await firebaseHazir;
+                if (!db) throw new Error("Veritabanı bağlantısı yapılandırılmamış.");
                 const snap = await getDocs(collection(db, "mesajlar"));
                 const liste = [];
                 snap.forEach(d => liste.push({ id: d.id, ...d.data() }));
                 liste.sort((a, b) => String(b.tarih || "").localeCompare(String(a.tarih || "")));
-                if (!liste.length) { el.innerHTML = `<div class="banner-placeholder">Henüz mesaj yazılmamış. İlk mesajı sen yaz!</div>`; return; }
-                el.innerHTML = "";
+                el.textContent = "";
+                if (!liste.length) {
+                    const empty = document.createElement("div");
+                    empty.className = "banner-placeholder";
+                    empty.textContent = "Henüz mesaj yazılmamış. İlk mesajı sen yaz!";
+                    el.appendChild(empty);
+                    return;
+                }
                 liste.forEach(m => {
                     const card = document.createElement("div");
                     card.className = "user-item-card";
@@ -5831,7 +6014,11 @@
                     el.appendChild(card);
                 });
             } catch (err) {
-                el.innerHTML = `<div class="banner-placeholder">Mesajlar alınamadı: ${err.code || err.message}</div>`;
+                el.textContent = "";
+                const errDiv = document.createElement("div");
+                errDiv.className = "banner-placeholder";
+                errDiv.textContent = "Mesajlar alınamadı: " + (err.code || err.message || "Hata");
+                el.appendChild(errDiv);
             }
         };
 
@@ -5898,7 +6085,7 @@
         window.duyuruSatirUygula = function(no, metin, renk, varsayilanRenk) {
             const el = document.getElementById("duyuruSatir" + no);
             const inp = document.getElementById("admDuyuruRenk" + no);
-            const c = renk || varsayilanRenk;
+            const c = guvenliRenk(renk, varsayilanRenk);
             if (inp) inp.value = c;
             if (!el) return;
             const t = String(metin || "").trim();
@@ -5934,9 +6121,14 @@
             const tIzinEl = document.getElementById("vbToplamIzin");
             const tSendEl = document.getElementById("vbToplamSendika");
             const yil = parseInt(document.getElementById("vbYilSec").value, 10);
-            listeEl.innerHTML = `<div class="banner-placeholder">${yil} yılı kayıtları taranıyor...</div>`;
+            listeEl.textContent = "";
+            const loadingDiv = document.createElement("div");
+            loadingDiv.className = "banner-placeholder";
+            loadingDiv.textContent = `${yil} yılı kayıtları taranıyor...`;
+            listeEl.appendChild(loadingDiv);
             tIzinEl.textContent = "0 Gün"; tSendEl.textContent = "0 Gün";
             try {
+                await firebaseHazir;
                 const gunAdlari = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
                 const uid = aktifVardiyaKullanici.uid || "";
                 const em = String(aktifVardiyaKullanici.email || "").trim().toLowerCase();
@@ -5955,9 +6147,11 @@
                         adaylar.push(`${em}_${yil}_${ayPad}`, `${safeEm}_${yil}_${ayPad}`, `${em}_${yil}_${ayHam}`, `${safeEm}_${yil}_${ayHam}`, `${encEm}_${yil}_${ayPad}`);
                     }
                     const uniq = [...new Set(adaylar)];
-                    for (const id of uniq) {
-                        const snap = await getDoc(doc(db, "vardiya_kayitlari", id));
-                        if (snap.exists()) return { ay, data: snap.data() };
+                    if (db) {
+                        for (const id of uniq) {
+                            const snap = await getDoc(doc(db, "vardiya_kayitlari", id));
+                            if (snap.exists()) return { ay, data: snap.data() };
+                        }
                     }
                     if (typeof yerelVardiyaBelgeOku === "function") {
                         for (const id of uniq) {
@@ -5995,23 +6189,41 @@
 
                 tIzinEl.textContent = `${topIzin} Gün`;
                 tSendEl.textContent = `${topSendika} Gün`;
+                listeEl.textContent = "";
                 if (!kayitlar.length) {
-                    listeEl.innerHTML = `<div class="banner-placeholder">${yil} yılında kayıtlı senelik izin veya sendika izni bulunamadı.</div>`;
+                    const emptyDiv = document.createElement("div");
+                    emptyDiv.className = "banner-placeholder";
+                    emptyDiv.textContent = `${yil} yılında kayıtlı senelik izin veya sendika izni bulunamadı.`;
+                    listeEl.appendChild(emptyDiv);
                     return;
                 }
-                listeEl.innerHTML = kayitlar.map(k => {
+                kayitlar.forEach(k => {
                     const isS = k.tur === "sendika";
                     const bg = isS ? "#fed7aa" : "#fef08a";
                     const bd = isS ? "#f97316" : "#eab308";
                     const tc = isS ? "#9a3412" : "#854d0e";
                     const lb = isS ? "Sendika İzni" : "Senelik İzin";
-                    return `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:8px;background:${bg};border-left:4px solid ${bd};font-size:12px;">
-                        <span style="font-weight:700;color:#0f172a;">${k.tarih} <span style="font-weight:500;color:#475569;">(${k.gunAdi})</span></span>
-                        <span style="font-weight:800;font-size:11px;color:${tc};">${lb}</span>
-                    </div>`;
-                }).join("");
+                    const row = document.createElement("div");
+                    row.style.cssText = `display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:8px;background:${bg};border-left:4px solid ${bd};font-size:12px;`;
+                    const left = document.createElement("span");
+                    left.style.cssText = "font-weight:700;color:#0f172a;";
+                    left.append(document.createTextNode(k.tarih + " "));
+                    const daySpan = document.createElement("span");
+                    daySpan.style.cssText = "font-weight:500;color:#475569;";
+                    daySpan.textContent = `(${k.gunAdi})`;
+                    left.appendChild(daySpan);
+                    const right = document.createElement("span");
+                    right.style.cssText = `font-weight:800;font-size:11px;color:${tc};`;
+                    right.textContent = lb;
+                    row.append(left, right);
+                    listeEl.appendChild(row);
+                });
             } catch (err) {
-                listeEl.innerHTML = `<div class="banner-placeholder">Veriler alınamadı: ${err.code || err.message}</div>`;
+                listeEl.textContent = "";
+                const errDiv = document.createElement("div");
+                errDiv.className = "banner-placeholder";
+                errDiv.textContent = "Veriler alınamadı: " + (err.code || err.message || "Hata");
+                listeEl.appendChild(errDiv);
             }
         };
 
@@ -6019,6 +6231,7 @@
         let vardiyaEpostaSonVeri = null;
 
         async function vardiyaTekAyOzetiGetir(yil, ay) {
+            await firebaseHazir;
             const gunSayisi = new Date(yil, ay, 0).getDate();
             const gunAdlari = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
             const secimAdlari = { v1: "1.Vardiya", v2: "2.Vardiya", v3: "3.Vardiya", izin: "S.İzin", sendika: "Sendika İzni", tatil: "H.Tatili" };
@@ -6051,20 +6264,22 @@
                     adaylar.push(`${em}_${yil}_${ayPad}`, `${safeEm}_${yil}_${ayPad}`, `${em}_${yil}_${ayHam}`, `${safeEm}_${yil}_${ayHam}`, `${encEm}_${yil}_${ayPad}`);
                 }
                 const uniq = [...new Set(adaylar)];
-                for (const id of uniq) {
-                    try {
-                        const snap = await getDoc(doc(db, "vardiya_kayitlari", id));
-                        if (snap.exists()) {
-                            const raw = snap.data();
-                            const extracted = belgeGunMapCikar(raw);
-                            if (extracted) {
-                                belge = raw;
-                                gunlerMap = extracted;
-                                kayitliMi = true;
-                                break;
+                if (db) {
+                    for (const id of uniq) {
+                        try {
+                            const snap = await getDoc(doc(db, "vardiya_kayitlari", id));
+                            if (snap.exists()) {
+                                const raw = snap.data();
+                                const extracted = belgeGunMapCikar(raw);
+                                if (extracted) {
+                                    belge = raw;
+                                    gunlerMap = extracted;
+                                    kayitliMi = true;
+                                    break;
+                                }
                             }
-                        }
-                    } catch (_) {}
+                        } catch (_) {}
+                    }
                 }
                 if (!gunlerMap && typeof yerelVardiyaBelgeOku === "function") {
                     const loc = yerelVardiyaBelgeOku(uniq);
@@ -6196,8 +6411,8 @@
         }
 
         function vardiyaEpostaExcelHtmlOlustur(paket) {
-            const ad = aktifVardiyaKullanici?.adSoyad || "-";
-            const sicil = paket.sicil || document.getElementById("vSicil")?.value || "-";
+            const ad = excelMetinGuvenli(aktifVardiyaKullanici?.adSoyad || "-");
+            const sicil = excelMetinGuvenli(paket.sicil || document.getElementById("vSicil")?.value || "-");
             if (paket.tip === "aylik") {
                 const m = paket.ayVerisi;
                 const satirHtml = m.satirlar.map(s => {
@@ -6207,9 +6422,9 @@
                     else if (s.secim === "sendika") bg = "#fed7aa";
                     return `<tr style="background:${bg};">
                         <td style="border:1px solid #cbd5e1;padding:5px;text-align:center;">${s.gun}.gün</td>
-                        <td style="border:1px solid #cbd5e1;padding:5px;text-align:center;">${s.tarih}</td>
-                        <td style="border:1px solid #cbd5e1;padding:5px;text-align:center;">${s.gunAdi}</td>
-                        <td style="border:1px solid #cbd5e1;padding:5px;text-align:center;">${s.durum}</td>
+                        <td style="border:1px solid #cbd5e1;padding:5px;text-align:center;">${escapeHtml(s.tarih)}</td>
+                        <td style="border:1px solid #cbd5e1;padding:5px;text-align:center;">${escapeHtml(s.gunAdi)}</td>
+                        <td style="border:1px solid #cbd5e1;padding:5px;text-align:center;">${excelMetinGuvenli(s.durum)}</td>
                         <td style="border:1px solid #cbd5e1;padding:5px;text-align:right;">${s.calisma}</td>
                         <td style="border:1px solid #cbd5e1;padding:5px;text-align:right;">${s.gece}</td>
                         <td style="border:1px solid #cbd5e1;padding:5px;text-align:right;">${s.mesai}</td>
@@ -6220,7 +6435,7 @@
                     dosyaAdi: `vardiya_${paket.yil}_${String(m.ay).padStart(2, "0")}.xls`,
                     html: `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body style="font-family:Calibri,Arial,sans-serif;">
                         <table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;">
-                            <tr><th colspan="8" style="background:#2e1b87;color:#fff;font-size:15px;padding:10px;">VARDİYA ÇİZELGESİ (${m.ayAdi.toLocaleUpperCase("tr")} ${paket.yil})</th></tr>
+                            <tr><th colspan="8" style="background:#2e1b87;color:#fff;font-size:15px;padding:10px;">VARDİYA ÇİZELGESİ (${excelMetinGuvenli(m.ayAdi.toLocaleUpperCase("tr"))} ${paket.yil})</th></tr>
                             <tr><td colspan="4" style="background:#f1f5f9;"><strong>Ad Soyad:</strong> ${ad}</td><td colspan="4" style="background:#f1f5f9;"><strong>Sicil:</strong> ${sicil}</td></tr>
                             <tr style="background:#4c2fd0;color:#fff;"><th>Gün</th><th>Tarih</th><th>Haftanın Günü</th><th>Durum</th><th>Çalışma</th><th>Gece</th><th>Mesai</th><th>Eksik</th></tr>
                             ${satirHtml}
@@ -6231,7 +6446,7 @@
                 const t = paket.yillikToplam;
                 const ozetSatirHtml = paket.aylar.map(m => `
                     <tr>
-                        <td style="border:1px solid #cbd5e1;padding:6px;font-weight:bold;">${m.ayAdi}</td>
+                        <td style="border:1px solid #cbd5e1;padding:6px;font-weight:bold;">${excelMetinGuvenli(m.ayAdi)}</td>
                         <td style="border:1px solid #cbd5e1;padding:6px;text-align:center;">${m.kayitliMi ? "Kayıtlı" : "Kayıt Yok"}</td>
                         <td style="border:1px solid #cbd5e1;padding:6px;text-align:right;">${m.topCalisma}</td>
                         <td style="border:1px solid #cbd5e1;padding:6px;text-align:right;">${m.topGece}</td>
@@ -6241,17 +6456,18 @@
                         <td style="border:1px solid #cbd5e1;padding:6px;text-align:center;">${m.topSendika}</td>
                     </tr>`).join("");
                 const detayHtml = paket.aylar.filter(m => m.kayitliMi).map(m => {
+                    const ayAdiEsc = excelMetinGuvenli(m.ayAdi);
                     const rows = m.satirlar.map(s => `<tr>
-                        <td style="border:1px solid #cbd5e1;padding:4px;text-align:center;">${s.tarih}</td>
-                        <td style="border:1px solid #cbd5e1;padding:4px;text-align:center;">${s.gunAdi}</td>
-                        <td style="border:1px solid #cbd5e1;padding:4px;text-align:center;">${s.durum}</td>
+                        <td style="border:1px solid #cbd5e1;padding:4px;text-align:center;">${escapeHtml(s.tarih)}</td>
+                        <td style="border:1px solid #cbd5e1;padding:4px;text-align:center;">${escapeHtml(s.gunAdi)}</td>
+                        <td style="border:1px solid #cbd5e1;padding:4px;text-align:center;">${excelMetinGuvenli(s.durum)}</td>
                         <td style="border:1px solid #cbd5e1;padding:4px;text-align:right;">${s.calisma}</td>
                         <td style="border:1px solid #cbd5e1;padding:4px;text-align:right;">${s.gece}</td>
                         <td style="border:1px solid #cbd5e1;padding:4px;text-align:right;">${s.mesai}</td>
                         <td style="border:1px solid #cbd5e1;padding:4px;text-align:right;">${s.eksik}</td>
-                        <td style="border:1px solid #cbd5e1;padding:4px;text-align:center;">${m.ayAdi}</td>
+                        <td style="border:1px solid #cbd5e1;padding:4px;text-align:center;">${ayAdiEsc}</td>
                     </tr>`).join("");
-                    return `<tr><th colspan="8" style="background:#eef2ff;color:#1e1b4b;padding:7px;text-align:left;">${m.ayAdi.toLocaleUpperCase("tr")} ${paket.yil} DETAYI</th></tr>${rows}`;
+                    return `<tr><th colspan="8" style="background:#eef2ff;color:#1e1b4b;padding:7px;text-align:left;">${excelMetinGuvenli(m.ayAdi.toLocaleUpperCase("tr"))} ${paket.yil} DETAYI</th></tr>${rows}`;
                 }).join("");
                 return {
                     dosyaAdi: `vardiya_${paket.yil}_yillik.xls`,
@@ -6370,7 +6586,13 @@
                     }
                 }
             } catch (err) {
-                if (box) box.innerHTML = `<div style="color:#dc2626;font-weight:600;">Veriler alınamadı: ${err.message || err.code || "Hata"}</div>`;
+                if (box) {
+                    box.textContent = "";
+                    const errDiv = document.createElement("div");
+                    errDiv.style.cssText = "color:#dc2626;font-weight:600;";
+                    errDiv.textContent = "Veriler alınamadı: " + (err.message || err.code || "Hata");
+                    box.appendChild(errDiv);
+                }
             }
         };
 
@@ -6453,26 +6675,43 @@
             const listeEl = document.getElementById("admTatilListe");
             const yil = String(document.getElementById("admTatilYil")?.value || new Date().getFullYear());
             if (!listeEl) return;
+            listeEl.textContent = "";
             const keys = Object.keys(window.adminTatilListesi || {}).filter(k => k.startsWith(yil + "-")).sort();
             if (!keys.length) {
-                listeEl.innerHTML = `<div class="banner-placeholder">${yil} yılı için işaretli tatil yok.</div>`;
+                const ph = document.createElement("div");
+                ph.className = "banner-placeholder";
+                ph.textContent = `${yil} yılı için işaretli tatil yok.`;
+                listeEl.appendChild(ph);
                 return;
             }
-            listeEl.innerHTML = keys.map(k => {
-                const t = window.adminTatilListesi[k];
-                const [yy, mm, dd] = k.split("-");
+            keys.forEach(k => {
+                const t = window.adminTatilListesi[k] || {};
+                const parts = k.split("-");
+                const yy = parts[0] || "";
+                const mm = parts[1] || "";
+                const dd = parts[2] || "";
                 const isDini = t.tur === "dini";
                 const bg = isDini ? "#dcfce7" : "#fee2e2";
                 const bd = isDini ? "#22c55e" : "#ef4444";
                 const turAd = isDini ? "Dini Tatil" : "Resmi Tatil";
                 const sureAd = t.sure === "yarim" ? "Yarım Gün (3 Sa)" : "Tam Gün (7,5 Sa)";
-                return `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-radius:8px;background:${bg};border-left:4px solid ${bd};font-size:11.5px;">
-                    <span><strong>${dd}.${mm}.${yy}</strong> — ${turAd} (${sureAd})</span>
-                    <button type="button" onclick="adminTatilSil('${k}')" style="border:none;background:#fff;color:#b91c1c;border-radius:6px;padding:2px 7px;font-weight:800;cursor:pointer;">Sil</button>
-                </div>`;
-            }).join("");
+                const row = document.createElement("div");
+                row.style.cssText = `display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-radius:8px;background:${bg};border-left:4px solid ${bd};font-size:11.5px;`;
+                const label = document.createElement("span");
+                const strong = document.createElement("strong");
+                strong.textContent = `${dd}.${mm}.${yy}`;
+                label.append(strong, document.createTextNode(` — ${turAd} (${sureAd})`));
+                const delBtn = document.createElement("button");
+                delBtn.type = "button";
+                delBtn.style.cssText = "border:none;background:#fff;color:#b91c1c;border-radius:6px;padding:2px 7px;font-weight:800;cursor:pointer;";
+                delBtn.textContent = "Sil";
+                delBtn.addEventListener("click", () => window.adminTatilSil(k));
+                row.append(label, delBtn);
+                listeEl.appendChild(row);
+            });
         };
         window.adminTatilEkle = function() {
+            if (!adminGirisYapildiMi) { alert("Önce panel girişi yapmalısınız."); return; }
             const tarih = document.getElementById("admTatilTarih")?.value;
             const sure = document.getElementById("admTatilSure")?.value || "tam";
             const tur = document.getElementById("admTatilTur")?.value || "resmi";
@@ -6484,6 +6723,7 @@
             window.adminTatilListesiniCiz();
         };
         window.adminTatilSil = function(tarih) {
+            if (!adminGirisYapildiMi) return;
             if (window.adminTatilListesi && window.adminTatilListesi[tarih]) {
                 delete window.adminTatilListesi[tarih];
                 window.adminTatilListesiniCiz();
@@ -6491,6 +6731,9 @@
         };
 
         window.adminTatilKaydet = async function(btn) {
+            if (!adminGirisYapildiMi) { alert("Önce panel girişi yapmalısınız."); return; }
+            await firebaseHazir;
+            if (!db) { alert("Veritabanı bağlantısı yapılandırılmamış."); return; }
             if (btn) { btn.disabled = true; btn.textContent = "Kaydediliyor..."; }
             try {
                 const yeniTatiller = JSON.parse(JSON.stringify(window.adminTatilListesi || {}));
@@ -6498,9 +6741,9 @@
                 if (typeof aktifVeri === "object" && aktifVeri) {
                     aktifVeri.resmiTatiller = yeniTatiller;
                 }
-                if (typeof vardiyaGunleriniCiz === "function" && aktifVardiyaKullanici) {
+                if (typeof vardiyaGunSatirlariniCiz === "function" && aktifVardiyaKullanici) {
                     const topla = mevcutCizelgeVerisiniTopla();
-                    vardiyaGunleriniCiz(topla.yil, topla.ay, topla.gunler);
+                    vardiyaGunSatirlariniCiz(new Date(topla.yil, topla.ay, 0).getDate(), topla.gunler, topla.haftaTatili);
                 }
                 alert("Resmi tatiller kaydedildi.");
             } catch (err) {
