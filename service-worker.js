@@ -1,7 +1,8 @@
-const CACHE_NAME = "bordroapp-v8";
+const CACHE_NAME = "bordroapp-v9";
 const STATIC_ASSETS = [
   "/",
   "/index.html",
+  "/firebase-config.js",
   "/site.webmanifest",
   "/browserconfig.xml",
   "/Logo.png",

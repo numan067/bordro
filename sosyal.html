@@ -117,19 +117,16 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+        import { loadFirebaseConfig } from "./firebase-config.js";
 
-        const firebaseConfig = {
-          apiKey: "AIzaSyCo4jvLP_6kSD0RS8tE5_qjNTveTQJGMDI",
-          authDomain: "bordroapp.firebaseapp.com",
-          projectId: "bordroapp",
-          storageBucket: "bordroapp.firebasestorage.app",
-          messagingSenderId: "495208822576",
-          appId: "1:495208822576:web:1c5b9a8e803ef5fcc7baf5",
-          measurementId: "G-6ZRKG9HG9J"
-        };
-
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
+        let db = null;
+        const firebaseHazir = (async () => {
+            const cfg = await loadFirebaseConfig();
+            if (!cfg) return false;
+            const app = initializeApp(cfg);
+            db = getFirestore(app);
+            return true;
+        })();
 
         const sosyalKeys = [
             { id: "servis", adi: "Servis Ücreti" },
@@ -154,6 +151,8 @@
             const thYil2 = document.getElementById("thYil2");
 
             try {
+                await firebaseHazir;
+                if (!db) return;
                 const docRef = doc(db, "ayarlar", "veriler");
                 const docSnap = await getDoc(docRef);
                 
@@ -164,17 +163,19 @@
                     thYil1.textContent = data.yil1 || "2025";
                     thYil2.textContent = data.yil2 || "2026";
 
-                    tbody.innerHTML = "";
+                    tbody.textContent = "";
                     sosyalKeys.forEach(item => {
                         let v1 = sosyalData[item.id] ? sosyalData[item.id]._yil1 || "-" : "-";
                         let v2 = sosyalData[item.id] ? sosyalData[item.id]._yil2 || "-" : "-";
-                        tbody.innerHTML += `
-                            <tr>
-                                <td>${item.adi}</td>
-                                <td>${v1}</td>
-                                <td>${v2}</td>
-                            </tr>
-                        `;
+                        const tr = document.createElement("tr");
+                        const tdAd = document.createElement("td");
+                        tdAd.textContent = item.adi;
+                        const tdV1 = document.createElement("td");
+                        tdV1.textContent = String(v1);
+                        const tdV2 = document.createElement("td");
+                        tdV2.textContent = String(v2);
+                        tr.append(tdAd, tdV1, tdV2);
+                        tbody.appendChild(tr);
                     });
                 }
             } catch (e) {
