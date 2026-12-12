@@ -1745,45 +1745,59 @@
     white-space: nowrap !important;
 }
 
-/* 2. Ay / Hafta Tatili / Sicil / Saat Ücreti tek satır 4'lü kart */
+/* 2. Ay / Hafta Tatili / Sicil / Saat Ücreti tek satır 4'lü kart (Hafta Tatili taşmadan sığar) */
 .shift-meta-4row {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 5px;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.56fr) minmax(0, 0.76fr) minmax(0, 0.76fr);
+    gap: 4px;
     margin-bottom: 10px;
     align-items: stretch;
 }
 .shift-meta-card {
     background: #f8fafc;
     border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    padding: 6px 5px;
+    border-radius: 9px;
+    padding: 5px 4px;
     min-width: 0;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
 }
 .shift-meta-card .field-label {
-    font-size: 9.5px;
+    font-size: 9px;
     font-weight: 800;
     color: #475569;
-    margin: 0 0 4px;
+    margin: 0 0 3px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     line-height: 1.1;
+    letter-spacing: -0.02em;
 }
 .shift-meta-card .select-control,
 .shift-meta-card .input-control {
     width: 100%;
     min-width: 0;
-    height: 32px;
-    padding: 4px 4px;
-    font-size: 11.5px;
+    height: 31px;
+    padding: 4px 3px;
+    font-size: 11px;
     font-weight: 700;
     border-radius: 7px;
     background: #ffffff;
     font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+}
+.shift-meta-card .select-control {
+    appearance: none;
+    -webkit-appearance: none;
+    padding: 4px 14px 4px 4px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%23475569' d='M1 1l4 4 4-4' stroke='%23475569' stroke-width='1.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 4px center;
+    background-size: 8px 5px;
+}
+.shift-meta-card .input-control {
+    text-align: center;
 }
 
 /* 3. Liste / Takvim görünüm seçici */
@@ -1866,7 +1880,7 @@
     gap: 4px;
 }
 .shift-cal-empty {
-    min-height: 64px;
+    min-height: 74px;
     border-radius: 9px;
     background: #f8fafc;
     border: 1px dashed #e2e8f0;
@@ -1876,12 +1890,13 @@
     border: 1px solid #dbe3ef;
     background: #ffffff;
     border-radius: 9px;
-    min-height: 64px;
-    padding: 4px 2px;
+    min-height: 74px;
+    padding: 3px 2px 4px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
+    gap: 2px;
     cursor: pointer;
     text-align: center;
     transition: transform 0.12s ease, border-color 0.15s ease;
@@ -1893,16 +1908,16 @@
     transform: scale(0.96);
 }
 .shift-cal-cell.cal-tatil {
-    background: #ffe4e6;
-    border-color: #fb7185;
+    background: #fff1f2;
+    border-color: #fda4af;
 }
 .shift-cal-cell.cal-izin {
-    background: #fef9c3;
-    border-color: #eab308;
+    background: #fefce8;
+    border-color: #facc15;
 }
 .shift-cal-cell.cal-sendika {
-    background: #ffedd5;
-    border-color: #f97316;
+    background: #fff7ed;
+    border-color: #fdba74;
 }
 .shift-cal-cell.cal-has-mesai {
     border: 1.8px solid #059669;
@@ -1923,10 +1938,11 @@
     align-items: center;
     justify-content: space-between;
     padding: 0 3px;
-    font-size: 10.5px;
+    font-size: 10px;
     font-weight: 800;
     color: #334155;
     font-variant-numeric: tabular-nums;
+    line-height: 1.1;
 }
 .cal-holiday-tag {
     font-size: 8px;
@@ -1937,34 +1953,77 @@
 }
 .cal-holiday-tag.resmi { background: #fee2e2; color: #991b1b; }
 .cal-holiday-tag.dini { background: #dcfce7; color: #166534; }
-.cal-shift-lbl {
-    font-size: 9.5px;
-    font-weight: 800;
-    color: #1e293b;
-    line-height: 1.1;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 100%;
+.cal-center-slot {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 22px;
 }
-.cal-tatil .cal-shift-lbl { color: #9f1239; }
-.cal-izin .cal-shift-lbl { color: #854d0e; }
-.cal-sendika .cal-shift-lbl { color: #9a3412; }
 .cal-mesai-big {
-    font-size: 17px;
+    font-size: 16.5px;
     font-weight: 900;
     color: #047857;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+.cal-eksik-mini {
+    font-size: 9px;
+    font-weight: 800;
+    color: #6d28d9;
     line-height: 1.05;
-    letter-spacing: -0.02em;
     font-variant-numeric: tabular-nums;
     margin-top: 1px;
 }
-.cal-eksik-mini {
-    font-size: 8.5px;
-    font-weight: 800;
-    color: #6d28d9;
+.cal-shift-box {
+    min-width: 24px;
+    height: 21px;
+    padding: 0 4px;
+    border-radius: 5px;
+    font-size: 9.5px;
+    font-weight: 900;
     line-height: 1;
-    font-variant-numeric: tabular-nums;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.16);
+}
+.cal-shift-box.shift-v1 {
+    background: #1d4ed8;
+    color: #ffffff;
+    border: 1px solid #1e40af;
+}
+.cal-shift-box.shift-v2 {
+    background: #7c3aed;
+    color: #ffffff;
+    border: 1px solid #6d28d9;
+}
+.cal-shift-box.shift-v3 {
+    background: #0f172a;
+    color: #ffffff;
+    border: 1px solid #020617;
+}
+.cal-shift-box.shift-izin {
+    background: #ca8a04;
+    color: #ffffff;
+    border: 1px solid #a16207;
+}
+.cal-shift-box.shift-tatil {
+    background: #e11d48;
+    color: #ffffff;
+    border: 1px solid #be123c;
+}
+.cal-shift-box.shift-sendika {
+    background: #ea580c;
+    color: #ffffff;
+    border: 1px solid #c2410c;
 }
 .cal-hint-bar {
     font-size: 11px;
@@ -2001,26 +2060,32 @@
 .cal-edit-opt.opt-tatil.active { background: #e11d48; border-color: #be123c; color: #ffffff; }
 .cal-edit-opt.opt-sendika.active { background: #ea580c; border-color: #c2410c; color: #ffffff; }
 
-/* 6. Sosyal Yardımlar: Üstte sadece tarih başlığı + 2 bölme + büyük punto rakamlar */
+/* 6. Sosyal Yardımlar: Çok sıkı aralık + üstte sadece tarih + 2 bölme + büyük punto rakamlar */
+#view-benefits .card {
+    padding: 8px 9px;
+}
+#view-benefits .card-title-row {
+    margin-bottom: 5px;
+}
 .benefit-head-row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 96px 96px;
-    gap: 6px;
+    grid-template-columns: minmax(0, 1fr) 92px 92px;
+    gap: 4px;
     align-items: center;
-    padding: 7px 6px;
+    padding: 4px 5px;
     background: #f1f5f9;
     border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    margin-bottom: 6px;
+    border-radius: 7px;
+    margin-bottom: 2px;
 }
 .benefit-head-spacer {
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 700;
     color: #64748b;
 }
 .benefit-head-date {
     text-align: center;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 800;
     color: #1e293b;
     white-space: nowrap;
@@ -2031,22 +2096,28 @@
 }
 .benefit-item {
     display: grid !important;
-    grid-template-columns: minmax(0, 1fr) 96px 96px !important;
-    gap: 6px !important;
+    grid-template-columns: minmax(0, 1fr) 92px 92px !important;
+    gap: 4px !important;
     align-items: center !important;
-    padding: 9px 6px !important;
+    padding: 2.5px 4px !important;
     border-bottom: 1px solid var(--border);
+}
+#view-benefits .benefit-name {
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1.12;
+    color: #1e293b;
 }
 .benefit-val-cell {
     text-align: center;
-    font-size: 16px;
+    font-size: 15.5px;
     font-weight: 800;
     color: #0f172a;
     background: #f8fafc;
     border: 1px solid #e2e8f0;
-    border-radius: 9px;
-    padding: 7px 4px;
-    line-height: 1.15;
+    border-radius: 6px;
+    padding: 3px 3px;
+    line-height: 1.08;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
     overflow: hidden;
@@ -2060,12 +2131,12 @@
 @media (max-width: 390px) {
     .benefit-head-row,
     .benefit-item {
-        grid-template-columns: minmax(0, 1fr) 82px 82px !important;
-        gap: 4px !important;
+        grid-template-columns: minmax(0, 1fr) 80px 80px !important;
+        gap: 3px !important;
     }
     .benefit-val-cell {
         font-size: 14.5px;
-        padding: 6px 3px;
+        padding: 2.5px 2px;
     }
 }
 
@@ -2153,6 +2224,96 @@
     color: #0f172a;
     line-height: 1.5;
     padding: 6px 2px;
+}
+
+/* 9. Mesajlar - Yönetici Yanıtı kutusu ve yanıt formu */
+.admin-reply-box {
+    margin-top: 7px;
+    padding: 7px 9px;
+    background: #eef2ff;
+    border: 1px solid #c7d2fe;
+    border-left: 3.5px solid #4c2fd0;
+    border-radius: 8px;
+}
+.admin-reply-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 3px;
+}
+.admin-reply-title {
+    font-size: 11px;
+    font-weight: 800;
+    color: #312e81;
+}
+.admin-reply-date {
+    font-size: 10px;
+    font-weight: 600;
+    color: #64748b;
+    white-space: nowrap;
+}
+.admin-reply-body {
+    font-size: 12.5px;
+    line-height: 1.4;
+    color: #1e293b;
+    white-space: pre-wrap;
+}
+.admin-reply-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+.admin-reply-toggle-btn {
+    border: 1px solid #c7d2fe;
+    background: #eef2ff;
+    color: #3730a3;
+    border-radius: 7px;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+}
+.admin-reply-editor {
+    margin-top: 7px;
+    padding-top: 7px;
+    border-top: 1px dashed #cbd5e1;
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+}
+.admin-reply-editor.open {
+    display: flex;
+}
+.admin-reply-textarea {
+    width: 100%;
+    min-height: 62px;
+    padding: 7px 9px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-family: inherit;
+    resize: vertical;
+    background: #ffffff;
+    color: #0f172a;
+}
+.admin-reply-form-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+.admin-reply-save-btn {
+    border: none;
+    background: linear-gradient(135deg, #2e1b87, #4c2fd0);
+    color: #ffffff;
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
 }
 </style></head>
 <body>
@@ -2444,9 +2605,6 @@
                     <span id="sosyalBaslikRozet" style="display:none;">2026 / 2027</span>
                 </div>
 
-                <div class="field-group">
-                    <input type="text" id="yardimAramaInput" class="input-control" placeholder="Yardım adı ara (Örn: Servis, Bayram, İzin)...">
-                </div>
                 <div class="benefit-head-row" aria-hidden="true">
                     <span class="benefit-head-spacer"></span>
                     <span class="benefit-head-date" id="sosyalTarihBaslik1">2026</span>
@@ -4361,7 +4519,8 @@
         }
 
         function sosyalYardimlariCiz() {
-            const arama = (document.getElementById("yardimAramaInput").value || "").toLocaleLowerCase("tr").trim();
+            const aramaInput = document.getElementById("yardimAramaInput");
+            const arama = ((aramaInput && aramaInput.value) || "").toLocaleLowerCase("tr").trim();
             const yil1 = aktifVeri.yil1 || "2026";
             const yil2 = aktifVeri.yil2 || "2027";
 
@@ -4375,9 +4534,9 @@
             const listeEl = document.getElementById("sosyalYardimListe");
             listeEl.textContent = "";
 
-            const filtreli = sosyalTanimlar.filter(item =>
-                item.adi.toLocaleLowerCase("tr").includes(arama)
-            );
+            const filtreli = arama
+                ? sosyalTanimlar.filter(item => item.adi.toLocaleLowerCase("tr").includes(arama))
+                : sosyalTanimlar;
 
             filtreli.forEach(item => {
                 const kayit = sosyalKayitlari[item.id] || {};
@@ -5230,7 +5389,8 @@
             const gunSayisi = new Date(yil, ay, 0).getDate();
             const ayPadded = String(ay).padStart(2, "0");
             const ilkGunIdx = (new Date(yil, ay - 1, 1).getDay() + 6) % 7; // Pzt = 0
-            const kisaEtiket = { v1: "1.V", v2: "2.V", v3: "3.V", izin: "S.İzin", tatil: "H.Tatili", sendika: "Sendika" };
+            const kisaEtiket = { v1: "1.V", v2: "2.V", v3: "3.V", izin: "İzin", tatil: "Tatil", sendika: "Send." };
+            const kutuSinifi = { v1: "shift-v1", v2: "shift-v2", v3: "shift-v3", izin: "shift-izin", tatil: "shift-tatil", sendika: "shift-sendika" };
 
             grid.textContent = "";
             for (let b = 0; b < ilkGunIdx; b++) {
@@ -5271,24 +5431,26 @@
                     top.appendChild(tag);
                 }
 
-                const shiftLbl = document.createElement("div");
-                shiftLbl.className = "cal-shift-lbl";
-                shiftLbl.textContent = kisaEtiket[secim] || secim;
-
-                cell.append(top, shiftLbl);
-
+                const centerSlot = document.createElement("div");
+                centerSlot.className = "cal-center-slot";
                 if (mesaiVal > 0) {
                     const mesaiEl = document.createElement("div");
                     mesaiEl.className = "cal-mesai-big";
                     mesaiEl.textContent = `+${mesaiVal}s`;
-                    cell.appendChild(mesaiEl);
-                } else if (eksikVal > 0) {
+                    centerSlot.appendChild(mesaiEl);
+                }
+                if (eksikVal > 0) {
                     const eksikEl = document.createElement("div");
                     eksikEl.className = "cal-eksik-mini";
                     eksikEl.textContent = `-${eksikVal}s`;
-                    cell.appendChild(eksikEl);
+                    centerSlot.appendChild(eksikEl);
                 }
 
+                const shiftBox = document.createElement("div");
+                shiftBox.className = "cal-shift-box " + (kutuSinifi[secim] || "shift-v1");
+                shiftBox.textContent = kisaEtiket[secim] || secim;
+
+                cell.append(top, centerSlot, shiftBox);
                 grid.appendChild(cell);
             }
         }
@@ -6642,7 +6804,7 @@
             window.scrollTo({ top: 0, behavior: "smooth" });
         };
 
-        document.getElementById("yardimAramaInput").addEventListener("input", sosyalYardimlariCiz);
+        document.getElementById("yardimAramaInput")?.addEventListener("input", sosyalYardimlariCiz);
         document.getElementById("refreshBtn")?.addEventListener("click", () => verileriGetir(true));
 
         yilSecenekleriniDoldur();
@@ -6699,6 +6861,29 @@
             }
         });
 
+        function yoneticiYanitiKutusuOlustur(m) {
+            const yanitMetni = (m && m.yoneticiYaniti ? String(m.yoneticiYaniti) : "").trim();
+            if (!yanitMetni) return null;
+            const box = document.createElement("div");
+            box.className = "admin-reply-box";
+            const head = document.createElement("div");
+            head.className = "admin-reply-head";
+            const title = document.createElement("span");
+            title.className = "admin-reply-title";
+            title.textContent = "Yönetici Yanıtı";
+            const dt = document.createElement("span");
+            dt.className = "admin-reply-date";
+            dt.textContent = m.yoneticiYanitTarihi && !Number.isNaN(Date.parse(m.yoneticiYanitTarihi))
+                ? new Date(m.yoneticiYanitTarihi).toLocaleString("tr-TR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })
+                : "";
+            head.append(title, dt);
+            const body = document.createElement("div");
+            body.className = "admin-reply-body";
+            body.textContent = yanitMetni;
+            box.append(head, body);
+            return box;
+        }
+
         window.adminMesajSil = async function(id) {
             if (!adminGirisYapildiMi || !confirm("Bu mesaj silinsin mi?")) return;
             try {
@@ -6706,7 +6891,28 @@
                 if (!db) throw new Error("Veritabanı bağlantısı yapılandırılmamış.");
                 await deleteDoc(doc(db, "mesajlar", id));
                 adminMesajlariYukle();
+                genelMesajlariYukle();
             } catch (err) { alert("Silinemedi: " + err.message); }
+        };
+
+        window.adminMesajYanitKaydet = async function(id, metin, btn) {
+            if (!adminGirisYapildiMi) return;
+            const temiz = String(metin || "").trim();
+            if (btn) btn.disabled = true;
+            try {
+                await firebaseHazir;
+                if (!db) throw new Error("Veritabanı bağlantısı yapılandırılmamış.");
+                await setDoc(doc(db, "mesajlar", id), {
+                    yoneticiYaniti: temiz,
+                    yoneticiYanitTarihi: temiz ? new Date().toISOString() : ""
+                }, { merge: true });
+                await adminMesajlariYukle();
+                genelMesajlariYukle();
+            } catch (err) {
+                alert("Yanıt kaydedilemedi: " + (err.code || err.message));
+            } finally {
+                if (btn) butonKilidiniAc(btn);
+            }
         };
 
         window.adminMesajlariYukle = async function() {
@@ -6735,22 +6941,94 @@
                 liste.forEach(m => {
                     const card = document.createElement("div");
                     card.className = "user-item-card";
+                    const mevcutYanit = (m.yoneticiYaniti ? String(m.yoneticiYaniti) : "").trim();
+
                     const top = document.createElement("div");
                     top.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:6px;";
                     const who = document.createElement("strong");
                     who.textContent = m.adSoyad || "İsimsiz";
+
+                    const actions = document.createElement("div");
+                    actions.className = "admin-reply-actions";
+
+                    const replyToggleBtn = document.createElement("button");
+                    replyToggleBtn.type = "button";
+                    replyToggleBtn.className = "admin-reply-toggle-btn";
+                    replyToggleBtn.textContent = mevcutYanit ? "Yanıtı Düzenle" : "Yanıtla";
+
                     const del = document.createElement("button");
                     del.type = "button"; del.className = "danger-action-btn"; del.style.padding = "3px 8px"; del.textContent = "Sil";
                     del.onclick = () => adminMesajSil(m.id);
-                    top.append(who, del);
+
+                    actions.append(replyToggleBtn, del);
+                    top.append(who, actions);
+
                     const meta = document.createElement("div");
                     meta.style.cssText = "font-size:10.5px;color:var(--muted);margin:2px 0 5px;";
                     const t = m.tarih && !Number.isNaN(Date.parse(m.tarih)) ? new Date(m.tarih).toLocaleString("tr-TR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}) : "-";
                     meta.textContent = t + (m.email ? " · " + m.email : "");
+
                     const body = document.createElement("div");
                     body.style.cssText = "font-size:12.5px;white-space:pre-wrap;";
                     body.textContent = m.mesaj || "";
+
                     card.append(top, meta, body);
+
+                    const yanitKutusu = yoneticiYanitiKutusuOlustur(m);
+                    if (yanitKutusu) card.appendChild(yanitKutusu);
+
+                    const editor = document.createElement("div");
+                    editor.className = "admin-reply-editor";
+
+                    const ta = document.createElement("textarea");
+                    ta.className = "admin-reply-textarea";
+                    ta.placeholder = "Yönetici yanıtını yazın...";
+                    ta.value = mevcutYanit;
+
+                    const bar = document.createElement("div");
+                    bar.className = "admin-reply-form-bar";
+
+                    const saveBtn = document.createElement("button");
+                    saveBtn.type = "button";
+                    saveBtn.className = "admin-reply-save-btn";
+                    saveBtn.textContent = "Yanıtı Gönder";
+                    saveBtn.onclick = () => {
+                        if (!ta.value.trim()) {
+                            ta.focus();
+                            return;
+                        }
+                        window.adminMesajYanitKaydet(m.id, ta.value, saveBtn);
+                    };
+
+                    const cancelBtn = document.createElement("button");
+                    cancelBtn.type = "button";
+                    cancelBtn.className = "admin-reply-toggle-btn";
+                    cancelBtn.textContent = "Vazgeç";
+                    cancelBtn.onclick = () => editor.classList.remove("open");
+
+                    bar.append(saveBtn, cancelBtn);
+
+                    if (mevcutYanit) {
+                        const clearBtn = document.createElement("button");
+                        clearBtn.type = "button";
+                        clearBtn.className = "danger-action-btn";
+                        clearBtn.style.padding = "5px 9px";
+                        clearBtn.textContent = "Yanıtı Sil";
+                        clearBtn.onclick = () => {
+                            if (confirm("Yönetici yanıtı silinsin mi?")) {
+                                window.adminMesajYanitKaydet(m.id, "", clearBtn);
+                            }
+                        };
+                        bar.appendChild(clearBtn);
+                    }
+
+                    editor.append(ta, bar);
+                    replyToggleBtn.onclick = () => {
+                        editor.classList.toggle("open");
+                        if (editor.classList.contains("open")) ta.focus();
+                    };
+
+                    card.appendChild(editor);
                     el.appendChild(card);
                 });
             } catch (err) {
@@ -6809,6 +7087,8 @@
                     body.style.cssText = "font-size:12.5px;line-height:1.4;white-space:pre-wrap;";
                     body.textContent = m.mesaj || "";
                     card.append(top, body);
+                    const yanitKutusu = yoneticiYanitiKutusuOlustur(m);
+                    if (yanitKutusu) card.appendChild(yanitKutusu);
                     el.appendChild(card);
                 });
             } catch (err) {
