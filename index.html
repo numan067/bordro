@@ -4414,7 +4414,8 @@
 
                 let brut = (su * gs) + servisBrut;
 
-                if (ay === 4 || ay === 7 || ay === 10) {
+                // Nisan (4), Temmuz (7), Ekim (10) ve Aralık (12) aylarında ikramiye eklenir
+                if (ay === 4 || ay === 7 || ay === 10 || ay === 12) {
                     brut += su * 30 * 7.5;
                 }
 
@@ -4461,6 +4462,7 @@
                     ? `<strong>${d.etiket} Vergi Dilimi:</strong> ${ayListesi.join(", ")}`
                     : `<strong>${d.etiket} Vergi Dilimi:</strong> Bu yıl girilmedi`;
             });
+            satirlar.push(`<strong>İkramiye Ayları:</strong> Nisan, Temmuz, Ekim, Aralık`);
             aciklamaEl.innerHTML = satirlar.join("<br>");
         };
 
