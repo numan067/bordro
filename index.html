@@ -2315,6 +2315,256 @@
     cursor: pointer;
     font-family: inherit;
 }
+
+/* 10. Üst başlıkta Mesajlar + Ana Ekrana Ekle kartları */
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+}
+.header-action-card {
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 10px;
+    padding: 6px 9px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    font-family: inherit;
+    line-height: 1.15;
+    transition: background-color 0.15s ease, transform 0.12s ease;
+}
+.header-action-card:active {
+    transform: scale(0.96);
+}
+.header-action-card.install-card {
+    background: rgba(16, 185, 129, 0.28);
+    border-color: rgba(167, 243, 208, 0.55);
+}
+@media (max-width: 390px) {
+    .header-action-card {
+        padding: 5px 7px;
+        font-size: 10px;
+        gap: 3px;
+    }
+}
+
+/* 11. Duyuru Çoklu Fotoğraf Slaytı */
+.banner-slider {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    background: #eef2ff;
+    touch-action: pan-y;
+}
+.banner-slider-track {
+    display: flex;
+    width: 100%;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+}
+.banner-slide {
+    flex: 0 0 100%;
+    width: 100%;
+    min-width: 100%;
+}
+.banner-slide img {
+    width: 100%;
+    height: 190px;
+    max-height: 240px;
+    object-fit: cover;
+    display: block;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+.banner-nav-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    background: rgba(15, 23, 42, 0.48);
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 3;
+    padding: 0;
+}
+.banner-nav-btn.prev { left: 7px; }
+.banner-nav-btn.next { right: 7px; }
+.banner-dots {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    z-index: 3;
+    pointer-events: auto;
+}
+.banner-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    border: none;
+    padding: 0;
+    background: rgba(255, 255, 255, 0.55);
+    cursor: pointer;
+    transition: width 0.2s ease, background-color 0.2s ease;
+}
+.banner-dot.active {
+    width: 18px;
+    background: #ffffff;
+}
+.banner-counter {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    background: rgba(15, 23, 42, 0.58);
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 7px;
+    font-variant-numeric: tabular-nums;
+    z-index: 3;
+}
+
+/* Admin çoklu duyuru fotoğrafı yöneticisi */
+.adm-slide-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 10px;
+    margin-bottom: 10px;
+}
+.adm-slide-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+}
+.adm-slide-title {
+    font-size: 12px;
+    font-weight: 800;
+    color: #1e293b;
+}
+.adm-slide-count {
+    font-size: 11px;
+    font-weight: 700;
+    color: #4c2fd0;
+}
+.adm-slide-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+    align-items: end;
+    margin-bottom: 8px;
+}
+.adm-slide-add-btn {
+    border: none;
+    background: linear-gradient(135deg, #059669, #10b981);
+    color: #ffffff;
+    border-radius: 9px;
+    padding: 9px 12px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+}
+.adm-slide-url-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+.adm-slide-url-btn {
+    border: 1px solid #c7d2fe;
+    background: #eef2ff;
+    color: #3730a3;
+    border-radius: 9px;
+    padding: 0 11px;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+}
+.adm-slide-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.adm-slide-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 6px;
+}
+.adm-slide-thumb {
+    width: 68px;
+    height: 46px;
+    border-radius: 7px;
+    object-fit: cover;
+    background: #eef2ff;
+    border: 1px solid #dbe3ef;
+    flex-shrink: 0;
+}
+.adm-slide-meta {
+    flex: 1;
+    min-width: 0;
+}
+.adm-slide-label {
+    font-size: 12px;
+    font-weight: 800;
+    color: #0f172a;
+}
+.adm-slide-sub {
+    font-size: 10.5px;
+    color: #64748b;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.adm-slide-item-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+}
+.adm-slide-move-btn {
+    width: 26px;
+    height: 26px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    padding: 0;
+}
 </style></head>
 <body>
 
@@ -2330,7 +2580,10 @@
                 </div>
             </div>
             
-        <div class="header-actions"><button type="button" onclick="mesajEkraninaGit()" style="background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:10px;padding:7px 11px;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px;">💬 Mesajlar</button></div>
+        <div class="header-actions">
+            <button type="button" id="headerPwaInstallBtn" class="header-action-card install-card" onclick="uygulamayiYukle()">📲 Ana Ekrana Ekle</button>
+            <button type="button" class="header-action-card" onclick="mesajEkraninaGit()">💬 Mesajlar</button>
+        </div>
         </div>
         <div class="status-strip">
             <div>
@@ -2920,18 +3173,25 @@
                         <label class="field-label" for="admDuyuru3">Duyuru Satırı 3</label>
                         <div style="display:flex;gap:6px;align-items:center;"><input type="text" id="admDuyuru3" class="input-control"><input type="color" id="admDuyuruRenk3" value="#d97706" title="Satır 3 rengi" style="width:42px;height:38px;padding:2px;border:1px solid #cbd5e1;border-radius:8px;cursor:pointer;flex-shrink:0;"></div>
                     </div>
-                    <div class="two-col">
-                        <div class="field-group">
-                            <label class="field-label" for="admDuyuruDosya">Cihazdan Görsel Yükle (Oto Sıkıştırma)</label>
-                            <input type="file" id="admDuyuruDosya" accept="image/*" class="input-control" style="padding:5px; font-size:11px;" onchange="adminGorselDosyaSecildi(this)">
+                    <div class="adm-slide-box">
+                        <div class="adm-slide-header">
+                            <span class="adm-slide-title">🖼️ Duyuru Fotoğrafları (Slayt)</span>
+                            <span class="adm-slide-count" id="admDuyuruFotoSayac">0 fotoğraf</span>
                         </div>
-                        <div class="field-group">
-                            <label class="field-label" for="admDuyuruFoto">Görsel URL / Veri</label>
-                            <input type="text" id="admDuyuruFoto" class="input-control" placeholder="https://..." oninput="adminGorselOnizlemeGuncelle()">
+                        <div class="adm-slide-toolbar">
+                            <div class="field-group" style="margin:0;">
+                                <label class="field-label" for="admDuyuruSlaytSaniye">Geçiş Süresi (Saniye)</label>
+                                <input type="number" id="admDuyuruSlaytSaniye" class="input-control" min="1" max="60" step="1" value="4" placeholder="Örn: 4">
+                            </div>
+                            <button type="button" class="adm-slide-add-btn" onclick="document.getElementById('admDuyuruDosya').click()">+ Fotoğraf Ekle</button>
+                            <input type="file" id="admDuyuruDosya" accept="image/*" multiple style="display:none;" onchange="adminGorselDosyaSecildi(this)">
                         </div>
-                    </div>
-                    <div class="preview-box" id="admGorselOnizleme">
-                        <span style="font-size:11.5px; color:var(--muted);">Görsel önizlemesi</span>
+                        <div class="adm-slide-url-row">
+                            <input type="text" id="admDuyuruFoto" class="input-control" placeholder="Veya görsel URL yapıştırın (https://...)">
+                            <button type="button" class="adm-slide-url-btn" onclick="adminGorselUrlEkle()">+ URL Ekle</button>
+                        </div>
+                        <div id="admGorselDurum" style="font-size:11px; color:var(--muted); margin-bottom:6px;">Tek fotoğraf eklenirse sabit görünür; 2 ve üzeri fotoğrafta seçilen saniyede otomatik slayt olur.</div>
+                        <div class="adm-slide-list" id="admGorselOnizleme"></div>
                     </div>
                     <button type="button" class="primary-action-btn" onclick="adminAyarKaydet('duyuru')">Duyuruları Kaydet</button>
                 </div>
@@ -6219,18 +6479,18 @@
             });
         }
 
-        async function gorseliSikistir(dosya) {
+        async function gorseliSikistir(dosya, maxKarakter = 140000) {
             if (!dosya.type.startsWith("image/")) {
                 throw new Error("Lütfen geçerli bir görsel dosyası seçin.");
             }
             const hamDataUrl = await dosyayiDataUrlOku(dosya);
             const img = await gorseliYukle(hamDataUrl);
 
-            let maxGenislik = 960;
-            let kalite = 0.78;
+            let maxGenislik = 860;
+            let kalite = 0.76;
             let sonucDataUrl = "";
 
-            for (let deneme = 0; deneme < 6; deneme++) {
+            for (let deneme = 0; deneme < 8; deneme++) {
                 let hedefGenislik = img.width || maxGenislik;
                 let hedefYukseklik = img.height || Math.round((hedefGenislik * 9) / 16);
 
@@ -6249,76 +6509,178 @@
 
                 sonucDataUrl = canvas.toDataURL("image/jpeg", kalite);
 
-                if (sonucDataUrl.length <= MAX_FIRESTORE_GORSEL_KARAKTER) {
+                if (sonucDataUrl.length <= maxKarakter) {
                     const yaklasikKb = Math.round((sonucDataUrl.length * 0.75) / 1024);
                     return {
                         dataUrl: sonucDataUrl,
-                        bilgi: `Sıkıştırıldı: ${hedefGenislik}x${hedefYukseklik}px (~${yaklasikKb} KB, JPEG)`
+                        bilgi: `${hedefGenislik}x${hedefYukseklik}px (~${yaklasikKb} KB)`
                     };
                 }
 
-                if (kalite > 0.45) {
+                if (kalite > 0.42) {
                     kalite = Number((kalite - 0.12).toFixed(2));
                 } else {
-                    maxGenislik = Math.max(540, Math.round(maxGenislik * 0.78));
-                    kalite = 0.65;
+                    maxGenislik = Math.max(460, Math.round(maxGenislik * 0.78));
+                    kalite = 0.62;
                 }
             }
             throw new Error("Görsel boyutu çok büyük; lütfen daha küçük bir görsel seçin.");
         }
 
+        let adminDuyuruFotolar = [];
+        let duyuruSlaytTimer = null;
+        let duyuruSlaytIdx = 0;
+
+        function duyuruFotoListesiniCikar(veri) {
+            const d = veri || {};
+            const hamListe = Array.isArray(d.duyuruFotolar)
+                ? d.duyuruFotolar
+                : (d.duyuruFoto ? [d.duyuruFoto] : []);
+            const temiz = [];
+            hamListe.forEach(item => {
+                const u = guvenliGorselUrl(item);
+                if (u) temiz.push(u);
+            });
+            return temiz;
+        }
+
+        function duyuruSlaytSuresiAl(veri) {
+            const ham = Number(veri && veri.duyuruSlaytSaniye);
+            if (!Number.isFinite(ham) || ham < 1) return 4;
+            return Math.min(60, Math.round(ham));
+        }
+
         window.adminGorselDosyaSecildi = async function(input) {
-            const file = input.files && input.files[0];
-            if (!file) return;
-            const box = document.getElementById("admGorselOnizleme");
-            box.innerHTML = `<span style="font-size:11.5px; color:var(--muted);">Görsel sıkıştırılıyor...</span>`;
+            const dosyalar = Array.from((input && input.files) || []);
+            if (!dosyalar.length) return;
+            const durumEl = document.getElementById("admGorselDurum");
+            if (durumEl) durumEl.textContent = `${dosyalar.length} görsel sıkıştırılıyor...`;
             try {
-                const sikistirilmis = await gorseliSikistir(file);
-                document.getElementById("admDuyuruFoto").value = sikistirilmis.dataUrl;
-                adminGorselOnizlemeGuncelle(sikistirilmis.bilgi);
+                let mevcutToplam = adminDuyuruFotolar.reduce((t, u) => t + (u.startsWith("data:") ? u.length : 0), 0);
+                for (const file of dosyalar) {
+                    const sikistirilmis = await gorseliSikistir(file, 140000);
+                    if (mevcutToplam + sikistirilmis.dataUrl.length > 820000) {
+                        throw new Error("Toplam görsel boyutu veritabanı sınırına ulaştı. Daha fazla fotoğraf için bazı görselleri silin veya URL kullanın.");
+                    }
+                    adminDuyuruFotolar.push(sikistirilmis.dataUrl);
+                    mevcutToplam += sikistirilmis.dataUrl.length;
+                }
+                if (durumEl) durumEl.textContent = "Görsel eklendi. Değişiklikleri uygulamak için 'Duyuruları Kaydet'e basın.";
             } catch (err) {
                 alert(err.message);
-                input.value = "";
+                if (durumEl) durumEl.textContent = err.message;
+            } finally {
+                if (input) input.value = "";
                 adminGorselOnizlemeGuncelle();
             }
         };
 
-        window.adminGorselOnizlemeGuncelle = function(bilgi = "") {
-            const val = (document.getElementById("admDuyuruFoto").value || "").trim();
-            const box = document.getElementById("admGorselOnizleme");
-            box.textContent = "";
-            if (!val) {
-                const span = document.createElement("span");
-                span.style.cssText = "font-size:11.5px; color:var(--muted);";
-                span.textContent = "Görsel önizlemesi";
-                box.appendChild(span);
-                return;
-            }
+        window.adminGorselUrlEkle = function() {
+            const inp = document.getElementById("admDuyuruFoto");
+            const val = (inp && inp.value || "").trim();
+            if (!val) return;
             const guvenliUrl = guvenliGorselUrl(val);
             if (!guvenliUrl) {
-                const span = document.createElement("span");
-                span.style.cssText = "font-size:11.5px; color:var(--danger);";
-                span.textContent = "Geçersiz görsel adresi (yalnızca http/https veya görsel veri adresi desteklenir)";
+                alert("Geçersiz görsel adresi. Yalnızca http/https veya geçerli görsel verisi kullanın.");
+                return;
+            }
+            adminDuyuruFotolar.push(guvenliUrl);
+            inp.value = "";
+            const durumEl = document.getElementById("admGorselDurum");
+            if (durumEl) durumEl.textContent = "URL eklendi. Değişiklikleri uygulamak için 'Duyuruları Kaydet'e basın.";
+            adminGorselOnizlemeGuncelle();
+        };
+
+        window.adminGorselSil = function(idx) {
+            if (idx < 0 || idx >= adminDuyuruFotolar.length) return;
+            adminDuyuruFotolar.splice(idx, 1);
+            adminGorselOnizlemeGuncelle();
+        };
+
+        window.adminGorselTasi = function(idx, yon) {
+            const yeniIdx = idx + yon;
+            if (yeniIdx < 0 || yeniIdx >= adminDuyuruFotolar.length) return;
+            const gecici = adminDuyuruFotolar[idx];
+            adminDuyuruFotolar[idx] = adminDuyuruFotolar[yeniIdx];
+            adminDuyuruFotolar[yeniIdx] = gecici;
+            adminGorselOnizlemeGuncelle();
+        };
+
+        window.adminGorselOnizlemeGuncelle = function() {
+            const box = document.getElementById("admGorselOnizleme");
+            const sayac = document.getElementById("admDuyuruFotoSayac");
+            if (sayac) {
+                const n = adminDuyuruFotolar.length;
+                sayac.textContent = n === 0 ? "0 fotoğraf" : (n === 1 ? "1 fotoğraf (Sabit)" : `${n} fotoğraf (Slayt)`);
+            }
+            if (!box) return;
+            box.textContent = "";
+            if (!adminDuyuruFotolar.length) {
+                const span = document.createElement("div");
+                span.className = "banner-placeholder";
+                span.style.padding = "12px 8px";
+                span.textContent = "Henüz duyuru fotoğrafı eklenmemiş. '+ Fotoğraf Ekle' ile ekleyebilirsiniz.";
                 box.appendChild(span);
                 return;
             }
-            const img = document.createElement("img");
-            img.src = guvenliUrl;
-            img.alt = "Önizleme";
-            img.onerror = () => {
-                box.textContent = "";
-                const errSpan = document.createElement("span");
-                errSpan.style.cssText = "font-size:11.5px; color:var(--danger);";
-                errSpan.textContent = "Görsel yüklenemedi";
-                box.appendChild(errSpan);
-            };
-            box.appendChild(img);
-            if (bilgi) {
+            adminDuyuruFotolar.forEach((url, idx) => {
+                const item = document.createElement("div");
+                item.className = "adm-slide-item";
+
+                const img = document.createElement("img");
+                img.className = "adm-slide-thumb";
+                img.src = url;
+                img.alt = `Duyuru Fotoğrafı ${idx + 1}`;
+
                 const meta = document.createElement("div");
-                meta.className = "preview-meta";
-                meta.textContent = String(bilgi);
-                box.appendChild(meta);
-            }
+                meta.className = "adm-slide-meta";
+                const lbl = document.createElement("div");
+                lbl.className = "adm-slide-label";
+                lbl.textContent = `${idx + 1}. Fotoğraf`;
+                const sub = document.createElement("div");
+                sub.className = "adm-slide-sub";
+                if (url.startsWith("data:")) {
+                    const kb = Math.round((url.length * 0.75) / 1024);
+                    sub.textContent = `Cihazdan yüklendi (~${kb} KB)`;
+                } else {
+                    sub.textContent = url;
+                }
+                meta.append(lbl, sub);
+
+                const actions = document.createElement("div");
+                actions.className = "adm-slide-item-actions";
+
+                if (adminDuyuruFotolar.length > 1) {
+                    const upBtn = document.createElement("button");
+                    upBtn.type = "button";
+                    upBtn.className = "adm-slide-move-btn";
+                    upBtn.textContent = "↑";
+                    upBtn.title = "Yukarı taşı";
+                    upBtn.disabled = idx === 0;
+                    upBtn.onclick = () => adminGorselTasi(idx, -1);
+
+                    const downBtn = document.createElement("button");
+                    downBtn.type = "button";
+                    downBtn.className = "adm-slide-move-btn";
+                    downBtn.textContent = "↓";
+                    downBtn.title = "Aşağı taşı";
+                    downBtn.disabled = idx === adminDuyuruFotolar.length - 1;
+                    downBtn.onclick = () => adminGorselTasi(idx, 1);
+
+                    actions.append(upBtn, downBtn);
+                }
+
+                const delBtn = document.createElement("button");
+                delBtn.type = "button";
+                delBtn.className = "danger-action-btn";
+                delBtn.style.padding = "4px 8px";
+                delBtn.textContent = "Sil";
+                delBtn.onclick = () => adminGorselSil(idx);
+
+                actions.appendChild(delBtn);
+                item.append(img, meta, actions);
+                box.appendChild(item);
+            });
         };
 
         window.adminIstisnalariAsgariUcrettenHesapla = function() {
@@ -6376,7 +6738,10 @@
             if (document.getElementById("admDuyuruRenk1")) document.getElementById("admDuyuruRenk1").value = guvenliRenk(d.duyuruRenk1, "#4f46e5");
             if (document.getElementById("admDuyuruRenk2")) document.getElementById("admDuyuruRenk2").value = guvenliRenk(d.duyuruRenk2, "#059669");
             if (document.getElementById("admDuyuruRenk3")) document.getElementById("admDuyuruRenk3").value = guvenliRenk(d.duyuruRenk3, "#d97706");
-            document.getElementById("admDuyuruFoto").value = d.duyuruFoto || "";
+            document.getElementById("admDuyuruFoto").value = "";
+            adminDuyuruFotolar = duyuruFotoListesiniCikar(d);
+            const slaytSnEl = document.getElementById("admDuyuruSlaytSaniye");
+            if (slaytSnEl) slaytSnEl.value = String(duyuruSlaytSuresiAl(d));
             document.getElementById("admPopAktif").value = d.popAktif || "0";
             document.getElementById("admPopBaslik").value = d.popBaslik || "";
             document.getElementById("admPopMetin").value = d.popMetin || "";
@@ -6525,18 +6890,31 @@
                     guncel.duyuruRenk1 = guvenliRenk(document.getElementById("admDuyuruRenk1")?.value, "#4f46e5");
                     guncel.duyuruRenk2 = guvenliRenk(document.getElementById("admDuyuruRenk2")?.value, "#059669");
                     guncel.duyuruRenk3 = guvenliRenk(document.getElementById("admDuyuruRenk3")?.value, "#d97706");
-                    const hamFoto = document.getElementById("admDuyuruFoto").value.trim();
-                    if (hamFoto) {
-                        const guvenliFoto = guvenliGorselUrl(hamFoto);
-                        if (!guvenliFoto) {
+
+                    const bekleyenUrl = (document.getElementById("admDuyuruFoto")?.value || "").trim();
+                    if (bekleyenUrl) {
+                        const gUrl = guvenliGorselUrl(bekleyenUrl);
+                        if (!gUrl) {
                             rozet.innerText = "Geçersiz görsel";
                             alert("Geçersiz duyuru görsel adresi. Yalnızca http/https veya geçerli görsel verisi kullanın.");
                             return;
                         }
-                        guncel.duyuruFoto = guvenliFoto;
-                    } else {
-                        guncel.duyuruFoto = "";
+                        adminDuyuruFotolar.push(gUrl);
+                        document.getElementById("admDuyuruFoto").value = "";
                     }
+
+                    const temizFotolar = adminDuyuruFotolar.map(guvenliGorselUrl).filter(Boolean);
+                    const toplamBoyut = temizFotolar.reduce((t, u) => t + u.length, 0);
+                    if (toplamBoyut > 860000) {
+                        rozet.innerText = "Boyut sınırı aşıldı";
+                        alert("Toplam fotoğraf boyutu veritabanı sınırını aşıyor. Lütfen birkaç fotoğraf silin veya harici URL kullanın.");
+                        return;
+                    }
+                    const hamSaniye = parseInt(document.getElementById("admDuyuruSlaytSaniye")?.value, 10);
+                    guncel.duyuruSlaytSaniye = Number.isFinite(hamSaniye) && hamSaniye >= 1 ? Math.min(60, hamSaniye) : 4;
+                    guncel.duyuruFotolar = temizFotolar;
+                    guncel.duyuruFoto = temizFotolar[0] || "";
+                    adminGorselOnizlemeGuncelle();
                 } else if (bolum === "sosyal") {
                     guncel.yil1 = document.getElementById("admYil1").value.trim() || "2026";
                     guncel.yil2 = document.getElementById("admYil2").value.trim() || "2027";
@@ -6739,18 +7117,105 @@
             });
 
             const gorselKutusu = document.getElementById("duyuruGorselKutusu");
+            if (duyuruSlaytTimer) {
+                clearInterval(duyuruSlaytTimer);
+                duyuruSlaytTimer = null;
+            }
             gorselKutusu.textContent = "";
-            const guvenliFoto = guvenliGorselUrl(aktifVeri.duyuruFoto);
-            if (guvenliFoto) {
-                const img = document.createElement("img");
-                img.src = guvenliFoto;
-                img.alt = "Duyuru Görseli";
-                gorselKutusu.appendChild(img);
-            } else {
+            const fotolar = duyuruFotoListesiniCikar(aktifVeri);
+            const slaytSaniye = duyuruSlaytSuresiAl(aktifVeri);
+
+            if (fotolar.length === 0) {
                 const ph = document.createElement("div");
                 ph.className = "banner-placeholder";
                 ph.textContent = "Henüz duyuru görseli eklenmemiş.";
                 gorselKutusu.appendChild(ph);
+            } else if (fotolar.length === 1) {
+                // Tek fotoğraf varsa slayt olmadan sabit göster
+                const img = document.createElement("img");
+                img.src = fotolar[0];
+                img.alt = "Duyuru Görseli";
+                gorselKutusu.appendChild(img);
+            } else {
+                // 2 veya daha fazla fotoğraf varsa saniye bazlı otomatik slayt
+                duyuruSlaytIdx = 0;
+                const slider = document.createElement("div");
+                slider.className = "banner-slider";
+
+                const track = document.createElement("div");
+                track.className = "banner-slider-track";
+
+                const dotsWrap = document.createElement("div");
+                dotsWrap.className = "banner-dots";
+                const dotBtns = [];
+
+                const counter = document.createElement("div");
+                counter.className = "banner-counter";
+                counter.textContent = `1 / ${fotolar.length}`;
+
+                const slaytaGit = (hedef) => {
+                    duyuruSlaytIdx = ((hedef % fotolar.length) + fotolar.length) % fotolar.length;
+                    track.style.transform = `translateX(-${duyuruSlaytIdx * 100}%)`;
+                    counter.textContent = `${duyuruSlaytIdx + 1} / ${fotolar.length}`;
+                    dotBtns.forEach((dBtn, i) => dBtn.classList.toggle("active", i === duyuruSlaytIdx));
+                };
+
+                const zamanlayiciyiYenile = () => {
+                    if (duyuruSlaytTimer) clearInterval(duyuruSlaytTimer);
+                    duyuruSlaytTimer = setInterval(() => {
+                        if (!document.hidden) slaytaGit(duyuruSlaytIdx + 1);
+                    }, slaytSaniye * 1000);
+                };
+
+                fotolar.forEach((url, i) => {
+                    const slide = document.createElement("div");
+                    slide.className = "banner-slide";
+                    const img = document.createElement("img");
+                    img.src = url;
+                    img.alt = `Duyuru Görseli ${i + 1}`;
+                    slide.appendChild(img);
+                    track.appendChild(slide);
+
+                    const dot = document.createElement("button");
+                    dot.type = "button";
+                    dot.className = "banner-dot" + (i === 0 ? " active" : "");
+                    dot.setAttribute("aria-label", `${i + 1}. fotoğraf`);
+                    dot.onclick = () => { slaytaGit(i); zamanlayiciyiYenile(); };
+                    dotBtns.push(dot);
+                    dotsWrap.appendChild(dot);
+                });
+
+                const prevBtn = document.createElement("button");
+                prevBtn.type = "button";
+                prevBtn.className = "banner-nav-btn prev";
+                prevBtn.setAttribute("aria-label", "Önceki fotoğraf");
+                prevBtn.textContent = "‹";
+                prevBtn.onclick = () => { slaytaGit(duyuruSlaytIdx - 1); zamanlayiciyiYenile(); };
+
+                const nextBtn = document.createElement("button");
+                nextBtn.type = "button";
+                nextBtn.className = "banner-nav-btn next";
+                nextBtn.setAttribute("aria-label", "Sonraki fotoğraf");
+                nextBtn.textContent = "›";
+                nextBtn.onclick = () => { slaytaGit(duyuruSlaytIdx + 1); zamanlayiciyiYenile(); };
+
+                let touchStartX = null;
+                slider.addEventListener("touchstart", (ev) => {
+                    if (ev.touches && ev.touches.length === 1) touchStartX = ev.touches[0].clientX;
+                }, { passive: true });
+                slider.addEventListener("touchend", (ev) => {
+                    if (touchStartX === null || !ev.changedTouches || !ev.changedTouches.length) return;
+                    const diff = ev.changedTouches[0].clientX - touchStartX;
+                    touchStartX = null;
+                    if (Math.abs(diff) > 36) {
+                        slaytaGit(duyuruSlaytIdx + (diff < 0 ? 1 : -1));
+                        zamanlayiciyiYenile();
+                    }
+                }, { passive: true });
+
+                slider.append(track, prevBtn, nextBtn, counter, dotsWrap);
+                gorselKutusu.appendChild(slider);
+                zamanlayiciyiYenile();
             }
 
             enfTablosunuCiz();
@@ -7108,12 +7573,14 @@
 
         function pwaYukleButonuGuncelle() {
             const btn = document.getElementById('pwaInstallBtn');
-            if (!btn) return;
+            const headerBtn = document.getElementById('headerPwaInstallBtn');
             if (pwaStandaloneMi()) {
-                btn.style.display = 'none';
+                if (btn) btn.style.display = 'none';
+                if (headerBtn) headerBtn.style.display = 'none';
                 return;
             }
-            if (deferredPrompt || pwaIOSMu()) {
+            if (headerBtn) headerBtn.style.display = 'inline-flex';
+            if (btn && (deferredPrompt || pwaIOSMu())) {
                 btn.style.display = 'block';
             }
         }
@@ -7127,7 +7594,9 @@
         window.addEventListener('appinstalled', () => {
             deferredPrompt = null;
             const btn = document.getElementById('pwaInstallBtn');
+            const headerBtn = document.getElementById('headerPwaInstallBtn');
             if (btn) btn.style.display = 'none';
+            if (headerBtn) headerBtn.style.display = 'none';
         });
 
         pwaYukleButonuGuncelle();
@@ -7138,7 +7607,9 @@
                 const { outcome } = await deferredPrompt.userChoice;
                 if (outcome === 'accepted') {
                     const btn = document.getElementById('pwaInstallBtn');
+                    const headerBtn = document.getElementById('headerPwaInstallBtn');
                     if (btn) btn.style.display = 'none';
+                    if (headerBtn) headerBtn.style.display = 'none';
                 }
                 deferredPrompt = null;
             } else {
