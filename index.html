@@ -2595,6 +2595,97 @@
     color: #64748b;
     font-weight: 600;
 }
+
+/* 13. Anasayfa - Uygulamalarımız açılır kartı */
+.our-apps-wrap {
+    margin-top: 10px;
+}
+.our-apps-trigger {
+    width: 100%;
+    text-align: left;
+}
+.our-apps-trigger.open {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    border-bottom-color: transparent;
+}
+.our-apps-panel {
+    display: none;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-top: 1px dashed #cbd5e1;
+    border-bottom-left-radius: 16px;
+    border-bottom-right-radius: 16px;
+    padding: 8px;
+    flex-direction: column;
+    gap: 7px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+}
+.our-apps-panel.open {
+    display: flex;
+}
+.our-app-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+}
+.our-app-link:active {
+    transform: scale(0.98);
+    background: #eef2ff;
+    border-color: #c7d2fe;
+}
+.our-app-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+    color: #ffffff;
+}
+.our-app-icon.indirici {
+    background: linear-gradient(135deg, #059669, #10b981);
+}
+.our-app-icon.mobilizle {
+    background: linear-gradient(135deg, #2e1b87, #4c2fd0);
+}
+.our-app-info {
+    flex: 1;
+    min-width: 0;
+}
+.our-app-name {
+    font-size: 13px;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.2;
+}
+.our-app-desc {
+    font-size: 11.5px;
+    color: #475569;
+    line-height: 1.3;
+    margin-top: 2px;
+}
+.our-app-url {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #4c2fd0;
+    margin-top: 2px;
+}
+.our-app-arrow {
+    font-size: 15px;
+    font-weight: 800;
+    color: #64748b;
+    flex-shrink: 0;
+}
 </style></head>
 <body>
 
@@ -2660,6 +2751,36 @@
                     <div class="announcement-item" id="duyuruSatir1">Güncel duyuru bulunmuyor.</div>
                     <div class="announcement-item" id="duyuruSatir2">Detaylar güncellenebilir.</div>
                     <div class="announcement-item" id="duyuruSatir3">Tüm veriler senkronize edilir.</div>
+                </div>
+            </div>
+
+            <div class="our-apps-wrap">
+                <button type="button" id="ourAppsTriggerBtn" class="quick-entry-card our-apps-trigger" aria-expanded="false" aria-controls="ourAppsPanel" onclick="uygulamalarimizAcKapat()">
+                    <div>
+                        <p class="quick-shift-title">📱 Uygulamalarımız</p>
+                        <p class="quick-shift-desc">İndiriciApp ve Mobilİzle uygulamalarımıza hızlı erişim</p>
+                    </div>
+                    <span class="quick-shift-cta" id="ourAppsCta">Aç ▾</span>
+                </button>
+                <div id="ourAppsPanel" class="our-apps-panel" role="region" aria-label="Uygulamalarımız">
+                    <a href="https://indiriciapp.web.app" target="_blank" rel="noopener noreferrer" class="our-app-link">
+                        <div class="our-app-icon indirici" aria-hidden="true">⬇️</div>
+                        <div class="our-app-info">
+                            <div class="our-app-name">İndiriciApp</div>
+                            <div class="our-app-desc">Video, ses ve medya dosyalarını hızlıca indirme aracı</div>
+                            <div class="our-app-url">indiriciapp.web.app</div>
+                        </div>
+                        <span class="our-app-arrow" aria-hidden="true">↗</span>
+                    </a>
+                    <a href="https://mobilizle.web.app" target="_blank" rel="noopener noreferrer" class="our-app-link">
+                        <div class="our-app-icon mobilizle" aria-hidden="true">📺</div>
+                        <div class="our-app-info">
+                            <div class="our-app-name">Mobilİzle</div>
+                            <div class="our-app-desc">Mobil uyumlu canlı yayın ve içerik izleme platformu</div>
+                            <div class="our-app-url">mobilizle.web.app</div>
+                        </div>
+                        <span class="our-app-arrow" aria-hidden="true">↗</span>
+                    </a>
                 </div>
             </div>
 
@@ -7763,6 +7884,16 @@
 
         window.logoMenuAc = function() { document.getElementById("logoMenuModal").classList.add("open"); };
         window.logoMenuKapat = function() { document.getElementById("logoMenuModal").classList.remove("open"); };
+        window.uygulamalarimizAcKapat = function() {
+            const btn = document.getElementById("ourAppsTriggerBtn");
+            const panel = document.getElementById("ourAppsPanel");
+            const cta = document.getElementById("ourAppsCta");
+            if (!btn || !panel) return;
+            const acikMi = panel.classList.toggle("open");
+            btn.classList.toggle("open", acikMi);
+            btn.setAttribute("aria-expanded", acikMi ? "true" : "false");
+            if (cta) cta.textContent = acikMi ? "Kapat ▴" : "Aç ▾";
+        };
         window.mesajEkraninaGit = function() {
             document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
             document.getElementById("view-messages").classList.add("active");
