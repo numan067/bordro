@@ -2878,6 +2878,16 @@
                     </div>
                 </div>
 
+                <div class="field-group">
+                    <label class="field-label" for="yardim-net">Yardımlar (Net TL):</label>
+                    <input type="number" id="yardim-net" class="input-control" min="0" step="0.01" placeholder="0" oninput="hesapla()">
+                </div>
+
+                <div class="field-group" style="background: #fef9c3; border: 1.2px solid #fde047; border-radius: 10px; padding: 9px; margin-top: 6px;">
+                    <label class="field-label" for="devir-sigorta-matrahi" style="color: #713f12;">Önceki Aydan Sigorta Matrahı Devir (TL):</label>
+                    <input type="number" id="devir-sigorta-matrahi" class="input-control" min="0" step="0.01" placeholder="0" style="background: #ffffff;" oninput="hesapla()">
+                </div>
+
                 <div class="output-grid">
                     <div class="output-box">
                         <div class="output-label">Vergi İstisnası</div>
@@ -3621,6 +3631,12 @@
                             <td colspan="2" class="b-val-c">-</td>
                             <td class="b-val" id="pYolNet">0,00</td>
                             <td colspan="2" class="b-val" id="pYolBrut">0,00</td>
+                        </tr>
+                        <tr>
+                            <td colspan="3">Yardımlar</td>
+                            <td colspan="2" class="b-val-c">-</td>
+                            <td class="b-val" id="pYardimNet">0,00</td>
+                            <td colspan="2" class="b-val" id="pYardimBrut">0,00</td>
                         </tr>
                         <tr>
                             <td colspan="3">İkramiye (Bilgi Amaçlı)</td>
@@ -4411,6 +4427,8 @@
             const yol = Math.max(0, parseFloat(document.getElementById("yol-ucreti").value) || 0);
             const bes = Math.max(0, parseFloat(document.getElementById("bes-kesintisi").value) || 0);
             const v_yuzde = Math.max(0, parseFloat(document.getElementById("vakif-yuzde").value) || 0);
+            const yardimNet = Math.max(0, parseFloat(document.getElementById("yardim-net")?.value) || 0);
+            const devirMatrah = Math.max(0, parseFloat(document.getElementById("devir-sigorta-matrahi")?.value) || 0);
             const vo = parseFloat(document.getElementById("tax-rate").value);
             const ay = document.getElementById("month").value;
 
@@ -4424,10 +4442,11 @@
             const diniBrut = di * su * 2.5;
             const resmiBrut = re * su * 3;
             const mesaiBrut = fmBrut + ulusalBrut + diniBrut + resmiBrut;
-            const brut = normalBrut + geceBrut + yol + mesaiBrut;
+            const yardimBrut = yardimNet > 0 ? nettenBruteCevir(yardimNet, vo) : 0;
+            const brut = normalBrut + geceBrut + yol + mesaiBrut + yardimBrut;
 
             const vakifNetTutar = (su * gs / 100) * v_yuzde;
-            const sigortaMatrahi = brut;
+            const sigortaMatrahi = brut + devirMatrah;
             const sgkSahis = sigortaMatrahi * 0.14;
             const issizlikSahis = sigortaMatrahi * 0.01;
             const sendika = su * 7.00;
@@ -4460,7 +4479,7 @@
             const diniNet = diniBrut * (1 - toplamVergiOraniKesinti);
             const resmiNet = resmiBrut * (1 - toplamVergiOraniKesinti);
             const yolNet = yol * (1 - toplamVergiOraniKesinti);
-            const toplamKazancNet = normalNet + geceNet + fmNet + ulusalNet + diniNet + resmiNet + yolNet + ikramiyeNet;
+            const toplamKazancNet = normalNet + geceNet + fmNet + ulusalNet + diniNet + resmiNet + yolNet + yardimNet + ikramiyeNet;
 
             document.getElementById("sendika-kesinti").innerText = f2(sendika);
             document.getElementById("vergi-istisnasi").innerText = f2(istisnaBilgi.gv + istisnaBilgi.dv);
@@ -4505,6 +4524,10 @@
             document.getElementById("pResmiBrut").innerText = f2(resmiBrut);
             document.getElementById("pYolNet").innerText = f2(yolNet);
             document.getElementById("pYolBrut").innerText = f2(yol);
+            const pYardimNetEl = document.getElementById("pYardimNet");
+            const pYardimBrutEl = document.getElementById("pYardimBrut");
+            if (pYardimNetEl) pYardimNetEl.innerText = f2(yardimNet);
+            if (pYardimBrutEl) pYardimBrutEl.innerText = f2(yardimBrut);
             document.getElementById("pIkramiyeNet").innerText = f2(ikramiyeNet);
             document.getElementById("pIkramiyeBrut").innerText = f2(ikrBrut);
             document.getElementById("pToplamKazancNet").innerText = f2(toplamKazancNet);
