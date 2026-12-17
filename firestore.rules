@@ -1,0 +1,46 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /ayarlar/veriler {
+      allow read: if true;
+      allow create, update: if request.resource.data is map;
+      allow delete: if false;
+    }
+
+    match /ayarlar/yonetici {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /ayarlar/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /admins/{adminId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /mesajlar/{msgId} {
+      allow read, delete: if true;
+      allow create, update: if request.resource.data.keys().hasAll(['adSoyad', 'mesaj'])
+        && request.resource.data.adSoyad is string
+        && request.resource.data.adSoyad.size() > 0
+        && request.resource.data.adSoyad.size() <= 120
+        && request.resource.data.mesaj is string
+        && request.resource.data.mesaj.size() > 0
+        && request.resource.data.mesaj.size() <= 4000;
+    }
+
+    match /vardiya_kullanicilar/{userId} {
+      allow read, delete: if true;
+      allow create, update: if request.resource.data is map;
+    }
+
+    match /vardiya_kayitlari/{kayitId} {
+      allow read, delete: if true;
+      allow create, update: if request.resource.data is map;
+    }
+  }
+}

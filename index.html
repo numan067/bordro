@@ -4305,13 +4305,13 @@
             return n.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         }
 
-        function guncelleDurumZamani(saatStr, cevrimdisi = false) {
+        function guncelleDurumZamani(saatStr, cevrimdisi = false, hataEtiketi = "Çevrimdışı") {
             const dot = document.getElementById("statusDot");
             const statusText = document.getElementById("statusText");
             const simdiSaat = saatStr || new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
             if (cevrimdisi) {
                 dot.classList.add("offline");
-                statusText.innerText = `Aktif güncelleme zamanı: ${simdiSaat} (Çevrimdışı)`;
+                statusText.innerText = `Aktif güncelleme zamanı: ${simdiSaat} (${hataEtiketi})`;
             } else {
                 dot.classList.remove("offline");
                 statusText.innerText = `Aktif güncelleme zamanı: ${simdiSaat}`;
@@ -6266,8 +6266,13 @@
                 bordroMesajGoster("Vardiya çizelgesi kaydedildi.", "BordroApp' mesajı");
             } catch (err) {
                 console.error("Vardiya kayıt hatası:", err);
+                const kod = err && err.code ? String(err.code) : "";
                 if (durumEl) durumEl.innerText = "Cihazda kaydedildi";
-                bordroMesajGoster("Bulut kaydı tamamlanamadı, veriler cihazınıza kaydedildi.", "BordroApp' mesajı");
+                if (kod === "permission-denied") {
+                    bordroMesajGoster("Bulut kaydı yetki hatası (permission-denied) nedeniyle tamamlanamadı, veriler cihazınıza kaydedildi.", "BordroApp' mesajı");
+                } else {
+                    bordroMesajGoster("Bulut kaydı tamamlanamadı, veriler cihazınıza kaydedildi.", "BordroApp' mesajı");
+                }
             } finally {
                 butonKilidiniAc(btn);
             }
@@ -6541,7 +6546,8 @@
             }
 
             let yetkiliMi = false;
-            let baglantiHatasi = false;
+            let okumaBasarili = false;
+            let sonHataKodu = "";
 
             try {
                 const kadiLower = girilenKadi.toLowerCase();
@@ -6550,10 +6556,13 @@
                     if (yetkiliMi) break;
                     try {
                         const directSnap = await getDoc(doc(db, "admins", idAday));
+                        okumaBasarili = true;
                         if (directSnap.exists() && belgeAdminKimligiEslesiyorMu(directSnap.id, directSnap.data(), girilenKadi, girilenSifre)) {
                             yetkiliMi = true;
                         }
-                    } catch (_) {}
+                    } catch (e1) {
+                        if (e1 && e1.code) sonHataKodu = String(e1.code);
+                    }
                 }
 
                 if (!yetkiliMi) {
@@ -6564,27 +6573,36 @@
                             if (yetkiliMi) break;
                             try {
                                 const qSnap = await getDocs(query(collection(db, "admins"), where(alan, "==", deger)));
+                                okumaBasarili = true;
                                 qSnap.forEach(docSnap => {
                                     if (!yetkiliMi && belgeAdminKimligiEslesiyorMu(docSnap.id, docSnap.data(), girilenKadi, girilenSifre)) {
                                         yetkiliMi = true;
                                     }
                                 });
-                            } catch (_) {}
+                            } catch (e2) {
+                                if (e2 && e2.code) sonHataKodu = String(e2.code);
+                            }
                         }
                     }
                 }
 
                 if (!yetkiliMi) {
-                    const yoneticiSnap = await getDoc(doc(db, "ayarlar", "yonetici"));
-                    if (yoneticiSnap.exists()) {
-                        if (belgeAdminKimligiEslesiyorMu(yoneticiSnap.id, yoneticiSnap.data(), girilenKadi, girilenSifre)) {
-                            yetkiliMi = true;
+                    try {
+                        const yoneticiSnap = await getDoc(doc(db, "ayarlar", "yonetici"));
+                        okumaBasarili = true;
+                        if (yoneticiSnap.exists()) {
+                            if (belgeAdminKimligiEslesiyorMu(yoneticiSnap.id, yoneticiSnap.data(), girilenKadi, girilenSifre)) {
+                                yetkiliMi = true;
+                            }
                         }
+                    } catch (e3) {
+                        if (e3 && e3.code) sonHataKodu = String(e3.code);
+                        console.error("Yönetici dokümanı okuma hatası:", e3);
                     }
                 }
             } catch (err) {
                 console.error("Admin koleksiyonu okuma hatası:", err);
-                baglantiHatasi = true;
+                if (err && err.code) sonHataKodu = String(err.code);
             }
 
             butonKilidiniAc(btn);
@@ -6594,9 +6612,13 @@
                 adminGorunumunuSenkronizeEt();
             } else {
                 hataEl.style.display = "block";
-                hataEl.textContent = baglantiHatasi
-                    ? "Giriş doğrulanamadı, lütfen bağlantınızı kontrol edip tekrar deneyin."
-                    : "Kullanıcı adı veya şifre hatalı!";
+                if (!okumaBasarili) {
+                    hataEl.textContent = sonHataKodu === "permission-denied"
+                        ? "Veritabanı okuma izni reddedildi (permission-denied)."
+                        : "Giriş doğrulanamadı, lütfen bağlantınızı kontrol edip tekrar deneyin.";
+                } else {
+                    hataEl.textContent = "Kullanıcı adı veya şifre hatalı!";
+                }
             }
         });
 
@@ -7516,7 +7538,8 @@
                 }
             } catch (err) {
                 console.error("Veri çekme hatası:", err);
-                guncelleDurumZamani(null, true);
+                const kod = err && err.code ? String(err.code) : "";
+                guncelleDurumZamani(null, true, kod === "permission-denied" ? "Yetki Hatası" : "Çevrimdışı");
             }
         }
 
