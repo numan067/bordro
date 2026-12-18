@@ -1,4 +1,4 @@
-const CACHE_NAME = "bordroapp-v19";
+const CACHE_NAME = "bordroapp-v20";
 const STATIC_ASSETS = [
   "/",
   "/index.html",

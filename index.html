@@ -1471,13 +1471,17 @@
         .info-modal-backdrop {
             position: fixed;
             inset: 0;
-            background: rgba(15, 23, 42, 0.58);
+            background: rgba(15, 23, 42, 0.62);
             backdrop-filter: blur(4px);
             display: none;
             align-items: center;
             justify-content: center;
             padding: 12px;
-            z-index: 2000;
+            z-index: 10050;
+        }
+
+        body.bordro-modal-open {
+            overflow: hidden !important;
         }
 
         .info-modal-backdrop.open {
@@ -1646,70 +1650,155 @@
             }
         }
 
-        /* Mobil ve Web Duyarlı Bordro Modal Uyarlaması */
-        @media (max-width: 768px) {
+        /* Mobil ve Web Duyarlı Bordro Pop-up Modal */
+        @media screen and (max-width: 768px) {
             #bordroPopupModal.info-modal-backdrop.open {
-                padding: 0 !important;
-                align-items: stretch !important;
-                justify-content: stretch !important;
+                padding: 14px 10px !important;
+                align-items: center !important;
+                justify-content: center !important;
+                z-index: 10050 !important;
             }
-            .bordro-modal-card {
-                width: 100vw !important;
-                height: 100vh !important;
-                max-width: 100% !important;
-                max-height: 100% !important;
-                border-radius: 0 !important;
-                position: fixed !important;
-                top: 0 !important;
-                left: 0 !important;
+            #bordroPopupModal .bordro-modal-card {
+                position: relative !important;
+                width: 100% !important;
+                max-width: 480px !important;
+                height: auto !important;
+                max-height: 92vh !important;
+                max-height: calc(100dvh - 28px) !important;
+                border-radius: 16px !important;
+                border: 1px solid #cbd5e1 !important;
+                box-shadow: 0 24px 60px rgba(15, 23, 42, 0.45) !important;
+                display: flex !important;
+                flex-direction: column !important;
+                overflow: hidden !important;
+                background: #ffffff !important;
             }
-            .bordro-popup-body {
-                flex: 1 !important;
+            #bordroPopupModal .bordro-popup-header {
+                padding: 8px 10px !important;
+                flex: 0 0 auto !important;
+            }
+            #bordroPopupModal .bordro-brand-logo {
+                width: 30px !important;
+                height: 30px !important;
+            }
+            #bordroPopupModal .bordro-brand-title {
+                font-size: 13px !important;
+            }
+            #bordroPopupModal .bordro-brand-url {
+                font-size: 10px !important;
+                margin-top: 0 !important;
+            }
+            #bordroPopupModal .bordro-popup-body {
+                flex: 1 1 auto !important;
+                min-height: 0 !important;
                 overflow-y: auto !important;
                 overflow-x: hidden !important;
-                padding: 4px !important;
+                padding: 6px !important;
+                -webkit-overflow-scrolling: touch;
             }
-            .bordro-paper {
+            #bordroPopupModal .bordro-paper {
                 width: 100% !important;
                 overflow: hidden !important;
-                border: none !important;
+                border: 1px solid #cbd5e1 !important;
+                border-radius: 6px !important;
                 padding: 2px !important;
             }
-            table.bordro-sheet {
+            #bordroPopupModal table.bordro-sheet {
                 min-width: 0 !important;
                 width: 100% !important;
                 table-layout: fixed !important;
-                font-size: 7.2px !important;
+                font-size: clamp(6.6px, 1.85vw, 8.4px) !important;
             }
-            table.bordro-sheet th, table.bordro-sheet td {
-                padding: 2px 2px !important;
+            #bordroPopupModal table.bordro-sheet th,
+            #bordroPopupModal table.bordro-sheet td {
+                padding: 2px 2.5px !important;
                 line-height: 1.15 !important;
                 word-break: break-word !important;
             }
-            .b-sec-hdr { font-size: 8px !important; }
-            .b-sub-hdr { font-size: 7.5px !important; }
-            #pNetOdenecek { font-size: 11px !important; }
+            #bordroPopupModal .b-sec-hdr { font-size: clamp(7px, 1.95vw, 8.6px) !important; }
+            #bordroPopupModal .b-sub-hdr { font-size: clamp(6.6px, 1.8vw, 8px) !important; }
+            #bordroPopupModal #pNetOdenecek { font-size: clamp(12px, 3.2vw, 15px) !important; }
+            #bordroPopupModal .bordro-popup-footer {
+                display: flex !important;
+                align-items: center !important;
+                justify-content: space-between !important;
+                gap: 6px !important;
+                padding: 8px 10px !important;
+                flex: 0 0 auto !important;
+                background: #f1f5f9 !important;
+                border-top: 1px solid #cbd5e1 !important;
+            }
+            #bordroPopupModal .bordro-popup-footer .secondary-action-btn,
+            #bordroPopupModal .bordro-popup-footer .pdf-save-btn,
+            #bordroPopupModal .bordro-popup-footer .popup-print-btn {
+                padding: 7px 10px !important;
+                font-size: 11.5px !important;
+                white-space: nowrap !important;
+            }
         }
 
-        @media (min-width: 769px) {
-            .bordro-modal-card {
-                max-width: 820px !important;
-                width: 95vw !important;
-                max-height: 88vh !important;
+        @media screen and (min-width: 769px) {
+            #bordroPopupModal.info-modal-backdrop.open {
+                padding: 20px !important;
+                align-items: center !important;
+                justify-content: center !important;
+                z-index: 10050 !important;
+            }
+            #bordroPopupModal .bordro-modal-card {
+                position: relative !important;
+                max-width: 780px !important;
+                width: 94vw !important;
+                height: auto !important;
+                max-height: 90vh !important;
+                max-height: calc(100dvh - 40px) !important;
                 border-radius: 16px !important;
+                border: 1px solid #cbd5e1 !important;
+                box-shadow: 0 24px 60px rgba(15, 23, 42, 0.45) !important;
+                display: flex !important;
+                flex-direction: column !important;
+                overflow: hidden !important;
+                background: #ffffff !important;
             }
-            table.bordro-sheet {
-                min-width: 700px !important;
+            #bordroPopupModal .bordro-popup-header {
+                flex: 0 0 auto !important;
+            }
+            #bordroPopupModal .bordro-popup-body {
+                flex: 1 1 auto !important;
+                min-height: 0 !important;
+                overflow-y: auto !important;
+                overflow-x: hidden !important;
+                padding: 10px 12px !important;
+            }
+            #bordroPopupModal .bordro-paper {
                 width: 100% !important;
-                font-size: 10.5px !important;
+                overflow: hidden !important;
+                border: 1px solid #cbd5e1 !important;
+                border-radius: 8px !important;
+                padding: 4px !important;
             }
-            .bordro-popup-body {
-                overflow: auto !important;
-                padding: 12px !important;
+            #bordroPopupModal table.bordro-sheet {
+                min-width: 0 !important;
+                width: 100% !important;
+                table-layout: fixed !important;
+                font-size: 10px !important;
             }
-            .bordro-paper {
-                overflow-x: auto !important;
-                padding: 8px !important;
+            #bordroPopupModal table.bordro-sheet th,
+            #bordroPopupModal table.bordro-sheet td {
+                padding: 3.5px 5px !important;
+                line-height: 1.2 !important;
+                word-break: break-word !important;
+            }
+            #bordroPopupModal .b-sec-hdr { font-size: 10px !important; }
+            #bordroPopupModal .b-sub-hdr { font-size: 9px !important; }
+            #bordroPopupModal .bordro-popup-footer {
+                display: flex !important;
+                align-items: center !important;
+                justify-content: space-between !important;
+                gap: 8px !important;
+                padding: 10px 14px !important;
+                flex: 0 0 auto !important;
+                background: #f1f5f9 !important;
+                border-top: 1px solid #cbd5e1 !important;
             }
         }
     </style>
@@ -4634,11 +4723,14 @@
             const modal = document.getElementById("bordroPopupModal");
             if (modal) {
                 modal.classList.add("open");
+                document.body.classList.add("bordro-modal-open");
             }
         };
 
         window.bordroPopupKapat = function() {
-            document.getElementById("bordroPopupModal").classList.remove("open");
+            const modal = document.getElementById("bordroPopupModal");
+            if (modal) modal.classList.remove("open");
+            document.body.classList.remove("bordro-modal-open");
         };
 
         window.bordroYazdir = function() {
