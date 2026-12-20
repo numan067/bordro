@@ -1112,55 +1112,56 @@
         .shift-summary-3 {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 7px;
-            margin: 10px 0 12px;
+            gap: 5px;
+            margin: 6px 0 6px;
+        }
+
+        .shift-box-dark,
+        .shift-box-green,
+        .shift-box-purple {
+            color: #fff;
+            border-radius: 10px;
+            padding: 6px 4px;
+            text-align: center;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
         }
 
         .shift-box-dark {
             background: #0f172a;
-            color: #fff;
-            border-radius: 12px;
-            padding: 10px 6px;
-            text-align: center;
-            min-width: 0;
         }
 
         .shift-box-green {
             background: #047857;
-            color: #fff;
-            border-radius: 12px;
-            padding: 10px 6px;
-            text-align: center;
-            min-width: 0;
         }
 
         .shift-box-purple {
             background: #5b21b6;
-            color: #fff;
-            border-radius: 12px;
-            padding: 10px 6px;
-            text-align: center;
-            min-width: 0;
         }
 
         .shift-box-lbl {
-            font-size: 9px;
+            font-size: clamp(7.5px, 2.05vw, 9px);
             font-weight: 800;
-            letter-spacing: 0.2px;
+            letter-spacing: -0.02em;
+            line-height: 1.15;
             color: #f8fafc;
             text-transform: uppercase;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            white-space: normal;
+            overflow-wrap: break-word;
+            width: 100%;
         }
 
         .shift-box-val {
-            margin-top: 4px;
-            font-size: 18px;
+            margin-top: 2px;
+            font-size: clamp(13.5px, 3.8vw, 15.5px);
             font-weight: 900;
-            line-height: 1.1;
+            line-height: 1.05;
             color: #ffffff;
             white-space: nowrap;
+            font-variant-numeric: tabular-nums;
         }
 
         .shift-days-list {
@@ -1944,22 +1945,23 @@
 .shift-view-switcher {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 4px;
-    padding: 4px;
+    gap: 3px;
+    padding: 2px;
     background: #eef2ff;
     border: 1px solid #c7d2fe;
-    border-radius: 11px;
-    margin-bottom: 8px;
+    border-radius: 9px;
+    margin-bottom: 6px;
 }
 .shift-view-btn {
     border: none;
     background: transparent;
     color: #475569;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 800;
-    min-height: 36px;
-    padding: 6px 8px;
-    border-radius: 8px;
+    min-height: 26px;
+    padding: 3px 6px;
+    border-radius: 7px;
+    line-height: 1.15;
     cursor: pointer;
     white-space: nowrap;
     transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
@@ -1967,7 +1969,26 @@
 .shift-view-btn.active {
     background: linear-gradient(135deg, #2e1b87, #4c2fd0);
     color: #ffffff;
-    box-shadow: 0 2px 8px rgba(76, 47, 208, 0.22);
+    box-shadow: 0 2px 6px rgba(76, 47, 208, 0.2);
+}
+
+.shift-deductions-2row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin: 8px 0 8px;
+}
+.shift-deductions-2row .shift-meta-card {
+    padding: 6px 7px;
+}
+.shift-deductions-2row .shift-meta-card .field-label {
+    font-size: 10px;
+    margin-bottom: 4px;
+}
+.shift-deductions-2row .shift-meta-card .input-control {
+    height: 32px;
+    font-size: 12px;
+    padding: 4px 6px;
 }
 
 /* 4. Liste görünümünde Mesai kutusu yeşil renk */
@@ -3345,6 +3366,16 @@
                     <div class="cal-hint-bar">Düzenlemek istediğiniz güne dokunun</div>
                 </div>
 
+                <div class="shift-deductions-2row">
+                    <div class="shift-meta-card">
+                        <label class="field-label" for="vBesKesintisi">Net BES Kesintisi (TL)</label>
+                        <input type="number" step="0.01" min="0" id="vBesKesintisi" class="input-control" placeholder="0" oninput="vardiyaAyMetaYerelKaydet()">
+                    </div>
+                    <div class="shift-meta-card">
+                        <label class="field-label" for="vVakifYuzde">Vakıf Kesintisi %</label>
+                        <input type="number" step="0.1" min="0" max="100" id="vVakifYuzde" class="input-control" placeholder="0" oninput="vardiyaAyMetaYerelKaydet()">
+                    </div>
+                </div>
                 <button type="button" id="vKaydetBtn" class="primary-action-btn" onclick="vardiyaAyVerisiniKaydet()">Çizelgeyi Kaydet</button>
                 <button type="button" id="vMaasAktarBtn" class="secondary-action-btn" style="width:100%; margin-top:8px; padding:9px 12px;" onclick="vardiyaMaasAktar()">Maaş Hesaplamaya Aktar</button>
                 <button type="button" id="vEpostaCard" class="quick-entry-card" style="margin-top:8px;margin-bottom:0;" onclick="vardiyaEpostaModalAc()">
@@ -4149,7 +4180,7 @@
                     </div>
                 </div>
                 <label id="vtTamGunSatir" style="display:none;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;background:#fef2f2;border:1px solid #fecaca;font-size:12px;font-weight:700;color:#991b1b;cursor:pointer;">
-                    <input type="checkbox" id="vtTamGunInput" style="width:16px;height:16px;">
+                    <input type="checkbox" id="vtTamGunInput" style="width:16px;height:16px;" onchange="this.dataset.kullaniciDegistirdi='1'">
                     <span id="vtTamGunEtiket">Resmi Tatil Tam Gün Çalışma</span>
                 </label>
             </div>
@@ -5851,6 +5882,10 @@
             mevcut.haftaTatili = String(document.getElementById("vHaftaTatili").value);
             mevcut.saatUcreti = parseFloat(document.getElementById("vSaatUcreti").value) || 0;
             mevcut.sicil = (document.getElementById("vSicil").value || "").trim();
+            const besInp = document.getElementById("vBesKesintisi");
+            const vakifInp = document.getElementById("vVakifYuzde");
+            mevcut.besKesintisi = (besInp && besInp.value !== "") ? (parseFloat(besInp.value) || 0) : "";
+            mevcut.vakifYuzde = (vakifInp && vakifInp.value !== "") ? (parseFloat(vakifInp.value) || 0) : "";
             kullaniciSicilKaydet(mevcut.sicil);
             yerelVardiyaYaz(anaBelgeId, mevcut);
         };
@@ -5868,6 +5903,37 @@
                 return map;
             }
             return null;
+        }
+
+        function tatilBilgisiNormalizeEt(tb) {
+            if (!tb || typeof tb !== "object") return null;
+            const rawSure = String(tb.sure || "tam").trim().toLocaleLowerCase("tr-TR");
+            const yarimMi = rawSure === "yarim" || rawSure === "yarım" || rawSure.includes("yar");
+            const rawTur = String(tb.tur || "resmi").trim().toLocaleLowerCase("tr-TR");
+            const diniMi = rawTur === "dini";
+            const saat = yarimMi ? 3 : 7.5;
+            const turAd = diniMi ? "Dini" : "Resmi";
+            const sureAd = yarimMi ? "Yarım Gün (3s)" : "Tam Gün (7,5s)";
+            return {
+                yarimMi,
+                diniMi,
+                cls: diniMi ? "dini" : "resmi",
+                saat,
+                kisaEtiket: yarimMi ? "Yarım (3s)" : "Tam Gün",
+                tamEtiket: `${turAd} Tatil ${yarimMi ? "Yarım Gün (3 Sa)" : "Tam Gün Çalışma (7,5 Sa)"}`,
+                ipucu: `${turAd} - ${sureAd}`,
+                tagMetin: (diniMi ? "D" : "R") + (yarimMi ? "½" : "")
+            };
+        }
+
+        function tatilSaatSayilmaliMi(tn, secim, gd = {}) {
+            if (!tn) return false;
+            const calisilanVardiyaMi = secim === "v1" || secim === "v2" || secim === "v3";
+            if (tn.yarimMi) {
+                if (gd.tamGunKullanici === true) return Boolean(gd.tamGun);
+                return Boolean(gd.tamGun) || calisilanVardiyaMi;
+            }
+            return Boolean(gd.tamGun);
         }
 
         function vardiyaGunSatirlariniCiz(gunSayisi, kayitliGunler = {}, haftaTatiliGunNo = 6) {
@@ -5904,11 +5970,11 @@
                         <div class="day-name">${gunAdi}</div>
                         ${(() => {
                             const iso = `${yil}-${ayPadded}-${gunPadded}`;
-                            const tb = (aktifVeri && aktifVeri.resmiTatiller && aktifVeri.resmiTatiller[iso]) || null;
-                            if (!tb) return "";
-                            const cls = tb.tur === "dini" ? "dini" : "resmi";
-                            const tip = (tb.tur === "dini" ? "Dini" : "Resmi") + " - " + (tb.sure === "yarim" ? "Yarım Gün (3s)" : "Tam Gün (7,5s)");
-                            return `<label class="tatil-tamgun-chk ${cls}" title="${tip}"><input type="checkbox" data-v-gun="${g}" data-v-alan="tamGun" ${d.tamGun ? "checked" : ""} onchange="vardiyaOzetiHesapla()"><span>Tam Gün</span></label>`;
+                            const tn = tatilBilgisiNormalizeEt((aktifVeri && aktifVeri.resmiTatiller && aktifVeri.resmiTatiller[iso]) || null);
+                            if (!tn) return "";
+                            const seciliMi = tatilSaatSayilmaliMi(tn, secim, d);
+                            const kulFlag = d.tamGunKullanici === true ? "1" : "0";
+                            return `<label class="tatil-tamgun-chk ${tn.cls}" title="${tn.ipucu}"><input type="checkbox" data-v-gun="${g}" data-v-alan="tamGun" data-kullanici-degistirdi="${kulFlag}" ${seciliMi ? "checked" : ""} onchange="this.dataset.kullaniciDegistirdi='1';vardiyaOzetiHesapla()"><span>${tn.kisaEtiket}</span></label>`;
                         })()}
                     </div>
                     <div class="day-controls-col">
@@ -6031,10 +6097,14 @@
                 numSpan.textContent = String(g);
                 top.appendChild(numSpan);
                 if (tatilBilgi) {
-                    const tag = document.createElement("span");
-                    tag.className = "cal-holiday-tag " + (tatilBilgi.tur === "dini" ? "dini" : "resmi");
-                    tag.textContent = tatilBilgi.tur === "dini" ? "D" : "R";
-                    top.appendChild(tag);
+                    const tn = tatilBilgisiNormalizeEt(tatilBilgi);
+                    if (tn) {
+                        const tag = document.createElement("span");
+                        tag.className = "cal-holiday-tag " + tn.cls;
+                        tag.textContent = tn.tagMetin;
+                        tag.title = tn.ipucu;
+                        top.appendChild(tag);
+                    }
                 }
 
                 const centerSlot = document.createElement("div");
@@ -6066,6 +6136,10 @@
             document.querySelectorAll("#vtSecimGrubu .cal-edit-opt").forEach(btn => {
                 btn.classList.toggle("active", btn.getAttribute("data-secim") === vtAktifSecim);
             });
+            const tamGunInput = document.getElementById("vtTamGunInput");
+            if (vtAktifGun && tamGunInput && tamGunInput.dataset.yarimTatil === "1" && tamGunInput.dataset.kullaniciDegistirdi !== "1") {
+                tamGunInput.checked = (vtAktifSecim === "v1" || vtAktifSecim === "v2" || vtAktifSecim === "v3");
+            }
         };
 
         window.vardiyaTakvimGunAc = function(gun) {
@@ -6076,9 +6150,39 @@
             const gunAdi = gunAdlari[new Date(yil, ay - 1, gun).getDay()];
             const gunPadded = String(gun).padStart(2, "0");
             const ayPadded = String(ay).padStart(2, "0");
+            const iso = `${yil}-${ayPadded}-${gunPadded}`;
+            const tn = tatilBilgisiNormalizeEt((aktifVeri && aktifVeri.resmiTatiller && aktifVeri.resmiTatiller[iso]) || null);
 
             const baslikEl = document.getElementById("vtGunBaslik");
             if (baslikEl) baslikEl.textContent = `${gunPadded}.${ayPadded}.${yil} (${gunAdi})`;
+
+            const tamGunChk = document.querySelector(`input[data-v-gun="${gun}"][data-v-alan="tamGun"]`);
+            const tamGunSatir = document.getElementById("vtTamGunSatir");
+            const tamGunInput = document.getElementById("vtTamGunInput");
+            const tamGunEtiket = document.getElementById("vtTamGunEtiket");
+            if (tamGunSatir && tamGunInput) {
+                if (tamGunChk && tn) {
+                    tamGunSatir.style.display = "flex";
+                    tamGunSatir.style.background = tn.diniMi ? "#f0fdf4" : "#fef2f2";
+                    tamGunSatir.style.borderColor = tn.diniMi ? "#bbf7d0" : "#fecaca";
+                    tamGunSatir.style.color = tn.diniMi ? "#166534" : "#991b1b";
+                    if (tamGunEtiket) tamGunEtiket.textContent = tn.tamEtiket;
+                    tamGunInput.dataset.yarimTatil = tn.yarimMi ? "1" : "0";
+                    tamGunInput.dataset.kullaniciDegistirdi = tamGunChk.dataset.kullaniciDegistirdi === "1" ? "1" : "0";
+                    tamGunInput.checked = tamGunChk.checked;
+                } else if (tamGunChk) {
+                    tamGunSatir.style.display = "flex";
+                    if (tamGunEtiket) tamGunEtiket.textContent = "Resmi Tatil Tam Gün Çalışma";
+                    tamGunInput.dataset.yarimTatil = "0";
+                    tamGunInput.dataset.kullaniciDegistirdi = tamGunChk.dataset.kullaniciDegistirdi === "1" ? "1" : "0";
+                    tamGunInput.checked = tamGunChk.checked;
+                } else {
+                    tamGunSatir.style.display = "none";
+                    tamGunInput.dataset.yarimTatil = "0";
+                    tamGunInput.dataset.kullaniciDegistirdi = "0";
+                    tamGunInput.checked = false;
+                }
+            }
 
             const secili = document.querySelector(`input[name="v_secim_${gun}"]:checked`);
             window.vardiyaTakvimSecimYap(secili ? secili.value : "v1");
@@ -6089,19 +6193,6 @@
             const vtEksik = document.getElementById("vtEksikInput");
             if (vtMesai) vtMesai.value = (mesaiInp && mesaiInp.value) || "";
             if (vtEksik) vtEksik.value = (eksikInp && eksikInp.value) || "";
-
-            const tamGunChk = document.querySelector(`input[data-v-gun="${gun}"][data-v-alan="tamGun"]`);
-            const tamGunSatir = document.getElementById("vtTamGunSatir");
-            const tamGunInput = document.getElementById("vtTamGunInput");
-            if (tamGunSatir && tamGunInput) {
-                if (tamGunChk) {
-                    tamGunSatir.style.display = "flex";
-                    tamGunInput.checked = tamGunChk.checked;
-                } else {
-                    tamGunSatir.style.display = "none";
-                    tamGunInput.checked = false;
-                }
-            }
 
             document.getElementById("vTakvimGunModal")?.classList.add("open");
         };
@@ -6126,7 +6217,10 @@
 
             const tamGunChk = document.querySelector(`input[data-v-gun="${g}"][data-v-alan="tamGun"]`);
             const tamGunInput = document.getElementById("vtTamGunInput");
-            if (tamGunChk && tamGunInput) tamGunChk.checked = tamGunInput.checked;
+            if (tamGunChk && tamGunInput) {
+                tamGunChk.checked = tamGunInput.checked;
+                tamGunChk.dataset.kullaniciDegistirdi = tamGunInput.dataset.kullaniciDegistirdi === "1" ? "1" : "0";
+            }
 
             window.vardiyaGunDegisti(g);
             window.vardiyaTakvimGunKapat();
@@ -6165,6 +6259,27 @@
                             gunKartRenkleriniGuncelle(g);
                         }
                     }
+                }
+            }
+            const yilDeg = parseInt(document.getElementById("vYil")?.value, 10);
+            const ayDeg = parseInt(document.getElementById("vAy")?.value, 10);
+            if (!Number.isNaN(yilDeg) && !Number.isNaN(ayDeg)) {
+                const gunleriSenkronizeEt = (gNo) => {
+                    const tgEl = document.querySelector(`input[data-v-gun="${gNo}"][data-v-alan="tamGun"]`);
+                    if (!tgEl || tgEl.dataset.kullaniciDegistirdi === "1") return;
+                    const isoG = `${yilDeg}-${String(ayDeg).padStart(2, "0")}-${String(gNo).padStart(2, "0")}`;
+                    const tnG = tatilBilgisiNormalizeEt((aktifVeri && aktifVeri.resmiTatiller && aktifVeri.resmiTatiller[isoG]) || null);
+                    if (tnG && tnG.yarimMi) {
+                        const secR = document.querySelector(`input[name="v_secim_${gNo}"]:checked`);
+                        const sVal = secR ? secR.value : "v1";
+                        tgEl.checked = (sVal === "v1" || sVal === "v2" || sVal === "v3");
+                    }
+                };
+                if (gun === 1) {
+                    const gSay = new Date(yilDeg, ayDeg, 0).getDate();
+                    for (let gi = 1; gi <= gSay; gi++) gunleriSenkronizeEt(gi);
+                } else {
+                    gunleriSenkronizeEt(gun);
                 }
             }
             vardiyaOzetiHesapla();
@@ -6245,9 +6360,15 @@
             const yerelTatil = yerelBelge && yerelBelge.haftaTatili !== undefined ? String(yerelBelge.haftaTatili) : (anchorDongu ? String(anchorDongu.haftaTatili) : "6");
             const yerelSaatUcreti = yerelBelge && yerelBelge.saatUcreti !== undefined ? yerelBelge.saatUcreti : "";
             const yerelSicil = (yerelBelge && yerelBelge.sicil !== undefined && yerelBelge.sicil !== "") ? yerelBelge.sicil : kullaniciSicilOku();
+            const yerelBes = (yerelBelge && yerelBelge.besKesintisi !== undefined && yerelBelge.besKesintisi !== null) ? yerelBelge.besKesintisi : "";
+            const yerelVakif = (yerelBelge && yerelBelge.vakifYuzde !== undefined && yerelBelge.vakifYuzde !== null) ? yerelBelge.vakifYuzde : "";
             document.getElementById("vHaftaTatili").value = yerelTatil;
             document.getElementById("vSaatUcreti").value = yerelSaatUcreti || "";
             document.getElementById("vSicil").value = yerelSicil || "";
+            const vBesEl = document.getElementById("vBesKesintisi");
+            const vVakifEl = document.getElementById("vVakifYuzde");
+            if (vBesEl) vBesEl.value = yerelBes !== "" ? yerelBes : "";
+            if (vVakifEl) vVakifEl.value = yerelVakif !== "" ? yerelVakif : "";
             const baslangicGunler = yerelGunler || otomatikAyGunleriHesapla(yil, ay, gunSayisi, yerelTatil);
             vardiyaGunSatirlariniCiz(gunSayisi, baslangicGunler, yerelTatil);
             durumEl.innerText = yerelGunler ? `${ayEtiket} yüklendi` : "Yükleniyor...";
@@ -6312,6 +6433,14 @@
                         document.getElementById("vSicil").value = bulunanBelge.sicil;
                         kullaniciSicilKaydet(bulunanBelge.sicil);
                     }
+                    const vBesLoadEl = document.getElementById("vBesKesintisi");
+                    const vVakifLoadEl = document.getElementById("vVakifYuzde");
+                    if (vBesLoadEl) {
+                        vBesLoadEl.value = (bulunanBelge && bulunanBelge.besKesintisi !== undefined && bulunanBelge.besKesintisi !== null && bulunanBelge.besKesintisi !== "") ? bulunanBelge.besKesintisi : "";
+                    }
+                    if (vVakifLoadEl) {
+                        vVakifLoadEl.value = (bulunanBelge && bulunanBelge.vakifYuzde !== undefined && bulunanBelge.vakifYuzde !== null && bulunanBelge.vakifYuzde !== "") ? bulunanBelge.vakifYuzde : "";
+                    }
                     vardiyaGunSatirlariniCiz(gunSayisi, bulunanGunler, tatilIdx);
                     durumEl.innerText = `${ayEtiket} yüklendi`;
                 } else if (!yerelGunler) {
@@ -6334,6 +6463,10 @@
             const haftaTatili = String((tatilEl && tatilEl.value) || "6");
             const sicil = (document.getElementById("vSicil") && document.getElementById("vSicil").value || "").trim();
             const saatUcreti = parseFloat(suEl && suEl.value) || 0;
+            const besInp = document.getElementById("vBesKesintisi");
+            const vakifInp = document.getElementById("vVakifYuzde");
+            const besKesintisi = (besInp && besInp.value !== "") ? (parseFloat(besInp.value) || 0) : "";
+            const vakifYuzde = (vakifInp && vakifInp.value !== "") ? (parseFloat(vakifInp.value) || 0) : "";
             const gunSayisi = new Date(yil, ay, 0).getDate();
             const gunAdlari = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
             const secimAdlari = { v1: "1.Vardiya", v2: "2.Vardiya", v3: "3.Vardiya", izin: "İzin", tatil: "H.tatili", sendika: "Sendika İzni" };
@@ -6389,7 +6522,12 @@
 
             Object.keys(gunler).forEach(gk => {
                 const tgEl = document.querySelector(`input[data-v-gun="${gk}"][data-v-alan="tamGun"]`);
-                if (tgEl) gunler[gk].tamGun = tgEl.checked;
+                if (tgEl) {
+                    gunler[gk].tamGun = tgEl.checked;
+                    if (tgEl.dataset.kullaniciDegistirdi === "1") {
+                        gunler[gk].tamGunKullanici = true;
+                    }
+                }
             });
 
             return {
@@ -6398,6 +6536,8 @@
                 haftaTatili,
                 saatUcreti,
                 sicil,
+                besKesintisi,
+                vakifYuzde,
                 gunler,
                 satirlar,
                 toplamGece,
@@ -6431,6 +6571,8 @@
                     haftaTatili: topla.haftaTatili,
                     saatUcreti: topla.saatUcreti,
                     sicil: topla.sicil,
+                    besKesintisi: topla.besKesintisi,
+                    vakifYuzde: topla.vakifYuzde,
                     gunler: topla.gunler,
                     guncellemeTarihi: new Date().toISOString()
                 };
@@ -6632,23 +6774,27 @@
                     if (isNaN(gNum)) return;
                     const iso = `${topla.yil}-${String(topla.ay).padStart(2, "0")}-${String(gNum).padStart(2, "0")}`;
                     const gd = topla.gunler[gk] || {};
-                    const tb = tatiller[iso];
+                    const tn = tatilBilgisiNormalizeEt(tatiller[iso]);
                     const mSaat = parseFloat(gd.hamMesai ?? gd.mesai ?? gd.fMesai ?? 0) || 0;
-                    if (tb) {
-                        if (gd.tamGun) {
-                            const ek = tb.sure === "yarim" ? 3 : 7.5;
-                            if (tb.tur === "dini") topDini += ek;
-                            else topUlusal += ek;
+                    if (tn) {
+                        if (tatilSaatSayilmaliMi(tn, gd.secim, gd)) {
+                            if (tn.diniMi) topDini += tn.saat;
+                            else topUlusal += tn.saat;
                         }
                         if (mSaat > 0) topResmiFm += mSaat;
                     } else {
                         if (mSaat > 0) normalMesai += mSaat;
                     }
                 });
-                if (fmEl) fmEl.value = normalMesai;
-                if (ulusalEl) ulusalEl.value = topUlusal;
-                if (diniEl) diniEl.value = topDini;
-                if (resmiFmEl) resmiFmEl.value = topResmiFm;
+                const saatYuvarla = (v) => Math.round(v * 100) / 100;
+                if (fmEl) fmEl.value = saatYuvarla(normalMesai);
+                if (ulusalEl) ulusalEl.value = saatYuvarla(topUlusal);
+                if (diniEl) diniEl.value = saatYuvarla(topDini);
+                if (resmiFmEl) resmiFmEl.value = saatYuvarla(topResmiFm);
+                const besEl = document.getElementById("bes-kesintisi");
+                const vakifEl = document.getElementById("vakif-yuzde");
+                if (besEl) besEl.value = topla.besKesintisi !== "" ? topla.besKesintisi : "";
+                if (vakifEl) vakifEl.value = topla.vakifYuzde !== "" ? topla.vakifYuzde : "";
 
                 if (typeof window.hesapla === "function") {
                     window.hesapla();
@@ -7556,7 +7702,9 @@
         };
 
         function arayuzuGuncelle(data) {
+            const oncekiTatillerJson = JSON.stringify((aktifVeri && aktifVeri.resmiTatiller) || {});
             aktifVeri = data || {};
+            const yeniTatillerJson = JSON.stringify((aktifVeri && aktifVeri.resmiTatiller) || {});
             sosyalKayitlari = aktifVeri.sosyal || {};
             const formul = aktifVeri.formuller || {};
 
@@ -7694,7 +7842,14 @@
             hesapla();
             hesaplaFark();
             yillikOrtalamaHesapla();
-            if (aktifVardiyaKullanici) vardiyaOzetiHesapla();
+            if (aktifVardiyaKullanici) {
+                if (oncekiTatillerJson !== yeniTatillerJson && typeof vardiyaGunSatirlariniCiz === "function" && document.querySelectorAll("#vGunlerListesi .day-card-item").length > 0) {
+                    const topla = mevcutCizelgeVerisiniTopla();
+                    vardiyaGunSatirlariniCiz(new Date(topla.yil, topla.ay, 0).getDate(), topla.gunler, topla.haftaTatili);
+                } else {
+                    vardiyaOzetiHesapla();
+                }
+            }
         }
 
         window.verileriGetir = async function verileriGetir(canli = true) {
@@ -8723,11 +8878,12 @@
                 const yy = parts[0] || "";
                 const mm = parts[1] || "";
                 const dd = parts[2] || "";
-                const isDini = t.tur === "dini";
+                const tn = tatilBilgisiNormalizeEt(t) || { diniMi: false, ipucu: "Resmi - Tam Gün (7,5s)", yarimMi: false };
+                const isDini = tn.diniMi;
                 const bg = isDini ? "#dcfce7" : "#fee2e2";
                 const bd = isDini ? "#22c55e" : "#ef4444";
                 const turAd = isDini ? "Dini Tatil" : "Resmi Tatil";
-                const sureAd = t.sure === "yarim" ? "Yarım Gün (3 Sa)" : "Tam Gün (7,5 Sa)";
+                const sureAd = tn.yarimMi ? "Yarım Gün (3 Sa)" : "Tam Gün (7,5 Sa)";
                 const row = document.createElement("div");
                 row.style.cssText = `display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-radius:8px;background:${bg};border-left:4px solid ${bd};font-size:11.5px;`;
                 const label = document.createElement("span");
@@ -8774,6 +8930,14 @@
                 if (typeof aktifVeri === "object" && aktifVeri) {
                     aktifVeri.resmiTatiller = yeniTatiller;
                 }
+                try {
+                    const onbellekRaw = localStorage.getItem(CACHE_KEY);
+                    const onbellekObj = onbellekRaw ? JSON.parse(onbellekRaw) : { data: {} };
+                    onbellekObj.data = onbellekObj.data || {};
+                    onbellekObj.data.resmiTatiller = yeniTatiller;
+                    onbellekObj.savedAt = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+                    localStorage.setItem(CACHE_KEY, JSON.stringify(onbellekObj));
+                } catch (_) {}
                 if (typeof vardiyaGunSatirlariniCiz === "function" && aktifVardiyaKullanici) {
                     const topla = mevcutCizelgeVerisiniTopla();
                     vardiyaGunSatirlariniCiz(new Date(topla.yil, topla.ay, 0).getDate(), topla.gunler, topla.haftaTatili);
