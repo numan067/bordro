@@ -2803,21 +2803,25 @@
     border-color: #c7d2fe;
 }
 .our-app-icon {
-    width: 38px;
-    height: 38px;
+    width: 42px;
+    height: 42px;
     border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 18px;
     flex-shrink: 0;
-    color: #ffffff;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    overflow: hidden;
+    padding: 3px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
 }
-.our-app-icon.indirici {
-    background: linear-gradient(135deg, #059669, #10b981);
-}
-.our-app-icon.mobilizle {
-    background: linear-gradient(135deg, #2e1b87, #4c2fd0);
+.our-app-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    border-radius: 6px;
 }
 .our-app-info {
     flex: 1;
@@ -2919,13 +2923,13 @@
                 <button type="button" id="ourAppsTriggerBtn" class="quick-entry-card our-apps-trigger" aria-expanded="false" aria-controls="ourAppsPanel" onclick="uygulamalarimizAcKapat()">
                     <div>
                         <p class="quick-shift-title">📱 Uygulamalarımız</p>
-                        <p class="quick-shift-desc">İndiriciApp ve Mobilİzle uygulamalarımıza hızlı erişim</p>
+                        <p class="quick-shift-desc">İndiriciApp, Mobilİzle ve ENDoffice uygulamalarımıza hızlı erişim</p>
                     </div>
                     <span class="quick-shift-cta" id="ourAppsCta">Aç ▾</span>
                 </button>
                 <div id="ourAppsPanel" class="our-apps-panel" role="region" aria-label="Uygulamalarımız">
                     <a href="https://indiriciapp.web.app" target="_blank" rel="noopener noreferrer" class="our-app-link">
-                        <div class="our-app-icon indirici" aria-hidden="true">⬇️</div>
+                        <div class="our-app-icon"><img src="/logo-indiriciapp.png" alt="İndiriciApp logosu" loading="lazy"></div>
                         <div class="our-app-info">
                             <div class="our-app-name">İndiriciApp</div>
                             <div class="our-app-desc">Video, ses ve medya dosyalarını hızlıca indirme aracı</div>
@@ -2934,13 +2938,22 @@
                         <span class="our-app-arrow" aria-hidden="true">↗</span>
                     </a>
                     <a href="https://mobilizle.web.app" target="_blank" rel="noopener noreferrer" class="our-app-link">
-                        <div class="our-app-icon mobilizle" aria-hidden="true">📺</div>
+                        <div class="our-app-icon"><img src="/logo-mobilizle.png" alt="Mobilİzle logosu" loading="lazy"></div>
                         <div class="our-app-info">
                             <div class="our-app-name">Mobilİzle</div>
                             <div class="our-app-desc">Mobil uyumlu canlı yayın ve içerik izleme platformu</div>
                             <div class="our-app-url">mobilizle.web.app</div>
                         </div>
                         <span class="our-app-arrow" aria-hidden="true">↗</span>
+                    </a>
+                    <a href="https://github.com/numan067/Endoffice/releases/latest/download/ENDoffice.apk" download="ENDoffice.apk" target="_blank" rel="noopener noreferrer" class="our-app-link">
+                        <div class="our-app-icon"><img src="/logo-endoffice.png" alt="ENDoffice logosu" loading="lazy"></div>
+                        <div class="our-app-info">
+                            <div class="our-app-name">ENDoffice</div>
+                            <div class="our-app-desc">Tüm ofis belgeleri ve office programları tek uygulamada (Android APK)</div>
+                            <div class="our-app-url">ENDoffice.apk • Doğrudan İndir</div>
+                        </div>
+                        <span class="our-app-arrow" aria-hidden="true">↓</span>
                     </a>
                 </div>
             </div>
