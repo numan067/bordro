@@ -1742,34 +1742,159 @@
             color: #9f1239;
         }
 
-        .admin-tabs {
+        .admin-menu-trigger-row {
             display: flex;
-            flex-wrap: wrap;
-            gap: 5px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 6px 8px;
             margin-bottom: 10px;
+            border-radius: 11px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
         }
 
-        .admin-tab {
-            flex: 1 1 calc(25% - 5px);
-            min-width: 72px;
-            padding: 7px 6px;
-            border-radius: 9px;
-            border: 1.2px solid #dbe1ef;
-            background: #f8f9fd;
-            color: var(--text);
-            font-size: 10.5px;
-            font-weight: 800;
-            cursor: pointer;
-            text-align: center;
+        .admin-active-section-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--muted);
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
 
-        .admin-tab.active {
-            background: var(--primary);
-            color: #fff;
-            border-color: var(--primary);
+        .admin-active-section-label strong {
+            color: var(--text);
+            font-weight: 800;
+        }
+
+        .admin-menu-btn-item {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            color: #0f172a;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            text-align: left;
+        }
+
+        .admin-menu-btn-item.active {
+            background: #eef2ff;
+            border-color: #6366f1;
+            color: #312e81;
+        }
+
+        .visit-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 7px;
+            margin-bottom: 9px;
+        }
+
+        .visit-kpi-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 8px 10px;
+            text-align: center;
+        }
+
+        .visit-kpi-lbl {
+            font-size: 10px;
+            font-weight: 800;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+        }
+
+        .visit-kpi-val {
+            margin-top: 2px;
+            font-size: 20px;
+            font-weight: 900;
+            color: #0f172a;
+            font-variant-numeric: tabular-nums;
+            line-height: 1.1;
+        }
+
+        .visit-kpi-card.indigo { background: #eef2ff; border-color: #c7d2fe; }
+        .visit-kpi-card.indigo .visit-kpi-val { color: #312e81; }
+        .visit-kpi-card.green { background: #ecfdf5; border-color: #a7f3d0; }
+        .visit-kpi-card.green .visit-kpi-val { color: #065f46; }
+        .visit-kpi-card.amber { background: #fffbeb; border-color: #fde68a; }
+        .visit-kpi-card.amber .visit-kpi-val { color: #92400e; }
+
+        .visit-breakdown-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 8px 10px;
+            margin-bottom: 9px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            font-size: 11.5px;
+            color: #334155;
+        }
+
+        .visit-breakdown-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .visit-log-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 8px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .visit-log-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .visit-log-time {
+            font-size: 12px;
+            font-weight: 800;
+            color: #0f172a;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .visit-log-ip {
+            font-size: 10.5px;
+            font-weight: 800;
+            color: #1e3a8a;
+            background: #dbeafe;
+            border-radius: 6px;
+            padding: 2px 6px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .visit-log-device {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #334155;
+        }
+
+        .visit-log-meta {
+            font-size: 10.5px;
+            font-weight: 600;
+            color: #64748b;
         }
 
         .admin-panel {
@@ -3888,15 +4013,14 @@
                     </div>
                 </div>
 
-                <div class="admin-tabs">
-                    <button type="button" id="atab-duyuru" class="admin-tab active" onclick="adminSekmeAc('duyuru')">Duyuru</button>
-                    <button type="button" id="atab-sosyal" class="admin-tab" onclick="adminSekmeAc('sosyal')">Sosyal Hak</button>
-                    <button type="button" id="atab-enf" class="admin-tab" onclick="adminSekmeAc('enf')">Enflasyon</button>
-                    <button type="button" id="atab-formul" class="admin-tab" onclick="adminSekmeAc('formul')">Formül</button>
-                    <button type="button" id="atab-kullanici" class="admin-tab" onclick="adminSekmeAc('kullanici')">Kullanıcılar</button>
-                    <button type="button" id="atab-mesaj" class="admin-tab" onclick="adminSekmeAc('mesaj')">Mesajlar</button>
-                    <button type="button" id="atab-tatil" class="admin-tab" onclick="adminSekmeAc('tatil')">Resmi Tatil</button>
-                    <button type="button" id="atab-popbildirim" class="admin-tab" onclick="adminSekmeAc('popbildirim')">Popup Bildirim</button>
+                <div class="admin-menu-trigger-row">
+                    <div style="display:flex; align-items:center; gap:9px; min-width:0;">
+                        <button type="button" id="adminMenuBtn" class="hesabim-menu-btn" aria-label="Panel menüsü" aria-haspopup="dialog" aria-expanded="false" onclick="adminMenuPopupAc()">
+                            <span class="hamburger-lines" aria-hidden="true"><span></span><span></span><span></span></span>
+                        </button>
+                        <span class="admin-active-section-label">Bölüm: <strong id="adminAktifSekmeAd">Duyuru</strong></span>
+                    </div>
+                    <button type="button" class="secondary-action-btn" style="padding:6px 10px; font-size:11.5px;" onclick="adminMenuPopupAc()">Menü</button>
                 </div>
 
                 <div id="apanel-duyuru" class="admin-panel active">
@@ -4106,6 +4230,48 @@
                         <textarea id="admPopMetin" class="input-control" rows="5" placeholder="Kullanıcılar giriş yaptığında gösterilecek duyuru metni..."></textarea>
                     </div>
                     <button type="button" class="primary-action-btn" onclick="adminAyarKaydet('popbildirim')">Popup Bildirimi Kaydet</button>
+                </div>
+
+                <div id="apanel-ziyaret" class="admin-panel">
+                    <div class="visit-kpi-grid">
+                        <div class="visit-kpi-card indigo">
+                            <div class="visit-kpi-lbl">Toplam Hit</div>
+                            <div class="visit-kpi-val" id="admHitToplam">0</div>
+                        </div>
+                        <div class="visit-kpi-card green">
+                            <div class="visit-kpi-lbl">Bugün Hit</div>
+                            <div class="visit-kpi-val" id="admHitBugun">0</div>
+                        </div>
+                        <div class="visit-kpi-card">
+                            <div class="visit-kpi-lbl">Farklı Cihaz</div>
+                            <div class="visit-kpi-val" id="admHitCihaz">0</div>
+                        </div>
+                        <div class="visit-kpi-card amber">
+                            <div class="visit-kpi-lbl">Farklı IP</div>
+                            <div class="visit-kpi-val" id="admHitIp">0</div>
+                        </div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:6px; margin-bottom:8px; flex-wrap:wrap;">
+                        <select id="admZiyaretFiltre" class="input-control" style="flex:1; min-width:120px; height:34px; padding:4px 8px; font-size:12px;" onchange="adminZiyaretleriCiz()">
+                            <option value="all">Tüm Zamanlar</option>
+                            <option value="today">Bugün</option>
+                            <option value="7d">Son 7 Gün</option>
+                            <option value="30d">Son 30 Gün</option>
+                        </select>
+                        <button type="button" class="secondary-action-btn" style="height:34px; padding:0 10px; font-size:11.5px;" onclick="adminZiyaretleriYukle()">↻ Yenile</button>
+                        <button type="button" class="danger-action-btn" style="height:34px; padding:0 10px; font-size:11.5px;" onclick="adminZiyaretTemizleOnayAc()">Temizle</button>
+                    </div>
+                    <div id="admZiyaretSilOnay" class="delete-confirm-row" style="display:none; margin-bottom:8px;">
+                        <span>Tüm ziyaret kayıtları silinsin mi?</span>
+                        <div style="display:flex; gap:6px;">
+                            <button type="button" id="admZiyaretSilEvetBtn" class="danger-action-btn" onclick="adminZiyaretleriTemizle(true)">Evet</button>
+                            <button type="button" class="secondary-action-btn" onclick="adminZiyaretleriTemizle(false)">Hayır</button>
+                        </div>
+                    </div>
+                    <div id="admZiyaretOzet" class="visit-breakdown-box" style="display:none;"></div>
+                    <div class="admin-list-box" id="admZiyaretListe" style="max-height:380px;">
+                        <div class="banner-placeholder">Henüz ziyaret kaydı yüklenmedi.</div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -4356,9 +4522,9 @@
             </div>
             <div class="info-modal-body">
                 <p><strong>1. Veri Sorumlusu:</strong> BordroApp kapsamında oluşturulan kişisel vardiya çizelgesi ve hesaplama modülleri, kullanıcı hesabınıza özel aylık kayıtların tutulması amacıyla işletilmektedir.</p>
-                <p><strong>2. İşlenen Veriler:</strong> Üyelik sırasında sağladığınız ad soyad, e-posta adresi ile aylık vardiya girişleriniz (vardiya/izin/tatil seçimi, çalışma saati, fazla mesai, eksik saat, saat ücreti) işlenmektedir.</p>
+                <p><strong>2. İşlenen Veriler:</strong> Üyelik sırasında sağladığınız ad soyad, e-posta adresi ile aylık vardiya girişleriniz (vardiya/izin/tatil seçimi, çalışma saati, fazla mesai, eksik saat, saat ücreti) işlenmektedir. Ayrıca güvenlik ve ziyaret istatistikleri için giriş tarih/saati, cihaz/tarayıcı türü ve IP adresi kaydedilebilir.</p>
                 <p><strong>3. İşleme Amacı ve Saklama:</strong> Verileriniz yalnızca seçtiğiniz yıl ve ay bazında kişisel vardiya çizelgenizi görüntülemek, kaydetmek ve maaş/fark hesaplamalarını kolaylaştırmak için saklanır; izniniz dışında üçüncü kişilerle paylaşılmaz.</p>
-                <p><strong>4. Haklarınız:</strong> Kayıtlı vardiya verilerinizi güncelleyebilir, <strong>Hesabım</strong> ekranından şifrenizi değiştirebilir veya <strong>Hesabımı Sil</strong> seçeneğiyle hesabınızı silebilirsiniz.</p>
+                <p><strong>4. Haklarınız:</strong> Kayıtlı vardiya verilerinizi güncelleyebilir, <strong>Bilgilerim</strong> ekranından şifrenizi değiştirebilir veya <strong>Hesabımı Sil</strong> seçeneğiyle hesabınızı silebilirsiniz.</p>
             </div>
             <div class="info-modal-footer">
                 <button type="button" class="primary-action-btn" style="width:auto; padding:8px 16px;" onclick="aydinlatmaOnaylaVeKapat()">Anladım, Onaylıyorum</button>
@@ -4466,10 +4632,10 @@
                 <p>BordroApp ("Uygulama"), maaş, fark, sosyal hak, enflasyon ve kişisel vardiya çizelgesi hesaplamaları sunan bir mobil web yardımcı aracıdır.</p>
                 
                 <p><strong>1. Toplanan Bilgiler:</strong><br>
-                Yalnızca kişisel vardiya çizelgenizi bulutta saklamak ve cihazlar arası senkronize etmek amacıyla e-posta adresiniz ve üyelik bilgileriniz işlenir. Maaş, saat ücreti ve mesai hesaplama girdileriniz tamamen tarayıcınızda/cihazınızda işlenir; üçüncü taraflarla paylaşılmaz.</p>
+                Yalnızca kişisel vardiya çizelgenizi bulutta saklamak ve cihazlar arası senkronize etmek amacıyla e-posta adresiniz ve üyelik bilgileriniz işlenir. Güvenlik ve anonim kullanım istatistikleri (hit sayısı, cihaz/tarayıcı türü, giriş tarih-saati ve IP adresi) yalnızca yönetici panelinde görüntülenmek üzere kaydedilir. Maaş, saat ücreti ve mesai hesaplama girdileriniz tamamen tarayıcınızda/cihazınızda işlenir; üçüncü taraflarla paylaşılmaz.</p>
 
                 <p><strong>2. Veri Güvenliği ve Hesap Silme:</strong><br>
-                Verileriniz şifreli güvenli bağlantı (HTTPS) üzerinden korunmaktadır. Hesabınızı ve buluttaki tüm vardiya kayıtlarınızı silmek için Vardiya Çizelgesi ekranından <strong>"Hesabım"</strong> bölümüne gidip <strong>"Hesabımı Sil"</strong> seçeneğini kullanabilirsiniz.</p>
+                Verileriniz şifreli güvenli bağlantı (HTTPS) üzerinden korunmaktadır. Hesabınızı ve buluttaki tüm vardiya kayıtlarınızı silmek için Vardiya Çizelgesi ekranındaki 3 çizgi menüden <strong>"Bilgilerim"</strong> bölümüne gidip <strong>"Hesabımı Sil"</strong> seçeneğini kullanabilirsiniz.</p>
 
                 <p><strong>3. İletişim:</strong><br>
                 Gizlilik Politikamız veya hesap silme işlemleriyle ilgili her türlü talebiniz için uygulama içi mesaj panosunu kullanabilirsiniz.</p>
@@ -4694,6 +4860,28 @@
                 </select>
                 <a href="/oyka-tis-2026-2027.pdf" download="OYKA-Toplu-Is-Sozlesmesi-2026-2027.pdf" target="_blank" rel="noopener noreferrer" class="secondary-action-btn" style="text-decoration:none;display:inline-flex;align-items:center;padding:7px 10px;font-size:12px;">PDF İndir</a>
                 <button type="button" class="primary-action-btn" style="width:auto;padding:7px 14px;font-size:12px;" onclick="sozlesmePopupKapat()">Kapat</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="adminMenuModal" class="info-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="adminMenuBaslik" onclick="if(event.target===this)adminMenuPopupKapat()">
+        <div class="info-modal-card" style="max-width:360px;">
+            <div class="info-modal-header">
+                <h3 class="info-modal-title" id="adminMenuBaslik">Yönetim Paneli Menüsü</h3>
+                <button type="button" class="info-modal-close" onclick="adminMenuPopupKapat()">✕</button>
+            </div>
+            <div class="info-modal-body">
+                <div class="v-menu-list" id="adminMenuList">
+                    <button type="button" id="atab-duyuru" class="admin-menu-btn-item active" onclick="adminSekmeAc('duyuru')"><span>📢 Duyuru</span><span aria-hidden="true">›</span></button>
+                    <button type="button" id="atab-sosyal" class="admin-menu-btn-item" onclick="adminSekmeAc('sosyal')"><span>🎁 Sosyal Hak</span><span aria-hidden="true">›</span></button>
+                    <button type="button" id="atab-enf" class="admin-menu-btn-item" onclick="adminSekmeAc('enf')"><span>📈 Enflasyon</span><span aria-hidden="true">›</span></button>
+                    <button type="button" id="atab-formul" class="admin-menu-btn-item" onclick="adminSekmeAc('formul')"><span>🧮 Formül</span><span aria-hidden="true">›</span></button>
+                    <button type="button" id="atab-kullanici" class="admin-menu-btn-item" onclick="adminSekmeAc('kullanici')"><span>👥 Kullanıcılar</span><span aria-hidden="true">›</span></button>
+                    <button type="button" id="atab-mesaj" class="admin-menu-btn-item" onclick="adminSekmeAc('mesaj')"><span>💬 Mesajlar</span><span aria-hidden="true">›</span></button>
+                    <button type="button" id="atab-tatil" class="admin-menu-btn-item" onclick="adminSekmeAc('tatil')"><span>📅 Resmi Tatil</span><span aria-hidden="true">›</span></button>
+                    <button type="button" id="atab-popbildirim" class="admin-menu-btn-item" onclick="adminSekmeAc('popbildirim')"><span>🔔 Popup Bildirim</span><span aria-hidden="true">›</span></button>
+                    <button type="button" id="atab-ziyaret" class="admin-menu-btn-item" onclick="adminSekmeAc('ziyaret')"><span>📊 Ziyaret &amp; Hit</span><span aria-hidden="true">›</span></button>
+                </div>
             </div>
         </div>
     </div>
@@ -7844,6 +8032,7 @@
             } else {
                 girisKart.style.display = "block";
                 icerikKart.style.display = "none";
+                if (typeof window.adminMenuPopupKapat === "function") window.adminMenuPopupKapat();
             }
         }
 
@@ -7973,19 +8162,337 @@
             }
         });
 
+        const ADMIN_SEKME_ADLARI = {
+            duyuru: "Duyuru",
+            sosyal: "Sosyal Hak",
+            enf: "Enflasyon",
+            formul: "Formül",
+            kullanici: "Kullanıcılar",
+            mesaj: "Mesajlar",
+            tatil: "Resmi Tatil",
+            popbildirim: "Popup Bildirim",
+            ziyaret: "Ziyaret & Hit"
+        };
+
+        window.adminMenuPopupAc = function() {
+            if (!adminGirisYapildiMi) {
+                adminGorunumunuSenkronizeEt();
+                return;
+            }
+            const modal = document.getElementById("adminMenuModal");
+            const btn = document.getElementById("adminMenuBtn");
+            if (modal) modal.classList.add("open");
+            if (btn) btn.setAttribute("aria-expanded", "true");
+        };
+
+        window.adminMenuPopupKapat = function() {
+            const modal = document.getElementById("adminMenuModal");
+            const btn = document.getElementById("adminMenuBtn");
+            if (modal) modal.classList.remove("open");
+            if (btn) btn.setAttribute("aria-expanded", "false");
+        };
+
         window.adminSekmeAc = function(sekme) {
             if (!adminGirisYapildiMi) {
                 adminGorunumunuSenkronizeEt();
                 return;
             }
-            document.querySelectorAll(".admin-tab").forEach(t => t.classList.remove("active"));
+            document.querySelectorAll(".admin-menu-btn-item").forEach(t => t.classList.remove("active"));
             document.querySelectorAll(".admin-panel").forEach(p => p.classList.remove("active"));
             const tab = document.getElementById("atab-" + sekme);
             const panel = document.getElementById("apanel-" + sekme);
+            const adEl = document.getElementById("adminAktifSekmeAd");
             if (tab) tab.classList.add("active");
             if (panel) panel.classList.add("active");
+            if (adEl) adEl.textContent = ADMIN_SEKME_ADLARI[sekme] || sekme;
+            window.adminMenuPopupKapat();
             if (sekme === "kullanici") adminKullanicilariYukle();
             if (sekme === "mesaj") adminMesajlariYukle();
+            if (sekme === "ziyaret") adminZiyaretleriYukle();
+        };
+
+        // --- ZİYARET & HIT TAKİBİ (SADECE YÖNETİM PANELİNDE GÖRÜNÜR) ---
+        const ZIYARET_CIHAZ_KEY = "bordroapp_cihaz_id_v1";
+        const ZIYARET_OTURUM_KEY = "bordroapp_ziyaret_kaydedildi_v1";
+        let admZiyaretCache = [];
+
+        function cihazIdGetir() {
+            try {
+                let cid = localStorage.getItem(ZIYARET_CIHAZ_KEY);
+                if (!cid) {
+                    cid = "c_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10);
+                    localStorage.setItem(ZIYARET_CIHAZ_KEY, cid);
+                }
+                return cid;
+            } catch (_) {
+                return "c_gecici_" + Math.random().toString(36).slice(2, 8);
+            }
+        }
+
+        function cihazBilgisiCoze() {
+            const ua = String(navigator.userAgent || "");
+            let cihazTip = "Bilgisayar";
+            if (/ipad|tablet|playbook|silk/i.test(ua) || (/android/i.test(ua) && !/mobile/i.test(ua))) {
+                cihazTip = "Tablet";
+            } else if (/iphone|ipod|android.*mobile|windows phone|blackberry|opera mini|mobile/i.test(ua)) {
+                cihazTip = "Telefon";
+            }
+
+            let os = "Bilinmiyor";
+            const andMatch = ua.match(/Android\s+([\d.]+)/i);
+            const iosMatch = ua.match(/(?:iPhone|CPU(?:\s+iPhone)?)\s+OS\s+([\d_]+)/i);
+            const winMatch = ua.match(/Windows NT\s+([\d.]+)/i);
+            if (andMatch) os = `Android ${andMatch[1]}`;
+            else if (iosMatch) os = `iOS ${iosMatch[1].replace(/_/g, ".")}`;
+            else if (winMatch) os = winMatch[1] === "10.0" ? "Windows 10/11" : `Windows ${winMatch[1]}`;
+            else if (/Mac OS X/i.test(ua)) os = "macOS";
+            else if (/Linux/i.test(ua)) os = "Linux";
+
+            let tarayici = "Tarayıcı";
+            if (/SamsungBrowser/i.test(ua)) tarayici = "Samsung Internet";
+            else if (/EdgA?|Edge/i.test(ua)) tarayici = "Edge";
+            else if (/OPR|Opera/i.test(ua)) tarayici = "Opera";
+            else if (/Firefox|FxiOS/i.test(ua)) tarayici = "Firefox";
+            else if (/Chrome|CriOS/i.test(ua)) tarayici = "Chrome";
+            else if (/Safari/i.test(ua)) tarayici = "Safari";
+
+            const pwaMi = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches)
+                || Boolean(window.navigator.standalone);
+            const kaynak = pwaMi ? "Uygulama (PWA)" : "Web Tarayıcı";
+            const ekran = `${window.screen?.width || 0}×${window.screen?.height || 0}`;
+            return { cihazTip, os, tarayici, kaynak, ekran };
+        }
+
+        async function publicIpAl() {
+            const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+            const timer = ctrl ? setTimeout(() => ctrl.abort(), 3500) : null;
+            try {
+                const res = await fetch("https://api.ipify.org?format=json", ctrl ? { signal: ctrl.signal } : undefined);
+                if (!res.ok) return "Bilinmiyor";
+                const data = await res.json();
+                return String((data && data.ip) || "Bilinmiyor").trim().slice(0, 64) || "Bilinmiyor";
+            } catch (_) {
+                return "Bilinmiyor";
+            } finally {
+                if (timer) clearTimeout(timer);
+            }
+        }
+
+        async function ziyaretKaydet() {
+            try {
+                if (sessionStorage.getItem(ZIYARET_OTURUM_KEY) === "1") return;
+                await firebaseHazir;
+                if (!db) return;
+                sessionStorage.setItem(ZIYARET_OTURUM_KEY, "1");
+
+                const now = new Date();
+                const yy = now.getFullYear();
+                const mm = String(now.getMonth() + 1).padStart(2, "0");
+                const dd = String(now.getDate()).padStart(2, "0");
+                const hh = String(now.getHours()).padStart(2, "0");
+                const mi = String(now.getMinutes()).padStart(2, "0");
+                const cihaz = cihazBilgisiCoze();
+                const ip = await publicIpAl();
+                const cihazId = cihazIdGetir();
+                const logId = `${yy}${mm}${dd}_${hh}${mi}_${now.getTime().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+
+                const kayit = {
+                    ms: now.getTime(),
+                    timestamp: now.toISOString(),
+                    gun: `${yy}-${mm}-${dd}`,
+                    saat: `${hh}:${mi}`,
+                    cihazId,
+                    ip,
+                    cihazTip: cihaz.cihazTip,
+                    os: cihaz.os,
+                    tarayici: cihaz.tarayici,
+                    ekran: cihaz.ekran,
+                    kaynak: cihaz.kaynak,
+                    kullaniciAd: String((aktifVardiyaKullanici && aktifVardiyaKullanici.adSoyad) || "").slice(0, 80),
+                    kullaniciEmail: String((aktifVardiyaKullanici && aktifVardiyaKullanici.email) || "").slice(0, 120)
+                };
+                await setDoc(doc(db, "ziyaret_kayitlari", logId), kayit);
+            } catch (_) {}
+        }
+
+        window.adminZiyaretleriYukle = async function() {
+            if (!adminGirisYapildiMi) return;
+            const listeEl = document.getElementById("admZiyaretListe");
+            if (listeEl) {
+                listeEl.textContent = "";
+                const loading = document.createElement("div");
+                loading.className = "banner-placeholder";
+                loading.textContent = "Ziyaret kayıtları yükleniyor...";
+                listeEl.appendChild(loading);
+            }
+            const onayEl = document.getElementById("admZiyaretSilOnay");
+            if (onayEl) onayEl.style.display = "none";
+
+            try {
+                await firebaseHazir;
+                if (!db) throw new Error("Veritabanı bağlantısı yok.");
+                const snap = await getDocs(collection(db, "ziyaret_kayitlari"));
+                const arr = [];
+                snap.forEach(d => {
+                    arr.push({ id: d.id, ...(d.data() || {}) });
+                });
+                arr.sort((a, b) => (Number(b.ms) || 0) - (Number(a.ms) || 0));
+                admZiyaretCache = arr;
+                window.adminZiyaretleriCiz();
+            } catch (err) {
+                console.error("Ziyaret kayıtları yükleme hatası:", err);
+                if (listeEl) {
+                    listeEl.textContent = "";
+                    const errDiv = document.createElement("div");
+                    errDiv.className = "banner-placeholder";
+                    errDiv.textContent = "Kayıtlar alınamadı: " + (err.code || err.message || "Hata");
+                    listeEl.appendChild(errDiv);
+                }
+            }
+        };
+
+        window.adminZiyaretleriCiz = function() {
+            if (!adminGirisYapildiMi) return;
+            const filtre = String(document.getElementById("admZiyaretFiltre")?.value || "all");
+            const now = new Date();
+            const bugunStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+            const nowMs = Date.now();
+
+            const filtrelenmis = admZiyaretCache.filter(z => {
+                if (filtre === "today") return z.gun === bugunStr;
+                if (filtre === "7d") return (nowMs - (Number(z.ms) || 0)) <= 7 * 86400000;
+                if (filtre === "30d") return (nowMs - (Number(z.ms) || 0)) <= 30 * 86400000;
+                return true;
+            });
+
+            const bugunSay = admZiyaretCache.filter(z => z.gun === bugunStr).length;
+            const cihazSet = new Set();
+            const ipSet = new Set();
+            const cihazTipSay = {};
+            const tarayiciSay = {};
+
+            filtrelenmis.forEach(z => {
+                if (z.cihazId) cihazSet.add(String(z.cihazId));
+                if (z.ip && z.ip !== "Bilinmiyor") ipSet.add(String(z.ip));
+                const ct = String(z.cihazTip || "Diğer");
+                cihazTipSay[ct] = (cihazTipSay[ct] || 0) + 1;
+                const tr = String(z.tarayici || "Diğer");
+                tarayiciSay[tr] = (tarayiciSay[tr] || 0) + 1;
+            });
+
+            const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
+            setVal("admHitToplam", filtrelenmis.length);
+            setVal("admHitBugun", bugunSay);
+            setVal("admHitCihaz", cihazSet.size);
+            setVal("admHitIp", ipSet.size);
+
+            const ozetEl = document.getElementById("admZiyaretOzet");
+            if (ozetEl) {
+                ozetEl.textContent = "";
+                if (filtrelenmis.length > 0) {
+                    ozetEl.style.display = "flex";
+                    const topCihazStr = Object.entries(cihazTipSay).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k}: ${v}`).join(" • ");
+                    const topTarayiciStr = Object.entries(tarayiciSay).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => `${k}: ${v}`).join(" • ");
+                    const r1 = document.createElement("div");
+                    r1.className = "visit-breakdown-row";
+                    const l1 = document.createElement("strong"); l1.textContent = "Cihazlar:";
+                    const v1 = document.createElement("span"); v1.textContent = topCihazStr;
+                    r1.append(l1, v1);
+
+                    const r2 = document.createElement("div");
+                    r2.className = "visit-breakdown-row";
+                    const l2 = document.createElement("strong"); l2.textContent = "Tarayıcılar:";
+                    const v2 = document.createElement("span"); v2.textContent = topTarayiciStr;
+                    r2.append(l2, v2);
+
+                    ozetEl.append(r1, r2);
+                } else {
+                    ozetEl.style.display = "none";
+                }
+            }
+
+            const listeEl = document.getElementById("admZiyaretListe");
+            if (!listeEl) return;
+            listeEl.textContent = "";
+            if (filtrelenmis.length === 0) {
+                const ph = document.createElement("div");
+                ph.className = "banner-placeholder";
+                ph.textContent = "Bu dönem için ziyaret kaydı yok.";
+                listeEl.appendChild(ph);
+                return;
+            }
+
+            filtrelenmis.slice(0, 150).forEach(z => {
+                const card = document.createElement("div");
+                card.className = "visit-log-card";
+
+                const top = document.createElement("div");
+                top.className = "visit-log-top";
+                const timeSpan = document.createElement("span");
+                timeSpan.className = "visit-log-time";
+                const parts = String(z.gun || "").split("-");
+                const trGun = parts.length === 3 ? `${parts[2]}.${parts[1]}.${parts[0]}` : (z.gun || "-");
+                timeSpan.textContent = `${trGun} • ${z.saat || "--:--"}`;
+                const ipSpan = document.createElement("span");
+                ipSpan.className = "visit-log-ip";
+                ipSpan.textContent = `IP: ${z.ip || "Bilinmiyor"}`;
+                top.append(timeSpan, ipSpan);
+
+                const ico = z.cihazTip === "Telefon" ? "📱" : (z.cihazTip === "Tablet" ? "📟" : "💻");
+                const dev = document.createElement("div");
+                dev.className = "visit-log-device";
+                dev.textContent = `${ico} ${z.os || "-"} • ${z.tarayici || "-"} • ${z.cihazTip || "-"}`;
+
+                const meta = document.createElement("div");
+                meta.className = "visit-log-meta";
+                const metaParcalar = [z.kaynak || "Web"];
+                if (z.ekran && z.ekran !== "0×0") metaParcalar.push(z.ekran);
+                if (z.kullaniciAd || z.kullaniciEmail) {
+                    metaParcalar.push("Üye: " + (z.kullaniciAd || z.kullaniciEmail));
+                }
+                meta.textContent = metaParcalar.join(" • ");
+
+                card.append(top, dev, meta);
+                listeEl.appendChild(card);
+            });
+        };
+
+        window.adminZiyaretTemizleOnayAc = function() {
+            if (!adminGirisYapildiMi) return;
+            const onayEl = document.getElementById("admZiyaretSilOnay");
+            if (onayEl) onayEl.style.display = "flex";
+        };
+
+        window.adminZiyaretleriTemizle = async function(onay) {
+            const onayEl = document.getElementById("admZiyaretSilOnay");
+            if (!onay) {
+                if (onayEl) onayEl.style.display = "none";
+                return;
+            }
+            if (!adminGirisYapildiMi) return;
+            const btn = document.getElementById("admZiyaretSilEvetBtn");
+            if (btn) btn.disabled = true;
+            try {
+                await firebaseHazir;
+                if (!db) throw new Error("Veritabanı bağlantısı yok.");
+                const snap = await getDocs(collection(db, "ziyaret_kayitlari"));
+                const silIsler = [];
+                snap.forEach(d => silIsler.push(deleteDoc(doc(db, "ziyaret_kayitlari", d.id))));
+                await Promise.allSettled(silIsler);
+                admZiyaretCache = [];
+                if (onayEl) onayEl.style.display = "none";
+                window.adminZiyaretleriCiz();
+            } catch (err) {
+                const listeEl = document.getElementById("admZiyaretListe");
+                if (listeEl) {
+                    const errDiv = document.createElement("div");
+                    errDiv.className = "banner-placeholder";
+                    errDiv.textContent = "Kayıtlar silinemedi: " + (err.message || err.code || "Hata");
+                    listeEl.prepend(errDiv);
+                }
+            } finally {
+                if (btn) btn.disabled = false;
+            }
         };
 
         function dosyayiDataUrlOku(dosya) {
@@ -10070,6 +10577,7 @@
         };
 
         verileriGetir(true);
+        setTimeout(() => { ziyaretKaydet(); }, 1200);
     </script>
 
 

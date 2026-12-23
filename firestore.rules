@@ -42,5 +42,15 @@ service cloud.firestore {
       allow read, delete: if true;
       allow create, update: if request.resource.data is map;
     }
+
+    match /ziyaret_kayitlari/{logId} {
+      allow read, delete: if true;
+      allow create: if request.resource.data is map
+        && request.resource.data.keys().hasAll(['ms', 'cihazId'])
+        && request.resource.data.ms is number
+        && request.resource.data.cihazId is string
+        && request.resource.data.cihazId.size() <= 80;
+      allow update: if false;
+    }
   }
 }
