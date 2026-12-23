@@ -1,4 +1,4 @@
-const CACHE_NAME = "bordroapp-v24";
+const CACHE_NAME = "bordroapp-v25";
 const STATIC_ASSETS = [
   "/",
   "/index.html",
@@ -9,6 +9,7 @@ const STATIC_ASSETS = [
   "/logo-indiriciapp.png",
   "/logo-mobilizle.png",
   "/logo-endoffice.png",
+  "/oyka-tis-2026-2027.pdf",
   "/favicon.ico",
   "/favicon-16x16.png",
   "/favicon-32x32.png",

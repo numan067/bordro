@@ -1081,25 +1081,412 @@
             align-items: center;
             justify-content: space-between;
             gap: 8px;
-            padding: 8px 4px 10px;
+            padding: 6px 2px 9px;
             border-bottom: 2px solid #cbd5e1;
             margin-bottom: 10px;
             font-size: 13px;
         }
 
-        .hesabim-link-btn {
-            background: none;
-            border: none;
-            padding: 0;
-            font-size: 13.5px;
-            font-weight: 800;
-            color: #b91c1c;
+        .hesabim-menu-btn {
+            width: 36px;
+            height: 34px;
+            border-radius: 9px;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             cursor: pointer;
-            text-align: left;
+            flex-shrink: 0;
+            transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
         }
 
-        .hesabim-link-btn strong {
+        .hesabim-menu-btn:active {
+            transform: scale(0.95);
+            background: #eef2ff;
+            border-color: #a5b4fc;
+        }
+
+        .hamburger-lines {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            width: 17px;
+        }
+
+        .hamburger-lines span {
+            display: block;
+            width: 100%;
+            height: 2.2px;
+            border-radius: 2px;
+            background: #1e293b;
+        }
+
+        .hesabim-active-name {
             color: var(--text);
+            font-size: 13.5px;
+            font-weight: 800;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .v-menu-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .v-menu-item {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 12px 13px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            color: #0f172a;
+            font-size: 13.5px;
+            font-weight: 800;
+            cursor: pointer;
+            text-align: left;
+            transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+        }
+
+        .v-menu-item:active {
+            transform: scale(0.985);
+            background: #eef2ff;
+            border-color: #c7d2fe;
+        }
+
+        .v-menu-item-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .v-menu-item-ico {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            background: #eef2ff;
+            color: #3730a3;
+            flex-shrink: 0;
+        }
+
+        .v-menu-item-ico.tis {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .v-menu-item-sub {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--muted);
+            margin-top: 1px;
+        }
+
+        .adm-user-perm-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 6px;
+            padding: 6px 8px;
+            border-radius: 8px;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            cursor: pointer;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #1e3a8a;
+        }
+
+        .adm-user-perm-left {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .adm-user-perm-row input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            margin: 0;
+            accent-color: #2563eb;
+            cursor: pointer;
+        }
+
+        .adm-user-perm-status {
+            font-size: 10.5px;
+            font-weight: 800;
+            color: #64748b;
+            white-space: nowrap;
+        }
+
+        .adm-user-perm-status.on {
+            color: #047857;
+        }
+
+        #sozlesmeModal.info-modal-backdrop {
+            z-index: 10060;
+            padding: 10px;
+        }
+
+        .tis-modal-card {
+            width: 100%;
+            max-width: 920px;
+            height: calc(100dvh - 20px);
+            max-height: calc(100dvh - 20px);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .tis-toolbar {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding: 8px 10px;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+            flex-shrink: 0;
+        }
+
+        .tis-toolbar-row {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-wrap: nowrap;
+        }
+
+        .tis-search-wrap {
+            flex: 1;
+            min-width: 0;
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .tis-search-input {
+            width: 100%;
+            height: 34px;
+            padding: 6px 28px 6px 10px;
+            border-radius: 9px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #0f172a;
+            font-size: 13px;
+            font-weight: 600;
+            outline: none;
+        }
+
+        .tis-search-input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+        }
+
+        .tis-search-clear {
+            position: absolute;
+            right: 5px;
+            width: 22px;
+            height: 22px;
+            border: none;
+            border-radius: 50%;
+            background: #e2e8f0;
+            color: #334155;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+
+        .tis-search-clear.visible {
+            display: inline-flex;
+        }
+
+        .tis-count-badge {
+            font-size: 11px;
+            font-weight: 800;
+            color: #334155;
+            background: #e2e8f0;
+            border-radius: 8px;
+            padding: 5px 7px;
+            white-space: nowrap;
+            flex-shrink: 0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .tis-tool-btn {
+            height: 32px;
+            min-width: 32px;
+            padding: 0 8px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #1e293b;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+
+        .tis-tool-btn:disabled {
+            opacity: 0.45;
+            cursor: default;
+        }
+
+        .tis-tool-btn.active {
+            background: #1d4ed8;
+            border-color: #1d4ed8;
+            color: #ffffff;
+        }
+
+        .tis-reader-body {
+            flex: 1;
+            min-height: 0;
+            overflow: auto;
+            -webkit-overflow-scrolling: touch;
+            background: #e2e8f0;
+            padding: 10px 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .tis-status-box {
+            width: 100%;
+            max-width: 520px;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 18px 14px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 700;
+            color: #334155;
+            margin: 18px auto;
+        }
+
+        .tis-page-wrap {
+            position: relative;
+            background: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.14);
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .tis-page-badge {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 4px 10px;
+            background: #f1f5f9;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 10.5px;
+            font-weight: 800;
+            color: #475569;
+        }
+
+        .tis-canvas-box {
+            position: relative;
+            line-height: 0;
+        }
+
+        .tis-canvas-box canvas {
+            display: block;
+            max-width: none;
+        }
+
+        .tis-hl-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        .tis-hl-rect {
+            position: absolute;
+            background: rgba(250, 204, 21, 0.48);
+            border: 1px solid rgba(202, 138, 4, 0.72);
+            border-radius: 2px;
+            box-sizing: border-box;
+        }
+
+        .tis-hl-rect.active {
+            background: rgba(249, 115, 22, 0.56);
+            border: 2px solid #c2410c;
+            box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.25);
+        }
+
+        .tis-text-card {
+            width: 100%;
+            max-width: 780px;
+            background: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .tis-text-content {
+            padding: 12px 14px 14px;
+            color: #0f172a;
+            line-height: 1.55;
+            white-space: pre-wrap;
+            word-break: break-word;
+            font-size: 14px;
+        }
+
+        mark.tis-hit {
+            background: #fef08a;
+            color: #0f172a;
+            padding: 0 1px;
+            border-radius: 2px;
+        }
+
+        mark.tis-hit.active {
+            background: #fb923c;
+            color: #ffffff;
+            box-shadow: 0 0 0 2px rgba(234, 88, 12, 0.3);
+        }
+
+        .tis-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            padding: 8px 10px;
+            background: #ffffff;
+            border-top: 1px solid #e2e8f0;
+            flex-shrink: 0;
+            flex-wrap: nowrap;
+        }
+
+        .tis-page-select {
+            height: 34px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: #0f172a;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 0 6px;
         }
 
         .loaded-badge {
@@ -3305,9 +3692,12 @@
                 </div>
 
                 <div class="hesabim-trigger-row">
-                    <button type="button" class="hesabim-link-btn" onclick="hesabimEkraniniAc()">
-                        Hesabım — <strong id="vAktifAdSoyad">-</strong>
-                    </button>
+                    <div style="display:flex; align-items:center; gap:9px; min-width:0;">
+                        <button type="button" id="vMenuBtn" class="hesabim-menu-btn" aria-label="Menü" aria-haspopup="dialog" aria-expanded="false" onclick="vardiyaMenuPopupAc()">
+                            <span class="hamburger-lines" aria-hidden="true"><span></span><span></span><span></span></span>
+                        </button>
+                        <strong id="vAktifAdSoyad" class="hesabim-active-name">-</strong>
+                    </div>
                     <span class="loaded-badge" id="vKayitDurumu">Yükleniyor...</span>
                 </div>
 
@@ -3410,7 +3800,7 @@
             <!-- HESABIM EKRANI -->
             <div id="vardiyaHesabimKart" class="card" style="display:none;">
                 <div class="card-title-row">
-                    <h2 class="card-title">Hesabım</h2>
+                    <h2 class="card-title">Bilgilerim</h2>
                     <div style="display:flex; gap:5px;">
                         <button type="button" class="secondary-action-btn" onclick="cizelgeyeGeriDon()">← Çizelge</button>
                         <button type="button" class="danger-action-btn" onclick="vardiyaCikisYap()">Çıkış</button>
@@ -3429,6 +3819,10 @@
                     <div class="account-info-line">
                         <span style="color:var(--muted); font-weight:700;">Kayıt Tarihi</span>
                         <strong id="hesapDetayTarih">-</strong>
+                    </div>
+                    <div class="account-info-line">
+                        <span style="color:var(--muted); font-weight:700;">Sicil Numarası</span>
+                        <strong id="hesapDetaySicil">-</strong>
                     </div>
                 </div>
 
@@ -4220,6 +4614,86 @@
             </div>
             <div class="info-modal-footer">
                 <button type="button" class="primary-action-btn" style="width:100%;padding:10px 16px;" onclick="bordroMesajKapat()">Tamam</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="vardiyaMenuModal" class="info-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="vMenuBaslik" onclick="if(event.target===this)vardiyaMenuPopupKapat()">
+        <div class="info-modal-card" style="max-width:360px;">
+            <div class="info-modal-header">
+                <div style="min-width:0;">
+                    <h3 class="info-modal-title" id="vMenuBaslik">Menü</h3>
+                    <div id="vMenuKullaniciOzet" style="font-size:11.5px;color:var(--muted);font-weight:600;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></div>
+                </div>
+                <button type="button" class="info-modal-close" onclick="vardiyaMenuPopupKapat()">✕</button>
+            </div>
+            <div class="info-modal-body">
+                <div class="v-menu-list">
+                    <button type="button" class="v-menu-item" onclick="vardiyaMenuBilgilerimAc()">
+                        <span class="v-menu-item-left">
+                            <span class="v-menu-item-ico" aria-hidden="true">👤</span>
+                            <span>
+                                <span>Bilgilerim</span>
+                                <span class="v-menu-item-sub">Hesap bilgileri, şifre değiştirme ve hesap silme</span>
+                            </span>
+                        </span>
+                        <span aria-hidden="true" style="color:#64748b;">›</span>
+                    </button>
+                    <button type="button" id="vMenuSozlesmeBtn" class="v-menu-item" style="display:none;" onclick="vardiyaMenuSozlesmeAc()">
+                        <span class="v-menu-item-left">
+                            <span class="v-menu-item-ico tis" aria-hidden="true">📄</span>
+                            <span>
+                                <span>Toplu İş Sözleşmesi</span>
+                                <span class="v-menu-item-sub">01.01.2026 - 31.12.2027 (Aranabilir PDF)</span>
+                            </span>
+                        </span>
+                        <span aria-hidden="true" style="color:#1d4ed8;">›</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="sozlesmeModal" class="info-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="sozlesmeModalBaslik" onclick="if(event.target===this)sozlesmePopupKapat()">
+        <div class="info-modal-card tis-modal-card">
+            <div class="info-modal-header" style="padding:10px 12px;">
+                <div style="min-width:0;">
+                    <h3 class="info-modal-title" id="sozlesmeModalBaslik" style="font-size:14.5px;">Toplu İş Sözleşmesi</h3>
+                    <div style="font-size:11px;color:var(--muted);font-weight:700;">01.01.2026 - 31.12.2027</div>
+                </div>
+                <button type="button" class="info-modal-close" onclick="sozlesmePopupKapat()">✕</button>
+            </div>
+            <div class="tis-toolbar">
+                <div class="tis-toolbar-row">
+                    <div class="tis-search-wrap">
+                        <input type="search" id="tisSearchInput" class="tis-search-input" placeholder="PDF içinde ara... (ör: izin, ücret, gece zammı)" autocomplete="off" oninput="tisAramaPlanla()" onkeydown="if(event.key==='Enter'){event.preventDefault();tisEslesmeGit(event.shiftKey?-1:1);}">
+                        <button type="button" id="tisSearchClearBtn" class="tis-search-clear" aria-label="Aramayı temizle" onclick="tisAramaTemizle()">✕</button>
+                    </div>
+                    <span id="tisSearchCount" class="tis-count-badge">Hazır</span>
+                    <button type="button" id="tisPrevHitBtn" class="tis-tool-btn" aria-label="Önceki sonuç" disabled onclick="tisEslesmeGit(-1)">▲</button>
+                    <button type="button" id="tisNextHitBtn" class="tis-tool-btn" aria-label="Sonraki sonuç" disabled onclick="tisEslesmeGit(1)">▼</button>
+                </div>
+                <div class="tis-toolbar-row" style="justify-content:space-between;">
+                    <div style="display:flex;gap:4px;">
+                        <button type="button" id="tisModeCanvasBtn" class="tis-tool-btn active" onclick="tisGorunumModuDegistir('canvas')">Sayfa</button>
+                        <button type="button" id="tisModeTextBtn" class="tis-tool-btn" onclick="tisGorunumModuDegistir('text')">Metin</button>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:4px;">
+                        <button type="button" class="tis-tool-btn" aria-label="Küçült" onclick="tisYakinlastir(-0.15)">−</button>
+                        <span id="tisZoomBadge" class="tis-count-badge">100%</span>
+                        <button type="button" class="tis-tool-btn" aria-label="Büyüt" onclick="tisYakinlastir(0.15)">+</button>
+                    </div>
+                </div>
+            </div>
+            <div id="tisReaderBody" class="tis-reader-body">
+                <div class="tis-status-box">PDF yükleniyor...</div>
+            </div>
+            <div class="tis-footer">
+                <select id="tisPageSelect" class="tis-page-select" aria-label="Sayfa seç" onchange="tisSayfayaGit(this.value)">
+                    <option value="1">Sayfa 1</option>
+                </select>
+                <a href="/oyka-tis-2026-2027.pdf" download="OYKA-Toplu-Is-Sozlesmesi-2026-2027.pdf" target="_blank" rel="noopener noreferrer" class="secondary-action-btn" style="text-decoration:none;display:inline-flex;align-items:center;padding:7px 10px;font-size:12px;">PDF İndir</a>
+                <button type="button" class="primary-action-btn" style="width:auto;padding:7px 14px;font-size:12px;" onclick="sozlesmePopupKapat()">Kapat</button>
             </div>
         </div>
     </div>
@@ -5421,6 +5895,65 @@
             }
         };
 
+        function aktifKullaniciSozlesmeButonuSenkronizeEt() {
+            const btn = document.getElementById("vMenuSozlesmeBtn");
+            if (!btn) return;
+            const izinli = Boolean(aktifVardiyaKullanici && aktifVardiyaKullanici.sozlesmeIzin === true);
+            btn.style.display = izinli ? "flex" : "none";
+        }
+
+        function aktifKullaniciSicilBul(kayitliUser = null) {
+            const aday = (kayitliUser && (kayitliUser.sicil || kayitliUser.sicilNo))
+                || (aktifVardiyaKullanici && aktifVardiyaKullanici.sicil)
+                || (document.getElementById("vSicil") && document.getElementById("vSicil").value)
+                || (typeof kullaniciSicilOku === "function" ? kullaniciSicilOku() : "");
+            return String(aday || "").trim();
+        }
+
+        window.vardiyaMenuPopupAc = async function() {
+            if (!aktifVardiyaKullanici) return;
+            const modal = document.getElementById("vardiyaMenuModal");
+            const btn = document.getElementById("vMenuBtn");
+            const ozet = document.getElementById("vMenuKullaniciOzet");
+            if (ozet) {
+                ozet.textContent = [aktifVardiyaKullanici.adSoyad, aktifVardiyaKullanici.email].filter(Boolean).join(" • ");
+            }
+            aktifKullaniciSozlesmeButonuSenkronizeEt();
+            if (modal) modal.classList.add("open");
+            if (btn) btn.setAttribute("aria-expanded", "true");
+
+            try {
+                const kayitliUser = await eskiFirestoreKullaniciBul(aktifVardiyaKullanici.email);
+                if (kayitliUser && aktifVardiyaKullanici) {
+                    aktifVardiyaKullanici.sozlesmeIzin = Boolean(kayitliUser.sozlesmeIzin === true);
+                    if (kayitliUser.adSoyad) aktifVardiyaKullanici.adSoyad = kayitliUser.adSoyad;
+                    const sicil = aktifKullaniciSicilBul(kayitliUser);
+                    if (sicil) aktifVardiyaKullanici.sicil = sicil;
+                    localStorage.setItem(VARDIYA_OTURUM_KEY, JSON.stringify(aktifVardiyaKullanici));
+                    if (ozet) {
+                        ozet.textContent = [aktifVardiyaKullanici.adSoyad, aktifVardiyaKullanici.email].filter(Boolean).join(" • ");
+                    }
+                    aktifKullaniciSozlesmeButonuSenkronizeEt();
+                }
+            } catch (_) {}
+        };
+
+        window.vardiyaMenuPopupKapat = function() {
+            document.getElementById("vardiyaMenuModal")?.classList.remove("open");
+            const btn = document.getElementById("vMenuBtn");
+            if (btn) btn.setAttribute("aria-expanded", "false");
+        };
+
+        window.vardiyaMenuBilgilerimAc = function() {
+            window.vardiyaMenuPopupKapat();
+            window.hesabimEkraniniAc();
+        };
+
+        window.vardiyaMenuSozlesmeAc = function() {
+            window.vardiyaMenuPopupKapat();
+            window.sozlesmePopupAc();
+        };
+
         window.hesabimEkraniniAc = async function() {
             if (!aktifVardiyaKullanici) return;
             document.getElementById("vardiyaPanelKart").style.display = "none";
@@ -5431,6 +5964,8 @@
             document.getElementById("hesapDetayAdSoyad").innerText = aktifVardiyaKullanici.adSoyad || "-";
             document.getElementById("hesapDetayEmail").innerText = aktifVardiyaKullanici.email || "-";
             document.getElementById("hesapDetayTarih").innerText = aktifVardiyaKullanici.kayitTarihi || "-";
+            const sicilEl = document.getElementById("hesapDetaySicil");
+            if (sicilEl) sicilEl.innerText = aktifKullaniciSicilBul(null) || "-";
 
             const kayitliUser = await eskiFirestoreKullaniciBul(aktifVardiyaKullanici.email);
             if (kayitliUser) {
@@ -5440,17 +5975,477 @@
                 const tarihStr = rawDate && !Number.isNaN(Date.parse(rawDate))
                     ? new Date(rawDate).toLocaleDateString("tr-TR")
                     : (aktifVardiyaKullanici.kayitTarihi || "-");
+                const sicilStr = aktifKullaniciSicilBul(kayitliUser);
 
                 aktifVardiyaKullanici.adSoyad = ad;
                 aktifVardiyaKullanici.email = ep;
                 aktifVardiyaKullanici.kayitTarihi = tarihStr;
+                aktifVardiyaKullanici.sicil = sicilStr;
+                aktifVardiyaKullanici.sozlesmeIzin = Boolean(kayitliUser.sozlesmeIzin === true);
                 localStorage.setItem(VARDIYA_OTURUM_KEY, JSON.stringify(aktifVardiyaKullanici));
 
                 document.getElementById("vAktifAdSoyad").innerText = ad;
                 document.getElementById("hesapDetayAdSoyad").innerText = ad;
                 document.getElementById("hesapDetayEmail").innerText = ep;
                 document.getElementById("hesapDetayTarih").innerText = tarihStr;
+                if (sicilEl) sicilEl.innerText = sicilStr || "-";
+                aktifKullaniciSozlesmeButonuSenkronizeEt();
             }
+        };
+
+        // --- TOPLU İŞ SÖZLEŞMESİ PDF GÖRÜNTÜLEYİCİ & ARAMA ---
+        const TIS_PDF_URL = "/oyka-tis-2026-2027.pdf";
+        const PDFJS_CDN_URL = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+        const PDFJS_WORKER_URL = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+        let tisPdfDoc = null;
+        let tisPagesData = [];
+        let tisMod = "canvas";
+        let tisZoom = 1;
+        let tisMatches = [];
+        let tisActiveMatchIdx = -1;
+        let tisSearchTimer = null;
+        let tisSearchQuery = "";
+        let tisLoadingPromise = null;
+        let tisRenderToken = 0;
+
+        function tisTurkcetoNorm(str) {
+            const s = String(str || "");
+            let norm = "";
+            const map = [];
+            for (let i = 0; i < s.length; i++) {
+                const ch = s[i];
+                if (ch === "\u0307") continue;
+                const low = ch.toLocaleLowerCase("tr-TR").replace(/\u0307/g, "");
+                for (let j = 0; j < low.length; j++) {
+                    norm += low[j];
+                    map.push(i);
+                }
+            }
+            return { norm, map };
+        }
+
+        function tisEscapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function tisPdfJsYukle() {
+            if (window.pdfjsLib) {
+                window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_URL;
+                return Promise.resolve(window.pdfjsLib);
+            }
+            return new Promise((resolve, reject) => {
+                const mevcut = document.querySelector('script[data-tis-pdfjs="1"]');
+                if (mevcut) {
+                    mevcut.addEventListener("load", () => {
+                        if (window.pdfjsLib) {
+                            window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_URL;
+                            resolve(window.pdfjsLib);
+                        } else {
+                            reject(new Error("PDF.js yüklenemedi."));
+                        }
+                    });
+                    mevcut.addEventListener("error", () => reject(new Error("PDF.js indirilemedi.")));
+                    return;
+                }
+                const sc = document.createElement("script");
+                sc.src = PDFJS_CDN_URL;
+                sc.async = true;
+                sc.dataset.tisPdfjs = "1";
+                sc.onload = () => {
+                    if (window.pdfjsLib) {
+                        window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_URL;
+                        resolve(window.pdfjsLib);
+                    } else {
+                        reject(new Error("PDF.js başlatılamadı."));
+                    }
+                };
+                sc.onerror = () => reject(new Error("PDF görüntüleyici yüklenemedi. İnternet bağlantınızı kontrol edin."));
+                document.head.appendChild(sc);
+            });
+        }
+
+        async function tisPdfVerisiniHazirla() {
+            if (tisPdfDoc && tisPagesData.length) return tisPdfDoc;
+            if (tisLoadingPromise) return tisLoadingPromise;
+            tisLoadingPromise = (async () => {
+                const pdfjs = await tisPdfJsYukle();
+                const docTask = pdfjs.getDocument(TIS_PDF_URL);
+                const pdf = await docTask.promise;
+                const pages = [];
+                for (let p = 1; p <= pdf.numPages; p++) {
+                    const page = await pdf.getPage(p);
+                    const textContent = await page.getTextContent();
+                    const baseVp = page.getViewport({ scale: 1 });
+                    let fullText = "";
+                    const itemSpans = [];
+                    let lastY = null;
+                    textContent.items.forEach((item, idx) => {
+                        const str = String(item.str || "");
+                        if (!str && !item.hasEOL) return;
+                        const y = item.transform ? item.transform[5] : null;
+                        if (fullText.length > 0) {
+                            if (lastY !== null && y !== null && Math.abs(y - lastY) > 6) {
+                                fullText += "\n";
+                            } else if (item.hasEOL) {
+                                fullText += "\n";
+                            } else if (!fullText.endsWith(" ") && !fullText.endsWith("\n") && !str.startsWith(" ")) {
+                                fullText += " ";
+                            }
+                        }
+                        const start = fullText.length;
+                        fullText += str;
+                        const end = fullText.length;
+                        itemSpans.push({ idx, start, end, item });
+                        if (y !== null) lastY = y;
+                    });
+                    const { norm, map } = tisTurkcetoNorm(fullText);
+                    pages.push({
+                        pageNum: p,
+                        page,
+                        baseWidth: baseVp.width,
+                        baseHeight: baseVp.height,
+                        fullText,
+                        normText: norm,
+                        normMap: map,
+                        itemSpans
+                    });
+                }
+                tisPdfDoc = pdf;
+                tisPagesData = pages;
+
+                const sel = document.getElementById("tisPageSelect");
+                if (sel) {
+                    sel.textContent = "";
+                    for (let p = 1; p <= pdf.numPages; p++) {
+                        const opt = document.createElement("option");
+                        opt.value = String(p);
+                        opt.textContent = `Sayfa ${p} / ${pdf.numPages}`;
+                        sel.appendChild(opt);
+                    }
+                }
+                return pdf;
+            })();
+            try {
+                return await tisLoadingPromise;
+            } catch (err) {
+                tisLoadingPromise = null;
+                throw err;
+            }
+        }
+
+        function tisEslesmeleriHesapla(rawQuery) {
+            tisSearchQuery = String(rawQuery || "").trim();
+            tisMatches = [];
+            tisActiveMatchIdx = -1;
+
+            const clearBtn = document.getElementById("tisSearchClearBtn");
+            if (clearBtn) clearBtn.classList.toggle("visible", tisSearchQuery.length > 0);
+
+            if (!tisSearchQuery) {
+                tisEslesmeUiGuncelle();
+                return;
+            }
+            const qNorm = tisTurkcetoNorm(tisSearchQuery).norm.trim();
+            if (!qNorm) {
+                tisEslesmeUiGuncelle();
+                return;
+            }
+
+            tisPagesData.forEach(pg => {
+                let from = 0;
+                while (from <= pg.normText.length - qNorm.length) {
+                    const pos = pg.normText.indexOf(qNorm, from);
+                    if (pos === -1) break;
+                    const endPos = pos + qNorm.length - 1;
+                    const origStart = pg.normMap[pos];
+                    const origEnd = (pg.normMap[endPos] !== undefined ? pg.normMap[endPos] : origStart) + 1;
+                    tisMatches.push({
+                        matchIdx: tisMatches.length,
+                        pageNum: pg.pageNum,
+                        origStart,
+                        origEnd
+                    });
+                    from = pos + Math.max(1, qNorm.length);
+                }
+            });
+
+            if (tisMatches.length > 0) tisActiveMatchIdx = 0;
+            tisEslesmeUiGuncelle();
+        }
+
+        function tisEslesmeUiGuncelle() {
+            const countEl = document.getElementById("tisSearchCount");
+            const prevBtn = document.getElementById("tisPrevHitBtn");
+            const nextBtn = document.getElementById("tisNextHitBtn");
+            const hasQuery = tisSearchQuery.length > 0;
+            if (countEl) {
+                if (!hasQuery) countEl.textContent = tisPagesData.length ? `${tisPagesData.length} sayfa` : "Hazır";
+                else if (tisMatches.length === 0) countEl.textContent = "0 sonuç";
+                else countEl.textContent = `${tisActiveMatchIdx + 1} / ${tisMatches.length}`;
+            }
+            if (prevBtn) prevBtn.disabled = tisMatches.length === 0;
+            if (nextBtn) nextBtn.disabled = tisMatches.length === 0;
+        }
+
+        function tisCanvasHighlightCiz(pg, viewport, hlLayer) {
+            if (!hlLayer) return;
+            hlLayer.textContent = "";
+            if (!tisMatches.length) return;
+            const pageMatches = tisMatches.filter(m => m.pageNum === pg.pageNum);
+            if (!pageMatches.length) return;
+
+            const pdfjs = window.pdfjsLib;
+            pageMatches.forEach(match => {
+                const isActive = match.matchIdx === tisActiveMatchIdx;
+                pg.itemSpans.forEach(sp => {
+                    if (sp.end <= match.origStart || sp.start >= match.origEnd) return;
+                    const item = sp.item;
+                    if (!item || !item.transform || !pdfjs) return;
+                    const tx = pdfjs.Util.transform(viewport.transform, item.transform);
+                    const fontHeight = Math.hypot(tx[2], tx[3]) || (10 * viewport.scale);
+                    const fullLen = Math.max(1, sp.end - sp.start);
+                    const localStart = Math.max(0, match.origStart - sp.start);
+                    const localEnd = Math.min(fullLen, match.origEnd - sp.start);
+                    const totalW = (item.width || 0) * viewport.scale;
+                    const leftOffset = totalW * (localStart / fullLen);
+                    const rectW = Math.max(8, totalW * ((localEnd - localStart) / fullLen));
+
+                    const rect = document.createElement("div");
+                    rect.className = "tis-hl-rect" + (isActive ? " active" : "");
+                    rect.dataset.matchIdx = String(match.matchIdx);
+                    rect.style.left = `${tx[4] + leftOffset}px`;
+                    rect.style.top = `${tx[5] - fontHeight * 0.92}px`;
+                    rect.style.width = `${rectW}px`;
+                    rect.style.height = `${fontHeight * 1.15}px`;
+                    hlLayer.appendChild(rect);
+                });
+            });
+        }
+
+        function tisMetinHtmlOlustur(pg) {
+            const text = pg.fullText || "";
+            const pageMatches = tisMatches.filter(m => m.pageNum === pg.pageNum);
+            if (!pageMatches.length) return tisEscapeHtml(text);
+            let out = "";
+            let cursor = 0;
+            pageMatches.forEach(m => {
+                const s = Math.max(cursor, m.origStart);
+                const e = Math.min(text.length, Math.max(s, m.origEnd));
+                out += tisEscapeHtml(text.slice(cursor, s));
+                const activeCls = m.matchIdx === tisActiveMatchIdx ? " active" : "";
+                out += `<mark class="tis-hit${activeCls}" data-match-idx="${m.matchIdx}">${tisEscapeHtml(text.slice(s, e))}</mark>`;
+                cursor = e;
+            });
+            out += tisEscapeHtml(text.slice(cursor));
+            return out;
+        }
+
+        async function tisIcerigiCiz() {
+            const body = document.getElementById("tisReaderBody");
+            if (!body || !tisPagesData.length) return;
+            const myToken = ++tisRenderToken;
+            const zoomBadge = document.getElementById("tisZoomBadge");
+            if (zoomBadge) zoomBadge.textContent = `${Math.round(tisZoom * 100)}%`;
+
+            const canvasBtn = document.getElementById("tisModeCanvasBtn");
+            const textBtn = document.getElementById("tisModeTextBtn");
+            if (canvasBtn) canvasBtn.classList.toggle("active", tisMod === "canvas");
+            if (textBtn) textBtn.classList.toggle("active", tisMod === "text");
+
+            body.textContent = "";
+
+            if (tisMod === "text") {
+                const fontSize = Math.round(14 * tisZoom);
+                tisPagesData.forEach(pg => {
+                    const card = document.createElement("div");
+                    card.className = "tis-text-card";
+                    card.id = `tis_page_${pg.pageNum}`;
+
+                    const badge = document.createElement("div");
+                    badge.className = "tis-page-badge";
+                    const pHits = tisMatches.filter(m => m.pageNum === pg.pageNum).length;
+                    badge.textContent = `Sayfa ${pg.pageNum} / ${tisPagesData.length}` + (pHits ? ` • ${pHits} eşleşme` : "");
+
+                    const content = document.createElement("div");
+                    content.className = "tis-text-content";
+                    content.style.fontSize = `${Math.max(11, Math.min(24, fontSize))}px`;
+                    content.innerHTML = tisMetinHtmlOlustur(pg);
+
+                    card.append(badge, content);
+                    body.appendChild(card);
+                });
+                if (tisActiveMatchIdx >= 0) tisAktifEslesmeyeOdaklan();
+                return;
+            }
+
+            const availW = Math.max(260, body.clientWidth - 20);
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            for (const pg of tisPagesData) {
+                if (myToken !== tisRenderToken) return;
+                const fitScale = availW / pg.baseWidth;
+                const scale = Math.max(0.5, Math.min(3, fitScale * tisZoom));
+                const vp = pg.page.getViewport({ scale });
+
+                const wrap = document.createElement("div");
+                wrap.className = "tis-page-wrap";
+                wrap.id = `tis_page_${pg.pageNum}`;
+                wrap.style.width = `${Math.floor(vp.width)}px`;
+
+                const badge = document.createElement("div");
+                badge.className = "tis-page-badge";
+                const pHits = tisMatches.filter(m => m.pageNum === pg.pageNum).length;
+                badge.textContent = `Sayfa ${pg.pageNum} / ${tisPagesData.length}` + (pHits ? ` • ${pHits} eşleşme` : "");
+
+                const canvasBox = document.createElement("div");
+                canvasBox.className = "tis-canvas-box";
+                canvasBox.style.width = `${Math.floor(vp.width)}px`;
+                canvasBox.style.height = `${Math.floor(vp.height)}px`;
+
+                const canvas = document.createElement("canvas");
+                canvas.width = Math.floor(vp.width * dpr);
+                canvas.height = Math.floor(vp.height * dpr);
+                canvas.style.width = `${Math.floor(vp.width)}px`;
+                canvas.style.height = `${Math.floor(vp.height)}px`;
+
+                const hlLayer = document.createElement("div");
+                hlLayer.className = "tis-hl-layer";
+                hlLayer.id = `tis_hl_${pg.pageNum}`;
+
+                canvasBox.append(canvas, hlLayer);
+                wrap.append(badge, canvasBox);
+                body.appendChild(wrap);
+
+                pg._lastViewport = vp;
+                tisCanvasHighlightCiz(pg, vp, hlLayer);
+
+                const ctx = canvas.getContext("2d");
+                await pg.page.render({
+                    canvasContext: ctx,
+                    viewport: vp,
+                    transform: dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : null
+                }).promise;
+            }
+            if (tisActiveMatchIdx >= 0) tisAktifEslesmeyeOdaklan();
+        }
+
+        function tisAktifEslesmeVurgulariniGuncelle() {
+            if (tisMod === "text") {
+                document.querySelectorAll("#tisReaderBody mark.tis-hit").forEach(el => {
+                    el.classList.toggle("active", Number(el.dataset.matchIdx) === tisActiveMatchIdx);
+                });
+            } else {
+                tisPagesData.forEach(pg => {
+                    const hlLayer = document.getElementById(`tis_hl_${pg.pageNum}`);
+                    if (hlLayer && pg._lastViewport) {
+                        tisCanvasHighlightCiz(pg, pg._lastViewport, hlLayer);
+                    }
+                    const badge = document.querySelector(`#tis_page_${pg.pageNum} .tis-page-badge`);
+                    if (badge) {
+                        const pHits = tisMatches.filter(m => m.pageNum === pg.pageNum).length;
+                        badge.textContent = `Sayfa ${pg.pageNum} / ${tisPagesData.length}` + (pHits ? ` • ${pHits} eşleşme` : "");
+                    }
+                });
+            }
+        }
+
+        function tisAktifEslesmeyeOdaklan() {
+            if (tisActiveMatchIdx < 0 || !tisMatches[tisActiveMatchIdx]) return;
+            const match = tisMatches[tisActiveMatchIdx];
+            const sel = document.getElementById("tisPageSelect");
+            if (sel) sel.value = String(match.pageNum);
+
+            const targetEl = document.querySelector(`#tisReaderBody [data-match-idx="${tisActiveMatchIdx}"]`)
+                || document.getElementById(`tis_page_${match.pageNum}`);
+            if (targetEl && typeof targetEl.scrollIntoView === "function") {
+                targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+        }
+
+        window.sozlesmePopupAc = async function() {
+            if (!aktifVardiyaKullanici || aktifVardiyaKullanici.sozlesmeIzin !== true) {
+                bordroMesajGoster("Toplu İş Sözleşmesi görüntüleme yetkiniz bulunmuyor.", "Bilgi");
+                return;
+            }
+            const modal = document.getElementById("sozlesmeModal");
+            if (!modal) return;
+            modal.classList.add("open");
+            document.body.classList.add("bordro-modal-open");
+
+            const body = document.getElementById("tisReaderBody");
+            if (!tisPdfDoc) {
+                if (body) body.innerHTML = '<div class="tis-status-box">Sözleşme PDF dosyası yükleniyor...</div>';
+                try {
+                    await tisPdfVerisiniHazirla();
+                } catch (err) {
+                    console.error("TİS PDF hatası:", err);
+                    if (body) {
+                        body.innerHTML = '<div class="tis-status-box" style="color:#b91c1c;">PDF görüntüleyici yüklenemedi. Aşağıdaki <strong>PDF İndir</strong> butonundan dosyayı doğrudan açabilirsiniz.</div>';
+                    }
+                    return;
+                }
+            }
+            tisEslesmeUiGuncelle();
+            await tisIcerigiCiz();
+        };
+
+        window.sozlesmePopupKapat = function() {
+            const modal = document.getElementById("sozlesmeModal");
+            if (modal) modal.classList.remove("open");
+            document.body.classList.remove("bordro-modal-open");
+        };
+
+        window.tisAramaPlanla = function() {
+            clearTimeout(tisSearchTimer);
+            const val = document.getElementById("tisSearchInput")?.value || "";
+            tisSearchTimer = setTimeout(() => {
+                tisEslesmeleriHesapla(val);
+                if (tisMod === "text") {
+                    tisIcerigiCiz();
+                } else {
+                    tisAktifEslesmeVurgulariniGuncelle();
+                    tisAktifEslesmeyeOdaklan();
+                }
+            }, 180);
+        };
+
+        window.tisAramaTemizle = function() {
+            const inp = document.getElementById("tisSearchInput");
+            if (inp) inp.value = "";
+            tisEslesmeleriHesapla("");
+            if (tisMod === "text") tisIcerigiCiz();
+            else tisAktifEslesmeVurgulariniGuncelle();
+        };
+
+        window.tisEslesmeGit = function(yon) {
+            if (!tisMatches.length) return;
+            tisActiveMatchIdx = (tisActiveMatchIdx + yon + tisMatches.length) % tisMatches.length;
+            tisEslesmeUiGuncelle();
+            tisAktifEslesmeVurgulariniGuncelle();
+            tisAktifEslesmeyeOdaklan();
+        };
+
+        window.tisGorunumModuDegistir = function(mod) {
+            tisMod = mod === "text" ? "text" : "canvas";
+            tisIcerigiCiz();
+        };
+
+        window.tisYakinlastir = function(fark) {
+            tisZoom = Math.max(0.7, Math.min(2.0, Math.round((tisZoom + fark) * 100) / 100));
+            tisIcerigiCiz();
+        };
+
+        window.tisSayfayaGit = function(sayfaNo) {
+            const p = parseInt(sayfaNo, 10);
+            if (!p) return;
+            const el = document.getElementById(`tis_page_${p}`);
+            if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
         };
 
         window.cizelgeyeGeriDon = function() {
@@ -5623,7 +6618,9 @@
                 authUid: kullaniciObj.authUid || "",
                 email: kullaniciObj.email || "",
                 adSoyad: kullaniciObj.adSoyad || kullaniciObj.email || "Kullanıcı",
-                kayitTarihi: tarihEtiket
+                kayitTarihi: tarihEtiket,
+                sicil: String(kullaniciObj.sicil || kullaniciObj.sicilNo || "").trim(),
+                sozlesmeIzin: Boolean(kullaniciObj.sozlesmeIzin === true)
             };
             aktifVardiyaKullanici = normalObj;
             localStorage.setItem(VARDIYA_OTURUM_KEY, JSON.stringify(normalObj));
@@ -5632,6 +6629,7 @@
             document.getElementById("vardiyaPanelKart").style.display = "block";
             document.getElementById("hesapSilOnayKutusu").style.display = "none";
             document.getElementById("vAktifAdSoyad").innerText = normalObj.adSoyad;
+            aktifKullaniciSozlesmeButonuSenkronizeEt();
             vardiyaAyVerisiniYukle();
             try {
                 if (typeof kontrolEtVeGosterPopupBildirim === "function") {
@@ -5680,7 +6678,9 @@
                         authUid: cred.user.uid,
                         email: email,
                         adSoyad: (mevcutDoc && mevcutDoc.adSoyad) || cred.user.displayName || email.split("@")[0],
-                        kayitTarihi: (mevcutDoc && mevcutDoc.olusturulmaTarihi) || ""
+                        kayitTarihi: (mevcutDoc && mevcutDoc.olusturulmaTarihi) || "",
+                        sicil: String((mevcutDoc && (mevcutDoc.sicil || mevcutDoc.sicilNo)) || ""),
+                        sozlesmeIzin: Boolean(mevcutDoc && mevcutDoc.sozlesmeIzin === true)
                     };
                     try {
                         await setDoc(doc(db, "vardiya_kullanicilar", oturumObj.uid), {
@@ -5700,7 +6700,9 @@
                             uid: eskiUser.uid,
                             email: email,
                             adSoyad: eskiUser.adSoyad || email.split("@")[0],
-                            kayitTarihi: eskiUser.olusturulmaTarihi || ""
+                            kayitTarihi: eskiUser.olusturulmaTarihi || "",
+                            sicil: String(eskiUser.sicil || eskiUser.sicilNo || ""),
+                            sozlesmeIzin: Boolean(eskiUser.sozlesmeIzin === true)
                         };
                     } else {
                         alert("E-posta veya parola hatalı!");
@@ -7566,10 +8568,12 @@
                             ? tarihTrFormat(uyelikMs)
                             : (typeof hamTarih === "string" && hamTarih ? hamTarih : "-");
                         kullaniciMap.set(key, {
+                            docId: docSnap.id,
                             adSoyad,
                             email: ep,
                             sicil,
                             uyelikTarih,
+                            sozlesmeIzin: Boolean(u.sozlesmeIzin === true),
                             sonVardiyaMs: NaN,
                             sonVardiyaTarih: "",
                             sonVardiyaDonem: ""
@@ -7615,10 +8619,12 @@
                         let mevcut = kullaniciMap.get(key);
                         if (!mevcut) {
                             mevcut = {
+                                docId: String(k.uid || "").trim() || key.replace(/[^a-zA-Z0-9._-]/g, "_"),
                                 adSoyad: adSoyad || "-",
                                 email: ep || uidNorm,
                                 sicil,
                                 uyelikTarih: "-",
+                                sozlesmeIzin: false,
                                 sonVardiyaMs: NaN,
                                 sonVardiyaTarih: "",
                                 sonVardiyaDonem: ""
@@ -7700,7 +8706,27 @@
                     metaDiv.style.cssText = "color:var(--muted); font-size:10.5px; margin-top:2px;";
                     metaDiv.textContent = `Üyelik Tarihi: ${u.uyelikTarih}`;
 
-                    card.append(topRow, emailDiv, shiftDateDiv, metaDiv);
+                    const permLabel = document.createElement("label");
+                    permLabel.className = "adm-user-perm-row";
+                    const permLeft = document.createElement("span");
+                    permLeft.className = "adm-user-perm-left";
+                    const permChk = document.createElement("input");
+                    permChk.type = "checkbox";
+                    permChk.checked = Boolean(u.sozlesmeIzin);
+                    const permTitle = document.createElement("span");
+                    permTitle.textContent = "Toplu İş Sözleşmesi";
+                    permLeft.append(permChk, permTitle);
+
+                    const permStatus = document.createElement("span");
+                    permStatus.className = "adm-user-perm-status" + (permChk.checked ? " on" : "");
+                    permStatus.textContent = permChk.checked ? "Açık" : "Kapalı";
+
+                    permChk.addEventListener("change", () => {
+                        window.adminKullaniciSozlesmeIzinDegistir(u, permChk.checked, permChk, permStatus);
+                    });
+                    permLabel.append(permLeft, permStatus);
+
+                    card.append(topRow, emailDiv, shiftDateDiv, metaDiv, permLabel);
                     listeEl.appendChild(card);
                 });
             } catch (err) {
@@ -7711,6 +8737,54 @@
                 errDiv.className = "banner-placeholder";
                 errDiv.textContent = "Kullanıcılar alınamadı: " + (err.code || err.message || "Hata");
                 listeEl.appendChild(errDiv);
+            }
+        };
+
+        window.adminKullaniciSozlesmeIzinDegistir = async function(kullanici, izinliMi, chkEl, statusEl) {
+            if (!adminGirisYapildiMi) {
+                if (chkEl) chkEl.checked = !izinliMi;
+                alert("Önce panel girişi yapmalısınız.");
+                return;
+            }
+            const targetDocId = String((kullanici && kullanici.docId) || (kullanici && kullanici.email) || "")
+                .trim()
+                .replace(/\//g, "_");
+            if (!targetDocId) return;
+            if (chkEl) chkEl.disabled = true;
+            if (statusEl) {
+                statusEl.className = "adm-user-perm-status";
+                statusEl.textContent = "Kaydediliyor...";
+            }
+            try {
+                await firebaseHazir;
+                if (!db) throw new Error("Veritabanı bağlantısı yok.");
+                const guncelVeri = {
+                    sozlesmeIzin: Boolean(izinliMi),
+                    email: String((kullanici && kullanici.email) || "").trim().toLowerCase(),
+                    adSoyad: String((kullanici && kullanici.adSoyad) || "")
+                };
+                await setDoc(doc(db, "vardiya_kullanicilar", targetDocId), guncelVeri, { merge: true });
+                if (kullanici) kullanici.sozlesmeIzin = Boolean(izinliMi);
+                if (statusEl) {
+                    statusEl.className = "adm-user-perm-status" + (izinliMi ? " on" : "");
+                    statusEl.textContent = izinliMi ? "Açık" : "Kapalı";
+                }
+                const aktifEp = String((aktifVardiyaKullanici && aktifVardiyaKullanici.email) || "").trim().toLowerCase();
+                if (aktifEp && aktifEp === guncelVeri.email) {
+                    aktifVardiyaKullanici.sozlesmeIzin = Boolean(izinliMi);
+                    localStorage.setItem(VARDIYA_OTURUM_KEY, JSON.stringify(aktifVardiyaKullanici));
+                    aktifKullaniciSozlesmeButonuSenkronizeEt();
+                }
+            } catch (err) {
+                console.error("Sözleşme yetkisi kayıt hatası:", err);
+                if (chkEl) chkEl.checked = !izinliMi;
+                if (statusEl) {
+                    statusEl.className = "adm-user-perm-status" + (!izinliMi ? " on" : "");
+                    statusEl.textContent = "Hata";
+                }
+                alert("Yetki kaydedilemedi: " + (err.message || err.code || "Bilinmeyen hata"));
+            } finally {
+                if (chkEl) chkEl.disabled = false;
             }
         };
 
